@@ -82,9 +82,9 @@
     .display { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size); line-height: var(--head-lh); letter-spacing: var(--head-track); text-wrap: balance; }
     .hero[data-ink="plum"] .display, .hero[data-ink="plum"] .display em,
     .hero[data-ink="rose"] .display, .hero[data-ink="rose"] .display em { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .06em; }
-    .hero[data-ink="plum"] .display { background-image: linear-gradient(172deg, #2B0D19 8%, #561A30 46%, #7B2C44 68%, #3A1121 100%); }
-    .hero[data-ink="plum"] .display em { background-image: linear-gradient(172deg, #6E1F38 0%, #A2405C 55%, #6A1E36 100%); }
-    .hero[data-ink="rose"] .display { background-image: linear-gradient(172deg, #3B1220 0%, #8E3550 52%, #C4677F 72%, #5B1A31 100%); }
+    .hero[data-ink="plum"] .display { background-image: linear-gradient(172deg, #3E0F1F 8%, #641B32 46%, #84304A 68%, #4A1425 100%); }
+    .hero[data-ink="plum"] .display em { background-image: linear-gradient(172deg, #641B32 0%, #96395A 55%, #641B32 100%); }
+    .hero[data-ink="rose"] .display { background-image: linear-gradient(172deg, #4A1425 0%, #641B32 40%, #A24A66 70%, #641B32 100%); }
     .hero[data-ink="rose"] .display em { background-image: linear-gradient(172deg, #9B3B57 0%, #D78A9C 60%, #9B3B57 100%); }
     .display em { font-family: var(--em-font); font-style: var(--em-style); color: var(--green); }
     .lede { margin: 0; font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 30em; }
@@ -124,7 +124,8 @@
     .sparkle .c { fill: #F8E8E6; }
     @keyframes sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
     @media (prefers-reduced-motion: reduce) { .sparkle { animation: none; } }
-    .hero:not([data-bg="plain"]) { background: linear-gradient(180deg, #FCEFEC 0%, #F9E5E3 55%, #F6DCDC 100%); }
+    .hero:not([data-bg="plain"]) { background: linear-gradient(180deg, #F6DDD5 0%, #F0CDC2 55%, #EBC2B6 100%); }
+    .hero[data-bg="plain"] { background: #F0CDC2; }
     .bg, .blob, .sparkle, .petals, .arch-bg, .wash, .pattern { display: none; }
     .hero[data-bg="soft"] .bg, .hero[data-bg="soft"] .blob, .hero[data-bg="soft"] .sparkle,
     .hero[data-bg="blush"] .bg, .hero[data-bg="blush"] .blob,
