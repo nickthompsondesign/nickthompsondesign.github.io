@@ -192,8 +192,9 @@
     /* USP banner under the hero */
     .usp { position: relative; z-index: -1; margin-top: calc(var(--usp-r, 50px) * -1); padding-top: var(--usp-r, 50px); border-radius: 0 0 var(--usp-r, 50px) var(--usp-r, 50px); background: var(--green); color: var(--cream); }
     .usp-list li { will-change: transform; }
-    .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px 32px; }
-    .usp-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: .02em; }
+    .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; }
+    .usp-list li { display: flex; align-items: center; gap: 14px; font-size: 17px; letter-spacing: .02em; }
+    .usp-list .usp-sep { color: #F3C6CD; opacity: .75; }
     .usp-list svg { flex: none; opacity: .9; }
 
     /* Intro, its own section. Four layouts, switched from the panel. */
@@ -257,7 +258,8 @@
     @media (max-width: 640px) {
       .intro, .intro[data-intro] { padding: 88px 0; }
       .usp-list { display: grid; grid-template-columns: 1fr 1fr; padding-block: 18px; }
-      .usp-list li { font-size: 13.5px; align-items: flex-start; }
+      .usp-list li { font-size: 14px; align-items: flex-start; }
+      .usp-list svg { width: 22px; height: 22px; }
       .intro-stats div { grid-template-columns: 110px 1fr; }
       .intro-stats dt { font-size: 40px; }
     }
@@ -657,7 +659,9 @@
 
     /* Responsive fixes from the review */
     @media (max-width: 1100px) {
-      .usp-list { grid-template-columns: repeat(2, auto); justify-content: space-around; }
+      .usp-list { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-around; }
+      .usp-list .usp-sep { display: none; }
+      .usp-list li { font-size: 16px; }
       .intro[data-intro="photo"] .intro-media { max-width: 560px; }
     }
     @media (max-width: 640px) {
@@ -756,7 +760,7 @@
   </div>
 
   <section class="usp" aria-label="Why order from us">
-    <ul class="usp-list"><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Free local delivery</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Order by 8pm for next-day</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6"/><path d="M10 20v-5h4v5"/></svg><span>Open Monday to Saturday</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="2"/><path d="M12 7c-1-3 2-3 0-5M12 7c1-3-2-3 0-5"/><path d="M12 11v10M12 17c-2-2-5-2-6-1 2 2 4 2 6 1zM12 15c2-2 5-2 6-1-2 2-4 2-6 1z"/></svg><span>Hand-tied since 1997</span></li></ul>
+    <ul class="usp-list"><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Free local delivery</span></li><li class="usp-sep" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><g transform="translate(12 12)" fill="currentColor"><ellipse cy="-5.2" rx="2.8" ry="4.4"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(72)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(144)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(216)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(288)"/></g><circle cx="12" cy="12" r="2" fill="#9B3B57"/></svg></li><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Order by 8pm for next-day</span></li><li class="usp-sep" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><g transform="translate(12 12)" fill="currentColor"><ellipse cy="-5.2" rx="2.8" ry="4.4"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(72)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(144)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(216)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(288)"/></g><circle cx="12" cy="12" r="2" fill="#9B3B57"/></svg></li><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6"/><path d="M10 20v-5h4v5"/></svg><span>Open Monday to Saturday</span></li><li class="usp-sep" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><g transform="translate(12 12)" fill="currentColor"><ellipse cy="-5.2" rx="2.8" ry="4.4"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(72)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(144)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(216)"/><ellipse cy="-5.2" rx="2.8" ry="4.4" transform="rotate(288)"/></g><circle cx="12" cy="12" r="2" fill="#9B3B57"/></svg></li><li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.2" r="2.2"/><circle cx="6.6" cy="7.2" r="2.1"/><circle cx="17.4" cy="7.2" r="2.1"/><path d="M8 9 C 9.6 11, 11 13, 12 15 M16 9 C 14.4 11, 13 13, 12 15 M12 6.4 C 12 9.4, 12 12.4, 12 15"/><path d="M12 15 C 9.6 13.6, 8 15.6, 10 16.6 C 10.8 17, 11.6 16, 12 15 C 12.4 16, 13.2 17, 14 16.6 C 16 15.6, 14.4 13.6, 12 15"/><path d="M12 15 C 11.2 17, 10.6 19, 10 21 M12 15 C 12.8 17, 13.4 19, 14 21"/></svg><span>Hand-tied since 1997</span></li></ul>
   </section>
 
   <section class="intro" id="intro" data-intro="photo">
