@@ -20,14 +20,11 @@
       --red: #C97A8B;
 
       /* Set by the type panel */
-      --logo-font: 'cofo-raffine', 'Instrument Serif', Georgia, serif;
-      --logo-weight: 400;
-      --logo-size: 39px;
-      --logo-track: -0.01em;
-      --logo-case: none;
-      --sub-font: 'cofo-raffine', 'Instrument Serif', Georgia, serif;
-      --sub-size: 18.5px;
-      --sub-track: 0.11em;
+      --logo-h: 68px;
+      --nav-font: 'daith-display', 'Instrument Serif', Georgia, serif;
+      --nav-weight: 400;
+      --nav-size: 16px;
+      --nav-track: 0.01em;
       --head-font: 'daith-display', 'Instrument Serif', Georgia, serif;
       --head-weight: 400;
       --head-size: 56px;
@@ -52,12 +49,10 @@
     /* Header */
     .site-header { position: relative; z-index: 3; height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
     .header-left { display: flex; align-items: center; gap: 56px; }
-    .logo { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--green); line-height: 1; }
-    .logo-name { font-family: var(--logo-font); font-weight: var(--logo-weight); font-size: var(--logo-size); letter-spacing: var(--logo-track); text-transform: var(--logo-case); white-space: nowrap; }
-    .logo-place { margin-top: 6px; font-family: var(--sub-font); font-size: var(--sub-size); font-weight: 400; letter-spacing: var(--sub-track); text-transform: uppercase; color: var(--ink); white-space: nowrap; display: flex; align-items: center; gap: 0.6em; padding-left: var(--sub-track); }
-    .logo-place::before, .logo-place::after { content: ""; width: 14px; height: 1px; background: currentColor; }
+    .logo { display: inline-flex; flex: none; }
+    .logo img { display: block; height: var(--logo-h); width: auto; }
     .links { display: flex; gap: 28px; }
-    .nl { text-decoration: none; font-size: 15px; padding: 12px 0; background: linear-gradient(var(--red), var(--red)) left bottom / 0 1px no-repeat; transition: background-size .3s cubic-bezier(.2,.8,.2,1); }
+    .nl { text-decoration: none; font-family: var(--nav-font); font-weight: var(--nav-weight); font-size: var(--nav-size); letter-spacing: var(--nav-track); padding: 12px 0; background: linear-gradient(var(--red), var(--red)) left bottom / 0 1px no-repeat; transition: background-size .3s cubic-bezier(.2,.8,.2,1); }
     .nl:hover { background-size: 100% 1px; }
     .icons { display: flex; align-items: center; gap: 4px; }
     .icon-btn { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s; }
@@ -100,6 +95,7 @@
       .hero { min-height: 0; }
       .wrap { padding-inline: 20px; }
       .site-header { height: 88px; }
+      .logo img { height: min(var(--logo-h), 52px); }
       .hero-grid { grid-template-columns: minmax(0,1fr); gap: 40px; min-height: 0; }
       .copy { padding-bottom: 0; gap: 22px; }
       h1 { font-size: min(var(--head-size), 40px); }
@@ -136,8 +132,7 @@
       <header class="site-header">
         <div class="header-left">
           <a class="logo" href="#" aria-label="Flower Style Manchester, home">
-            <span class="logo-name">Flower Style</span>
-            <span class="logo-place">Manchester</span>
+            <img id="logo-img" src="img/logo-a.svg" alt="" width="662" height="200">
           </a>
           <nav class="links" aria-label="Main">
             <a class="nl" href="#">Shop</a>
@@ -189,20 +184,27 @@
     <p class="status" id="tp-status">Checking Adobe fonts…</p>
 
     <fieldset>
-      <legend>Logo: Flower Style</legend>
-      <label>Font <select data-k="logo"></select></label>
-      <label class="check"><input type="checkbox" data-k="logoCaps"> All capitals</label>
-      <label><span class="row"><span>Size</span><output data-o="logoSize"></output></span><input type="range" min="20" max="52" step="1" data-k="logoSize"></label>
-      <label><span class="row"><span>Letter spacing</span><output data-o="logoTrack"></output></span><input type="range" min="-0.04" max="0.3" step="0.01" data-k="logoTrack"></label>
-      <label>“Manchester” line font <select data-k="sub"></select></label>
-      <label><span class="row"><span>“Manchester” size</span><output data-o="subSize"></output></span><input type="range" min="8" max="24" step="0.5" data-k="subSize"></label>
-      <label><span class="row"><span>“Manchester” letter spacing</span><output data-o="subTrack"></output></span><input type="range" min="0" max="0.5" step="0.01" data-k="subTrack"></label>
+      <legend>Logo</legend>
+      <label>Version <select data-k="logoOpt">
+        <option value="a">A · Plain (your file)</option>
+        <option value="b">B · Petal texture</option>
+        <option value="c">C · Sprig texture</option>
+        <option value="d">D · Bloom on the y</option>
+      </select></label>
+      <label><span class="row"><span>Height</span><output data-o="logoH"></output></span><input type="range" min="40" max="110" step="1" data-k="logoH"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Navigation</legend>
+      <label>Font <select data-k="nav" data-fonts></select></label>
+      <label><span class="row"><span>Size</span><output data-o="navSize"></output></span><input type="range" min="12" max="22" step="0.5" data-k="navSize"></label>
+      <label><span class="row"><span>Letter spacing</span><output data-o="navTrack"></output></span><input type="range" min="-0.02" max="0.2" step="0.01" data-k="navTrack"></label>
     </fieldset>
 
     <fieldset>
       <legend>Headline</legend>
-      <label>Font <select data-k="head"></select></label>
-      <label>“Cheadle Hulme” font <select data-k="em"></select></label>
+      <label>Font <select data-k="head" data-fonts></select></label>
+      <label>“Cheadle Hulme” font <select data-k="em" data-fonts></select></label>
       <label class="check"><input type="checkbox" data-k="emItalic"> Italic on “Cheadle Hulme”</label>
       <label><span class="row"><span>Size</span><output data-o="headSize"></output></span><input type="range" min="56" max="120" step="1" data-k="headSize"></label>
       <label><span class="row"><span>Line height</span><output data-o="headLh"></output></span><input type="range" min="0.85" max="1.2" step="0.01" data-k="headLh"></label>
@@ -211,7 +213,7 @@
 
     <fieldset>
       <legend>Body and navigation</legend>
-      <label>Font <select data-k="body"></select></label>
+      <label>Font <select data-k="body" data-fonts></select></label>
     </fieldset>
 
     <div class="btns">
@@ -245,11 +247,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
     var DEFAULTS = {
-      logo: 'cofo-400', logoCaps: false, logoSize: 39, logoTrack: -0.01, sub: 'cofo-400', subSize: 18.5, subTrack: 0.11,
+      logoOpt: 'a', logoH: 68, nav: 'daith-display-400', navSize: 16, navTrack: 0.01,
       head: 'daith-display-400', em: 'daith-text-400', emItalic: true, headSize: 56, headLh: 1.02, headTrack: -0.04,
       body: 'ogg-400'
     };
-    var KEY = 'fs-type-playground-v3';
+    var KEY = 'fs-type-playground-v4';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -258,7 +260,7 @@
     function stack(f) { return "'" + f.fam + "', " + (f.fam.indexOf('Sans') > -1 ? "system-ui, sans-serif" : "'Instrument Serif', Georgia, serif"); }
 
     var form = document.getElementById('tp');
-    form.querySelectorAll('select').forEach(function (sel) {
+    form.querySelectorAll('select[data-fonts]').forEach(function (sel) {
       FONTS.forEach(function (f) {
         var o = document.createElement('option'); o.value = f.id; o.textContent = f.name;
         o.style.fontFamily = stack(f); o.style.fontWeight = f.w; sel.appendChild(o);
@@ -266,15 +268,13 @@
     });
 
     function apply() {
-      var lf = byId[state.logo], sf = byId[state.sub], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
-      root.setProperty('--logo-font', stack(lf));
-      root.setProperty('--logo-weight', lf.w);
-      root.setProperty('--logo-size', state.logoSize + 'px');
-      root.setProperty('--logo-track', state.logoTrack + 'em');
-      root.setProperty('--logo-case', state.logoCaps ? 'uppercase' : 'none');
-      root.setProperty('--sub-font', stack(sf));
-      root.setProperty('--sub-size', state.subSize + 'px');
-      root.setProperty('--sub-track', state.subTrack + 'em');
+      var nf = byId[state.nav], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
+      document.getElementById('logo-img').src = 'img/logo-' + state.logoOpt + '.svg';
+      root.setProperty('--logo-h', state.logoH + 'px');
+      root.setProperty('--nav-font', stack(nf));
+      root.setProperty('--nav-weight', nf.w);
+      root.setProperty('--nav-size', state.navSize + 'px');
+      root.setProperty('--nav-track', state.navTrack + 'em');
       root.setProperty('--head-font', stack(hf));
       root.setProperty('--head-weight', hf.w);
       root.setProperty('--head-size', state.headSize + 'px');
@@ -291,7 +291,7 @@
       });
       form.querySelectorAll('[data-o]').forEach(function (o) {
         var k = o.getAttribute('data-o'), v = state[k];
-        o.textContent = /Size/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v);
+        o.textContent = /Size|H$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v);
       });
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     }
@@ -305,10 +305,10 @@
     document.getElementById('tp-reset').addEventListener('click', function () { state = Object.assign({}, DEFAULTS); apply(); });
 
     document.getElementById('tp-copy').addEventListener('click', function () {
-      var lf = byId[state.logo], sf = byId[state.sub], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
+      var nf = byId[state.nav], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
       var css =
-        '/* Logo */\n.logo-name { font-family: ' + stack(lf) + '; font-weight: ' + lf.w + '; font-size: ' + state.logoSize + 'px; letter-spacing: ' + state.logoTrack + 'em;' + (state.logoCaps ? ' text-transform: uppercase;' : '') + ' }\n' +
-        '.logo-place { font-family: ' + stack(sf) + '; font-size: ' + state.subSize + 'px; letter-spacing: ' + state.subTrack + 'em; }\n' +
+        '/* Logo: img/logo-' + state.logoOpt + '.svg */\n.logo img { height: ' + state.logoH + 'px; }\n' +
+        '/* Navigation */\n.nl { font-family: ' + stack(nf) + '; font-weight: ' + nf.w + '; font-size: ' + state.navSize + 'px; letter-spacing: ' + state.navTrack + 'em; }\n' +
         '/* Headline */\nh1 { font-family: ' + stack(hf) + '; font-weight: ' + hf.w + '; font-size: ' + state.headSize + 'px; line-height: ' + state.headLh + '; letter-spacing: ' + state.headTrack + 'em; }\n' +
         'h1 em { font-family: ' + stack(ef) + '; font-weight: ' + ef.w + '; font-style: ' + (state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal') + '; }\n' +
         '/* Body */\nbody { font-family: ' + stack(bf) + '; }';
