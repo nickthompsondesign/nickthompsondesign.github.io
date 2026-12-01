@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://use.typekit.net/oqe4hjz.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400&family=Figtree:wght@400&family=DM+Sans:opsz,wght@9..40,400&family=Lora:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400&family=Figtree:wght@400&family=DM+Sans:opsz,wght@9..40,400&family=Lora:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Cormorant+Garamond:wght@300;400;500&family=Cormorant:wght@300&family=Jost:wght@200&family=Raleway:wght@200;300&family=Montserrat:wght@200;300&family=Josefin+Sans:wght@200;300&family=Work+Sans:wght@200;300&family=Nunito+Sans:wght@200;300&family=Manrope:wght@200;300&family=Outfit:wght@200;300&family=Urbanist:wght@200;300&family=Plus+Jakarta+Sans:wght@200;300&family=Inter:wght@200;300&family=Lato:wght@300&family=Quicksand:wght@300&family=Karla:wght@200;300&family=Spectral:wght@200;300&family=Newsreader:opsz,wght@6..72,200;6..72,300&family=Crimson+Pro:wght@200;300&family=Source+Serif+4:opsz,wght@8..60,200;8..60,300&family=Italiana&family=Gilda+Display&display=swap" rel="stylesheet">
   <style>
     :root {
       --pad: 80px;
@@ -42,7 +42,7 @@
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--body-font); }
+    body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--body-font); font-weight: var(--body-weight, 400); }
     ::selection { background: var(--green); color: var(--cream); }
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
@@ -73,10 +73,10 @@
 
     /* Hero grid */
     .hero-body { position: relative; min-height: calc(max(100svh, 760px) - 112px); display: flex; }
-    .copy { display: flex; flex-direction: column; gap: 32px; max-width: 600px; }
+    .copy { display: flex; flex-direction: column; gap: var(--copy-gap, 40px); max-width: 600px; }
     .hero[data-layout="split"] .hero-body { align-items: center; padding-bottom: 64px; }
     .hero[data-layout="centre"] .hero-body { justify-content: center; align-items: flex-start; padding-top: 7vh; }
-    .hero[data-layout="centre"] .copy { align-items: center; text-align: center; max-width: 760px; gap: 26px; }
+    .hero[data-layout="centre"] .copy { align-items: center; text-align: center; max-width: 760px; }
     .hero[data-layout="centre"] .facts { justify-content: center; }
     .seo { margin: 0; font-family: var(--body-font); font-weight: 400; font-size: 15px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
     .display { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size); line-height: var(--head-lh); letter-spacing: var(--head-track); text-wrap: balance; }
@@ -85,6 +85,9 @@
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
     .btn { display: inline-flex; align-items: center; height: 56px; padding: 0 32px; background: var(--green); color: var(--cream); border-radius: 999px; text-decoration: none; font-weight: 500; font-size: 16px; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
     .btn:hover { background: var(--green-deep); transform: translateY(-2px); }
+    .btn { gap: 10px; }
+    .btn svg, .link svg { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+    .btn:hover svg, .link:hover svg { transform: translateX(3px); }
     .btn:active { transform: translateY(0) scale(.98); }
     .link { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px; background: #fff; color: var(--green); border: 1px solid rgba(155,59,87,.22); border-radius: 999px; font-weight: 500; font-size: 16px; text-decoration: none; box-shadow: 0 8px 22px rgba(59,29,38,.08); transition: background-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
     .link:hover { background: #FBEFF1; transform: translateY(-2px); }
@@ -111,6 +114,8 @@
     .hero:not([data-bg="plain"]) { background: linear-gradient(180deg, #FCEFEC 0%, #F9E5E3 55%, #F6DCDC 100%); }
     .bg, .blob, .sparkle, .petals, .arch-bg, .wash, .pattern { display: none; }
     .hero[data-bg="soft"] .bg, .hero[data-bg="soft"] .blob, .hero[data-bg="soft"] .sparkle,
+    .hero[data-bg="blush"] .bg, .hero[data-bg="blush"] .blob,
+    .hero[data-bg="blush-petals"] .bg, .hero[data-bg="blush-petals"] .blob, .hero[data-bg="blush-petals"] .petals,
     .hero[data-bg="rings"] .bg, .hero[data-bg="rings"] .sparkle,
     .hero[data-bg="petals"] .petals, .hero[data-bg="arch"] .arch-bg,
     .hero[data-bg="wash"] .wash, .hero[data-bg="pattern"] .pattern { display: block; }
@@ -162,7 +167,7 @@
       .hero { min-height: 100svh; }
       .hero-body { min-height: calc(100svh - 88px); }
       .hero[data-layout] .hero-body { align-items: flex-start; padding: 12px 0 0; }
-      .copy { gap: 22px; }
+      .copy { gap: min(var(--copy-gap, 40px), 28px); }
       .hero[data-layout] .flower { height: min(var(--flower-h), 26svh); }
     }
 
@@ -187,7 +192,7 @@
   </style>
 </head>
 <body>
-  <div class="hero" id="hero" data-layout="centre" data-layer="behind" data-bg="soft">
+  <div class="hero" id="hero" data-layout="centre" data-layer="behind" data-bg="blush">
     <div class="bg" aria-hidden="true">
       <div class="glow" style="width: 520px; height: 520px; left: -160px; top: -120px; background: #F7D2D6; opacity: .55"></div>
       <div class="glow" style="width: 640px; height: 640px; right: -220px; bottom: -260px; background: #F3C6CD; opacity: .5"></div>
@@ -251,8 +256,8 @@
           <p class="display" id="display">Flowers that say <em>everything</em></p>
           <p class="lede">Hand-tied in our Station Road shop from stems that arrive fresh each morning. We’ve been arranging them since 1997.</p>
           <div class="actions">
-            <a class="btn" href="#">Shop flowers</a>
-            <a class="link" href="#">Weddings &amp; events<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="#">Shop flowers<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+            <a class="link" href="#">Weddings &amp; events<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
           </div>
         </div>
       </section>
@@ -292,7 +297,9 @@
         <option value="stems-up">Protea stems (stand-in)</option>
       </select></label>
       <label>Background <select data-k="bg">
-        <option value="soft">Blush gradient, rings, blob and small flowers</option>
+        <option value="blush">Blush gradient, rings and blob</option>
+        <option value="blush-petals">Blush gradient, rings and blob, with drifting petals</option>
+        <option value="soft">Blush gradient with small flowers</option>
         <option value="rings">Same without the blob</option>
         <option value="petals">Drifting petals</option>
         <option value="arch">Soft arch behind the flower</option>
@@ -344,8 +351,9 @@
     </fieldset>
 
     <fieldset>
-      <legend>Body and navigation</legend>
+      <legend>Body text and spacing</legend>
       <label>Font <select data-k="body" data-fonts></select></label>
+      <label><span class="row"><span>Space between headline, text and buttons</span><output data-o="gap"></output></span><input type="range" min="16" max="88" step="2" data-k="gap"></label>
     </fieldset>
 
     <div class="btns">
@@ -382,15 +390,52 @@
       { id: 'dm-sans', name: 'DM Sans (Google)', fam: 'DM Sans', w: 400 },
       { id: 'lora', name: 'Lora (Google)', fam: 'Lora', w: 400 },
       { id: 'eb-garamond', name: 'EB Garamond (Google)', fam: 'EB Garamond', w: 400 },
-      { id: 'cormorant-500', name: 'Cormorant Garamond Medium (Google)', fam: 'Cormorant Garamond', w: 500 }
+      { id: 'cormorant-500', name: 'Cormorant Garamond Medium (Google)', fam: 'Cormorant Garamond', w: 500 },
+      { id: 'jost-200', name: 'Jost ExtraLight (Google, thin)', fam: 'Jost', w: 200 },
+      { id: 'raleway-200', name: 'Raleway ExtraLight (Google, thin)', fam: 'Raleway', w: 200 },
+      { id: 'raleway-300', name: 'Raleway Light (Google, thin)', fam: 'Raleway', w: 300 },
+      { id: 'montserrat-200', name: 'Montserrat ExtraLight (Google, thin)', fam: 'Montserrat', w: 200 },
+      { id: 'montserrat-300', name: 'Montserrat Light (Google, thin)', fam: 'Montserrat', w: 300 },
+      { id: 'josefin-200', name: 'Josefin Sans ExtraLight (Google, thin)', fam: 'Josefin Sans', w: 200 },
+      { id: 'josefin-300', name: 'Josefin Sans Light (Google, thin)', fam: 'Josefin Sans', w: 300 },
+      { id: 'work-200', name: 'Work Sans ExtraLight (Google, thin)', fam: 'Work Sans', w: 200 },
+      { id: 'work-300', name: 'Work Sans Light (Google, thin)', fam: 'Work Sans', w: 300 },
+      { id: 'nunito-200', name: 'Nunito Sans ExtraLight (Google, thin)', fam: 'Nunito Sans', w: 200 },
+      { id: 'nunito-300', name: 'Nunito Sans Light (Google, thin)', fam: 'Nunito Sans', w: 300 },
+      { id: 'manrope-200', name: 'Manrope ExtraLight (Google, thin)', fam: 'Manrope', w: 200 },
+      { id: 'manrope-300', name: 'Manrope Light (Google, thin)', fam: 'Manrope', w: 300 },
+      { id: 'outfit-200', name: 'Outfit ExtraLight (Google, thin)', fam: 'Outfit', w: 200 },
+      { id: 'outfit-300', name: 'Outfit Light (Google, thin)', fam: 'Outfit', w: 300 },
+      { id: 'urbanist-200', name: 'Urbanist ExtraLight (Google, thin)', fam: 'Urbanist', w: 200 },
+      { id: 'urbanist-300', name: 'Urbanist Light (Google, thin)', fam: 'Urbanist', w: 300 },
+      { id: 'jakarta-200', name: 'Plus Jakarta Sans ExtraLight (Google, thin)', fam: 'Plus Jakarta Sans', w: 200 },
+      { id: 'jakarta-300', name: 'Plus Jakarta Sans Light (Google, thin)', fam: 'Plus Jakarta Sans', w: 300 },
+      { id: 'inter-200', name: 'Inter ExtraLight (Google, thin)', fam: 'Inter', w: 200 },
+      { id: 'inter-300', name: 'Inter Light (Google, thin)', fam: 'Inter', w: 300 },
+      { id: 'lato-300', name: 'Lato Light (Google, thin)', fam: 'Lato', w: 300 },
+      { id: 'quicksand-300', name: 'Quicksand Light (Google, thin)', fam: 'Quicksand', w: 300 },
+      { id: 'karla-200', name: 'Karla ExtraLight (Google, thin)', fam: 'Karla', w: 200 },
+      { id: 'karla-300', name: 'Karla Light (Google, thin)', fam: 'Karla', w: 300 },
+      { id: 'cormorant-g-300', name: 'Cormorant Garamond Light (Google, thin)', fam: 'Cormorant Garamond', w: 300 },
+      { id: 'cormorant-300', name: 'Cormorant Light (Google, thin)', fam: 'Cormorant', w: 300 },
+      { id: 'spectral-200', name: 'Spectral ExtraLight (Google, thin)', fam: 'Spectral', w: 200 },
+      { id: 'spectral-300', name: 'Spectral Light (Google, thin)', fam: 'Spectral', w: 300 },
+      { id: 'newsreader-200', name: 'Newsreader ExtraLight (Google, thin)', fam: 'Newsreader', w: 200 },
+      { id: 'newsreader-300', name: 'Newsreader Light (Google, thin)', fam: 'Newsreader', w: 300 },
+      { id: 'crimson-200', name: 'Crimson Pro ExtraLight (Google, thin)', fam: 'Crimson Pro', w: 200 },
+      { id: 'crimson-300', name: 'Crimson Pro Light (Google, thin)', fam: 'Crimson Pro', w: 300 },
+      { id: 'source-200', name: 'Source Serif 4 ExtraLight (Google, thin)', fam: 'Source Serif 4', w: 200 },
+      { id: 'source-300', name: 'Source Serif 4 Light (Google, thin)', fam: 'Source Serif 4', w: 300 },
+      { id: 'italiana', name: 'Italiana (Google, thin)', fam: 'Italiana', w: 400 },
+      { id: 'gilda', name: 'Gilda Display (Google, thin)', fam: 'Gilda Display', w: 400 }
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
     var DEFAULTS = {
-      layout: 'centre', flower: 'stems-up', bg: 'soft', layer: 'behind', flowerH: 68, flowerDrop: 19, flowerX: 0, logo: 'cofo-400', logoSize: 40, logoTrack: -0.01, logoStrokeTxt: 0.4, logoY: 0, nav: 'daith-big-400', navSize: 14, navTrack: 0.01,
-      msg: 'm1', head: 'daith-big-400', em: 'daith-big-400', emItalic: true, headSize: 84, headLh: 1.04, headTrack: -0.01,
-      body: 'cofo-400'
+      layout: 'centre', flower: 'bouquet', bg: 'blush', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, logo: 'cofo-400', logoSize: 45, logoTrack: 0.015, logoStrokeTxt: 1.1, logoY: 6, nav: 'daith-display-400', navSize: 14, navTrack: -0.02,
+      msg: 'm1', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 89, headLh: 0.95, headTrack: -0.04,
+      body: 'eb-garamond', gap: 40
     };
-    var KEY = 'fs-type-playground-v10';
+    var KEY = 'fs-type-playground-v11';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
@@ -401,7 +446,7 @@
 
     var root = document.documentElement.style;
     var byId = {}; FONTS.forEach(function (f) { byId[f.id] = f; });
-    var SANS = { 'Instrument Sans': 1, 'Jost': 1, 'Figtree': 1, 'DM Sans': 1 };
+    var SANS = { 'Instrument Sans': 1, 'Jost': 1, 'Figtree': 1, 'DM Sans': 1, 'Jost': 1, 'Raleway': 1, 'Montserrat': 1, 'Josefin Sans': 1, 'Work Sans': 1, 'Nunito Sans': 1, 'Manrope': 1, 'Outfit': 1, 'Urbanist': 1, 'Plus Jakarta Sans': 1, 'Inter': 1, 'Lato': 1, 'Quicksand': 1, 'Karla': 1 };
     function stack(f) { return "'" + f.fam + "', " + (SANS[f.fam] ? "system-ui, sans-serif" : "'Instrument Serif', Georgia, serif"); }
 
     var form = document.getElementById('tp');
@@ -451,6 +496,8 @@
       root.setProperty('--em-font', stack(ef));
       root.setProperty('--em-style', state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal');
       root.setProperty('--body-font', stack(bf));
+      root.setProperty('--body-weight', bf.w);
+      root.setProperty('--copy-gap', state.gap + 'px');
       var em = document.querySelector('.display em'); if (em) em.style.fontWeight = ef.w;
 
       form.querySelectorAll('[data-k]').forEach(function (el) {
@@ -459,7 +506,7 @@
       });
       form.querySelectorAll('[data-o]').forEach(function (o) {
         var k = o.getAttribute('data-o'), v = state[k];
-        o.textContent = k === 'logoStrokeTxt' ? v + 'px' : k === 'flowerH' ? v + 'vh' : (k === 'flowerDrop' ? v + '%' : (/Size|H$|X$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v)));
+        o.textContent = (k === 'logoStrokeTxt' || k === 'gap') ? v + 'px' : k === 'flowerH' ? v + 'vh' : (k === 'flowerDrop' ? v + '%' : (/Size|H$|X$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v)));
       });
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     }
@@ -480,7 +527,7 @@
         '/* Navigation */\n.nl { font-family: ' + stack(nf) + '; font-weight: ' + nf.w + '; font-size: ' + state.navSize + 'px; letter-spacing: ' + state.navTrack + 'em; }\n' +
         '/* Headline: ' + document.getElementById('display').textContent + ' */\n.display { font-family: ' + stack(hf) + '; font-weight: ' + hf.w + '; font-size: ' + state.headSize + 'px; line-height: ' + state.headLh + '; letter-spacing: ' + state.headTrack + 'em; }\n' +
         '.display em { font-family: ' + stack(ef) + '; font-weight: ' + ef.w + '; font-style: ' + (state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal') + '; }\n' +
-        '/* Body */\nbody { font-family: ' + stack(bf) + '; }';
+        '/* Body */\nbody { font-family: ' + stack(bf) + '; font-weight: ' + bf.w + '; }\n.copy { gap: ' + state.gap + 'px; }';
       var pre = document.getElementById('tp-css'); pre.hidden = false; pre.textContent = css;
       if (navigator.clipboard) navigator.clipboard.writeText(css).catch(function () {});
       this.textContent = 'Copied';
