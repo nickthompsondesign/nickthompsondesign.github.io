@@ -322,7 +322,7 @@
     .occ-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--rule); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, opacity .2s ease; }
     .occ-btn:hover { background: var(--blob); border-color: transparent; }
     .occ-btn:disabled { opacity: .35; cursor: default; background: #fff; }
-    .occasions[data-occ="carousel"] .occ-list { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; margin-inline: calc((min(100vw, 1600px) - 100%) / -2); padding-inline: max(var(--pad), calc((100vw - 1600px) / 2 + var(--pad))); padding-bottom: 4px; }
+    .occasions[data-occ="carousel"] .occ-list { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; margin-inline: calc((100vw - 100%) / -2); padding-inline: calc((100vw - 100%) / 2); scroll-padding-inline: calc((100vw - 100%) / 2); padding-bottom: 4px; }
     .occasions[data-occ="carousel"] .occ-list::-webkit-scrollbar { display: none; }
     .occasions[data-occ="carousel"] .occ-list li { flex: 0 0 clamp(280px, 25vw, 400px); scroll-snap-align: start; }
     .occasions[data-occ="carousel"] .occ-list a { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 32px; overflow: hidden; color: #fff; isolation: isolate; }
