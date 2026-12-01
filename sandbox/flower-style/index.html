@@ -364,9 +364,9 @@
     /* Plum colour wash over every photo, deeper at the bottom for the text */
     .occasions[data-occ="carousel"] .occ-list a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, rgba(100,27,50,.18) 0%, rgba(100,27,50,.5) 45%, rgba(59,29,38,.88) 100%); mix-blend-mode: multiply; transition: opacity .5s ease; }
     .occasions[data-occ="carousel"] .occ-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 45%, rgba(46,21,32,.55) 100%); }
-    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 88px; height: 88px; padding: 23px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 6px color-mix(in srgb, var(--line) 28%, transparent); transition: transform .4s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 64px; height: 64px; padding: 15px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px color-mix(in srgb, var(--line) 28%, transparent); transition: transform .4s cubic-bezier(.23,1,.32,1); }
     .occasions[data-occ="carousel"] .occ-icon svg { stroke-width: 3; }
-    .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 126px; right: 22px; bottom: 26px; display: flex; flex-direction: column; gap: 4px; }
+    .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 100px; right: 22px; bottom: 26px; display: flex; flex-direction: column; gap: 4px; }
     .occasions[data-occ="carousel"] .occ-list em { font-family: var(--head-font); font-size: 32px; line-height: 1.05; letter-spacing: var(--head-track); }
     .occasions[data-occ="carousel"] .occ-list small { display: block; font-size: 14.5px; line-height: 1.4; color: rgba(255,255,255,.86); }
     .occasions[data-occ="carousel"] .occ-arrow { display: block; position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; padding: 15px 17px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); color: #fff; transition: background-color .25s ease, color .25s ease; }
@@ -1279,14 +1279,26 @@
       }, { passive: true });
     })();
 
-    // Centre every occasion icon on its own drawing, whatever space the drawing leaves in its symbol
-    document.querySelectorAll('.occ-icon svg').forEach(function (svg) {
-      try {
-        var b = svg.querySelector('use').getBBox(); if (!b.width) return;
-        var size = Math.max(b.width, b.height) + 6, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-        svg.setAttribute('viewBox', (cx - size / 2) + ' ' + (cy - size / 2) + ' ' + size + ' ' + size);
-      } catch (e) {}
-    });
+    // Centre every occasion icon on its own drawing: measure each symbol's paths once, then frame them in a square
+    (function () {
+      var NS = 'http://www.w3.org/2000/svg', tmp = document.createElementNS(NS, 'svg'), boxes = {};
+      tmp.setAttribute('width', '100'); tmp.setAttribute('height', '100'); tmp.setAttribute('viewBox', '0 0 100 100');
+      tmp.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+      document.body.appendChild(tmp);
+      document.querySelectorAll('symbol[id^="i-"]').forEach(function (sym) {
+        var g = document.createElementNS(NS, 'g');
+        [].slice.call(sym.children).forEach(function (c) { g.appendChild(c.cloneNode(true)); });
+        tmp.appendChild(g); boxes[sym.id] = g.getBBox(); tmp.removeChild(g);
+      });
+      tmp.remove();
+      document.querySelectorAll('.occ-icon svg').forEach(function (svg) {
+        var use = svg.querySelector('use'), id = (use.getAttribute('href') || '').slice(1), b = boxes[id]; if (!b || !b.width) return;
+        // pin the symbol to its own 0-100 grid so cropping the viewBox doesn't also rescale the drawing
+        use.setAttribute('x', 0); use.setAttribute('y', 0); use.setAttribute('width', 100); use.setAttribute('height', 100);
+        var size = Math.max(b.width, b.height) + 8, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        svg.setAttribute('viewBox', (cx - size / 2).toFixed(2) + ' ' + (cy - size / 2).toFixed(2) + ' ' + size.toFixed(2) + ' ' + size.toFixed(2));
+      });
+    })();
 
     // Wrap each button's text so the button styles can move it
     document.querySelectorAll('.btn, .link').forEach(function (b) {
