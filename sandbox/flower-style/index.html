@@ -86,6 +86,13 @@
     .btn { display: inline-flex; align-items: center; height: 56px; padding: 0 32px; background: var(--green); color: var(--cream); border-radius: 999px; text-decoration: none; font-weight: 500; font-size: 16px; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
     .btn:hover { background: var(--green-deep); transform: translateY(-2px); }
     .btn { gap: 10px; }
+    /* Inner hairline, like the shopfront trim */
+    .btn, .link, .pill { position: relative; }
+    .btn::after, .link::after, .pill::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; pointer-events: none; transition: inset .3s cubic-bezier(.23,1,.32,1); }
+    .btn::after { border: 1px solid rgba(255,255,255,.55); }
+    .link::after { border: 1px solid rgba(155,59,87,.3); }
+    .pill::after { inset: 5px; border: 1px solid rgba(155,59,87,.16); }
+    .btn:hover::after, .link:hover::after { inset: 2px; }
     .btn svg, .link svg { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
     .btn:hover svg, .link:hover svg { transform: translateX(3px); }
     .btn:active { transform: translateY(0) scale(.98); }
@@ -431,11 +438,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
     var DEFAULTS = {
-      layout: 'centre', flower: 'bouquet', bg: 'blush', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, logo: 'cofo-400', logoSize: 45, logoTrack: 0.015, logoStrokeTxt: 1.1, logoY: 6, nav: 'daith-display-400', navSize: 14, navTrack: -0.02,
+      layout: 'centre', flower: 'bouquet', bg: 'blush', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'daith-display-400', navSize: 14, navTrack: -0.02,
       msg: 'm1', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 89, headLh: 0.95, headTrack: -0.04,
       body: 'eb-garamond', gap: 40
     };
-    var KEY = 'fs-type-playground-v11';
+    var KEY = 'fs-type-playground-v12';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
