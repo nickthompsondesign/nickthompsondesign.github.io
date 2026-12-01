@@ -126,13 +126,14 @@
     @media (prefers-reduced-motion: reduce) { .sparkle { animation: none; } }
     .hero:not([data-bg="plain"]) { background: linear-gradient(180deg, #F6DDD5 0%, #F0CDC2 55%, #EBC2B6 100%); }
     .hero[data-bg="plain"] { background: #F0CDC2; }
-    .bg, .blob, .sparkle, .petals, .arch-bg, .wash, .pattern { display: none; }
+    .bg, .blob, .sparkle, .petals, .arch-bg, .wash, .pattern, .doodles { display: none; }
     .hero[data-bg="soft"] .bg, .hero[data-bg="soft"] .blob, .hero[data-bg="soft"] .sparkle,
     .hero[data-bg="blush"] .bg, .hero[data-bg="blush"] .blob,
     .hero[data-bg="blush-petals"] .bg, .hero[data-bg="blush-petals"] .blob, .hero[data-bg="blush-petals"] .petals,
     .hero[data-bg="rings"] .bg, .hero[data-bg="rings"] .sparkle,
     .hero[data-bg="petals"] .petals, .hero[data-bg="arch"] .arch-bg,
-    .hero[data-bg="wash"] .wash, .hero[data-bg="pattern"] .pattern { display: block; }
+    .hero[data-bg="wash"] .wash, .hero[data-bg="pattern"] .pattern,
+    .hero[data-bg="doodle"] .doodles, .hero[data-bg="doodle-lines"] .doodles { display: block; }
 
     /* Drifting petals */
     .petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
@@ -146,6 +147,13 @@
     .wash { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
     .wash span { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .7; animation: drift 22s ease-in-out infinite alternate; }
     @keyframes drift { to { transform: translate3d(6vw, -4vh, 0) scale(1.12); } }
+    /* Hand-drawn line flowers on a faint dot grid */
+    .doodles { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .hero[data-bg="doodle"] .doodles { background-image: radial-gradient(circle, rgba(100,27,50,.16) 1.3px, transparent 1.7px); background-size: 26px 26px; }
+    .doodles .d { position: absolute; height: auto; overflow: visible; transform: rotate(var(--r)); fill: none; stroke: #641B32; stroke-opacity: .5; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+    .hero[data-bg^="doodle"] .doodles .d { animation: draw-in 2.6s cubic-bezier(.23,1,.32,1) both; animation-delay: var(--d); }
+    @keyframes draw-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .hero[data-bg^="doodle"] .doodles .d { animation: none; } }
     /* Faint pressed-flower pattern */
     .pattern { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-size: 64px 64px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23E9B4BF' transform='translate(16 16)'%3E%3Cellipse cy='-4' rx='2.6' ry='4'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(72)'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(144)'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(216)'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(288)'/%3E%3C/g%3E%3Cg fill='%23EFC6CE' transform='translate(48 48) rotate(30)'%3E%3Cellipse cy='-3' rx='2' ry='3'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(72)'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(144)'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(216)'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E"); }
     @media (prefers-reduced-motion: reduce) { .petals i, .wash span { animation: none; } .petals i { top: var(--rest, 20%); } }
@@ -217,6 +225,13 @@
     </div>
     <!-- Hero flower: a cut-out PNG/WebP. Replace with Flower Style's own studio cut-out. -->
     <div class="pattern" aria-hidden="true"></div>
+    <div class="doodles" aria-hidden="true">
+      <svg width="0" height="0" style="position:absolute"><defs><symbol id="d1" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 47 160, 55 128, 50 96"/><path pathLength="1" d="M49 152 C 34 148, 23 134, 21 118 C 36 121, 46 133, 49 152"/><path pathLength="1" d="M51 126 C 64 120, 74 108, 77 93 C 62 97, 54 110, 51 126"/><path pathLength="1" transform="translate(50 70) rotate(0)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(72)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(144)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(216)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(288)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" d="M47 70 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/></symbol><symbol id="d2" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 53 160, 46 130, 50 100"/><path pathLength="1" d="M50 182 C 30 162, 25 130, 33 104 C 44 128, 48 152, 50 182"/><path pathLength="1" d="M36 72 C 35 90, 43 100, 50 100 C 57 100, 65 90, 64 72 C 60 80, 56 82, 54 69 C 52 80, 48 80, 46 69 C 44 82, 40 80, 36 72"/></symbol><symbol id="d3" viewBox="0 0 100 200"><path pathLength="1" d="M52 196 C 52 150, 46 112, 32 74"/><path pathLength="1" d="M49 142 C 57 126, 67 114, 78 108"/><path pathLength="1" d="M44 112 C 36 102, 28 98, 19 98"/><path pathLength="1" d="M26 66 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M76 104 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M10 96 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M32 57 L 32 52 M 41 62 L 45 59 M 23 62 L 19 59 M 81 96 L 82 92 M 15 88 L 14 84"/></symbol></defs></svg>
+      <svg class="d" style="left: 5%; top: 16%; width: 120px; --r: -8deg; --d: .1s" viewBox="0 0 100 200"><use href="#d1"/></svg>
+      <svg class="d" style="left: 2%; bottom: -2%; width: 170px; --r: 6deg; --d: .5s" viewBox="0 0 100 200"><use href="#d3"/></svg>
+      <svg class="d" style="right: 6%; top: 14%; width: 110px; --r: 9deg; --d: .3s" viewBox="0 0 100 200"><use href="#d2"/></svg>
+      <svg class="d" style="right: 2%; bottom: -3%; width: 180px; --r: -5deg; --d: .7s" viewBox="0 0 100 200"><use href="#d1"/></svg>
+    </div>
     <div class="wash" aria-hidden="true">
       <span style="width: 520px; height: 520px; left: -120px; top: -80px; background: #F7C9CF"></span>
       <span style="width: 460px; height: 460px; right: 8%; top: 18%; background: #FAD9C8; animation-delay: -8s"></span>
@@ -311,6 +326,8 @@
         <option value="stems-up">Protea stems (stand-in)</option>
       </select></label>
       <label>Background <select data-k="bg">
+        <option value="doodle">Hand-drawn line flowers on a dot grid</option>
+        <option value="doodle-lines">Hand-drawn line flowers, no dots</option>
         <option value="blush">Blush gradient, rings and blob</option>
         <option value="blush-petals">Blush gradient, rings and blob, with drifting petals</option>
         <option value="soft">Blush gradient with small flowers</option>
