@@ -471,7 +471,8 @@
     .product .btn { align-self: flex-start; height: 48px; padding: 0 24px; font-size: 15px; }
 
     /* Services */
-    .services-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 80px; align-items: center; }
+    .services-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 80px; align-items: stretch; }
+    @media (min-width: 821px) { .services-photo { aspect-ratio: auto; height: 100%; min-height: 480px; } }
     .services-photo { position: relative; aspect-ratio: 4 / 5; border-radius: 999px 999px 0 0; overflow: hidden; background: var(--blob); }
     .services-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 74% 55%; display: block; }
     .services-photo::after { content: ""; position: absolute; inset: 12px 12px 0; border: 1px solid rgba(255,255,255,.6); border-bottom: 0; border-radius: 999px 999px 0 0; }
@@ -1421,6 +1422,17 @@
       list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
       list.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
       list.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      // moves on by itself every 3.5s; pauses while hovered, focused, dragged, off screen or with reduced motion
+      var auto = null, paused = false, visible = true;
+      function tick() { if (!paused && visible && active() && !down && !document.hidden) list.scrollBy({ left: step(), behavior: 'smooth' }); }
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        auto = setInterval(tick, 3500);
+        sec.addEventListener('mouseenter', function () { paused = true; }); sec.addEventListener('mouseleave', function () { paused = false; });
+        sec.addEventListener('focusin', function () { paused = true; }); sec.addEventListener('focusout', function () { paused = false; });
+        list.addEventListener('touchstart', function () { paused = true; }, { passive: true });
+        list.addEventListener('touchend', function () { setTimeout(function () { paused = false; }, 4000); }, { passive: true });
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: .3 }).observe(sec);
+      }
       // only the carousel layout shows the copies
       new MutationObserver(function () { setTimeout(home, 0); }).observe(sec, { attributes: true, attributeFilter: ['data-occ'] });
       window.addEventListener('resize', home);
