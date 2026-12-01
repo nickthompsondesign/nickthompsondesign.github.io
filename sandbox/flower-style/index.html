@@ -1135,20 +1135,20 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1, 'Gloock': 1 };
     var DEFAULTS = {
-      theme: 'blush', layout: 'centre', flower: 'stock-vase-v2', bg: 'doodle', layer: 'front', flowerH: 81, flowerDrop: 21, flowerX: 0, shO: 0.22, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 40, logoTrack: 0.03, logoStrokeTxt: 1.2, logoY: 5, nav: 'work-200', navSize: 16.5, navTrack: 0,
+      theme: 'blush', layout: 'centre', flower: 'stock-set-vase', bg: 'doodle', layer: 'front', flowerH: 81, flowerDrop: 0, flowerX: 0, shO: 0.68, shB: 5, shY: 12, shX: 0, logo: 'cofo-400', logoSize: 40, logoTrack: 0.03, logoStrokeTxt: 1.2, logoY: 5, nav: 'work-200', navSize: 16.5, navTrack: 0,
       msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 100, headLh: 0.93, headTrack: -0.04,
-      body: 'raleway-200', gap: 24, occ: 'carousel', intro: 'photo', btn: 'petal', cursor: 'on'
+      body: 'raleway-200', gap: 26, occ: 'carousel', intro: 'photo', btn: 'petal', cursor: 'on'
     };
-    var KEY = 'fs-type-playground-v24';
+    var KEY = 'fs-type-playground-v25';
     var state = Object.assign({}, DEFAULTS);
     try {
       var saved = localStorage.getItem(KEY);
       if (saved) Object.assign(state, JSON.parse(saved));
       else {
         // Keep Nick's earlier settings, but take the new logo size
-        var prev = localStorage.getItem('fs-type-playground-v23');
-        var old = JSON.parse(prev || localStorage.getItem('fs-type-playground-v22') || localStorage.getItem('fs-type-playground-v21') || '{}');
-        (prev ? ['flowerH', 'flowerDrop'] : ['logoSize', 'logoTrack', 'logoStrokeTxt', 'logoY', 'navSize', 'flowerH', 'flowerDrop', 'shO', 'occ']).forEach(function (k) { delete old[k]; });
+        var prev = localStorage.getItem('fs-type-playground-v24');
+        var old = JSON.parse(prev || localStorage.getItem('fs-type-playground-v23') || localStorage.getItem('fs-type-playground-v22') || '{}');
+        (prev ? ['flower', 'flowerH', 'flowerDrop', 'flowerX', 'shO', 'shB', 'shY', 'shX', 'gap'] : ['logoSize', 'logoTrack', 'logoStrokeTxt', 'logoY', 'navSize', 'flowerH', 'flowerDrop', 'shO', 'occ']).forEach(function (k) { delete old[k]; });
         Object.assign(state, old);
       }
     } catch (e) {}
@@ -1235,7 +1235,7 @@
     }
 
     // Each new bouquet has its own size and sink, so the flower heads land in the same place and the stems sit below the edge
-    var FITS = {"stock-coral": {"h": 68, "drop": 24}, "stock-mixed": {"h": 71, "drop": 27}, "stock-blush": {"h": 56, "drop": 11}, "stock-vase-v2": {"h": 81, "drop": 21}, "stock-set-vase": {"h": 88, "drop": 23}, "stock-set-dahlia": {"h": 61, "drop": 16}, "stock-set-pink": {"h": 85, "drop": 25}, "firefly-lush": {"h": 54, "drop": 9}, "firefly-dome": {"h": 58, "drop": 13}};
+    var FITS = {"stock-coral": {"h": 68, "drop": 24}, "stock-mixed": {"h": 71, "drop": 27}, "stock-blush": {"h": 56, "drop": 11}, "stock-vase-v2": {"h": 81, "drop": 21}, "stock-set-vase": {"h": 81, "drop": 0}, "stock-set-dahlia": {"h": 61, "drop": 16}, "stock-set-pink": {"h": 85, "drop": 25}, "firefly-lush": {"h": 54, "drop": 9}, "firefly-dome": {"h": 58, "drop": 13}};
     form.addEventListener('input', function (e) {
       var k = e.target.getAttribute('data-k'); if (!k) return;
       state[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'range' ? parseFloat(e.target.value) : e.target.value);
