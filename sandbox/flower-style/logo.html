@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Flower Style logo: save as PDF (sandbox)</title>
+  <link rel="stylesheet" href="https://use.typekit.net/oqe4hjz.css">
+  <style>
+    @page { size: 200mm 90mm; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #fff; color: #3B1D26; }
+    .help { max-width: 720px; margin: 32px auto 0; padding: 0 20px; font-size: 15px; line-height: 1.6; }
+    .help button { height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #9B3B57; color: #fff; font: 500 15px system-ui, sans-serif; cursor: pointer; }
+    .boards { display: grid; gap: 24px; max-width: 720px; margin: 24px auto 48px; padding: 0 20px; }
+    .board { height: 320px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+    .board.pink { background: #F8E8E6; }
+    .board.white { background: #fff; border: 1px solid #eee; }
+    .logo { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+    .name { font-family: 'cofo-raffine', serif; font-weight: 400; font-size: 156px; letter-spacing: -0.01em; color: #9B3B57; white-space: nowrap; }
+    .place { margin-top: 24px; font-family: 'cofo-raffine', serif; font-size: 74px; letter-spacing: 0.11em; padding-left: 0.11em; text-transform: uppercase; color: #3B1D26; display: flex; align-items: center; gap: 0.6em; white-space: nowrap; }
+    .place::before, .place::after { content: ""; width: 56px; height: 4px; background: currentColor; }
+    @media print {
+      .help, .board.pink { display: none; }
+      .boards { margin: 0; padding: 0; max-width: none; }
+      .board.white { border: 0; border-radius: 0; height: 90mm; width: 200mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="help">
+    <p>This is the logo at 4× the size it appears in the header, using your settings. To get an editable PDF with the real Cofo Raffine glyphs, press the button, choose <strong>Save as PDF</strong>, set margins to <strong>None</strong> and turn off headers and footers. Only the white version prints.</p>
+    <button type="button" onclick="window.print()">Save as PDF</button>
+    <p>There's also <a href="logo.svg" download>logo.svg</a>, with live text you can open straight in Illustrator.</p>
+  </div>
+  <div class="boards">
+    <div class="board white"><div class="logo"><span class="name">Flower Style</span><span class="place">Manchester</span></div></div>
+    <div class="board pink"><div class="logo"><span class="name">Flower Style</span><span class="place">Manchester</span></div></div>
+  </div>
+</body>
+</html>
