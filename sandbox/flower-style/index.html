@@ -81,11 +81,11 @@
     .icon-btn { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s; }
     .icon-btn:hover { background: color-mix(in srgb, var(--green) 8%, transparent); }
     /* Search and basket: rose circles with the same inner hairline as the buttons */
-    .pill .icon-btn:not(.menu) { position: relative; width: 52px; height: 52px; background: var(--blob); color: var(--line); transition: background-color .25s ease, transform 160ms var(--ease-out); }
-    .pill .icon-btn:not(.menu)::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1px solid rgba(255,255,255,.75); pointer-events: none; transition: inset .3s var(--ease-out); }
+    .pill .icon-btn:not(.menu) { position: relative; width: 52px; height: 52px; background: #9B3B57; color: #fff; transition: background-color .25s ease, transform 160ms var(--ease-out); }
+    .pill .icon-btn:not(.menu)::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); pointer-events: none; transition: inset .3s var(--ease-out); }
     .pill .icon-btn:not(.menu):active { transform: scale(.95); }
     @media (hover: hover) and (pointer: fine) {
-      .pill .icon-btn:not(.menu):hover { background: color-mix(in srgb, var(--blob) 75%, var(--red) 25%); }
+      .pill .icon-btn:not(.menu):hover { background: #7F2D46; }
       .pill .icon-btn:not(.menu):hover::after { inset: 2px; }
     }
     .pill .icons { gap: 10px; }
