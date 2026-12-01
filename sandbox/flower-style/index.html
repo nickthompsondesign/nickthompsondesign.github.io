@@ -59,7 +59,7 @@
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
-    .hero { position: relative; overflow: hidden; border-radius: 0 0 50px 50px; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
+    .hero { position: relative; overflow: hidden; border-radius: 0 0 var(--usp-r, 100px) var(--usp-r, 100px) / 0 0 50px 50px; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
     .ghost { position: absolute; left: -0.04em; bottom: -0.18em; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(140px, 22vw, 340px); line-height: 1; letter-spacing: -0.02em; color: var(--green); opacity: .07; white-space: nowrap; pointer-events: none; user-select: none; }
     .wrap { position: relative; z-index: 2; }
     .hero[data-layer="front"] .wrap { z-index: auto; }
@@ -348,8 +348,8 @@
     /* Plum colour wash over every photo, deeper at the bottom for the text */
     .occasions[data-occ="carousel"] .occ-list a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, rgba(100,27,50,.18) 0%, rgba(100,27,50,.5) 45%, rgba(59,29,38,.88) 100%); mix-blend-mode: multiply; transition: opacity .5s ease; }
     .occasions[data-occ="carousel"] .occ-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 45%, rgba(46,21,32,.55) 100%); }
-    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 88px; height: 88px; padding: 18px; border-radius: 50%; background: #fff; transition: transform .4s cubic-bezier(.23,1,.32,1); }
-    .occasions[data-occ="carousel"] .occ-icon svg { stroke-width: 3.6; }
+    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 88px; height: 88px; padding: 13px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 6px color-mix(in srgb, var(--line) 28%, transparent); transition: transform .4s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="carousel"] .occ-icon svg { stroke-width: 3; }
     .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 126px; right: 22px; bottom: 26px; display: flex; flex-direction: column; gap: 4px; }
     .occasions[data-occ="carousel"] .occ-list em { font-family: var(--head-font); font-size: 32px; line-height: 1.05; letter-spacing: var(--head-track); }
     .occasions[data-occ="carousel"] .occ-list small { display: block; font-size: 14.5px; line-height: 1.4; color: rgba(255,255,255,.86); }
@@ -467,7 +467,7 @@
 
     /* Delivery steps */
     .delivery { position: relative; overflow: hidden; color: #fff; background: #641B32; isolation: isolate; }
-    .delivery::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("img/florist-trim.webp") center 40% / cover no-repeat; filter: grayscale(.35); }
+    .delivery::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("img/florist-trim.webp") center 40% / cover no-repeat; filter: grayscale(.35); opacity: .55; }
     .delivery::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, rgba(100,27,50,.94) 0%, rgba(155,59,87,.84) 55%, rgba(178,58,80,.72) 100%); }
     .delivery .h2, .delivery .h2 em { color: #fff; }
     .delivery .sub { color: rgba(255,255,255,.82); }
@@ -545,6 +545,65 @@
     .tp .btns button { flex: 1; height: 36px; border-radius: 8px; border: 1px solid #CFC7BA; background: #fff; font: 500 13px 'Instrument Sans', system-ui, sans-serif; cursor: pointer; }
     .tp .btns button.primary { background: var(--green); color: #fff; border-color: var(--green); }
     .tp pre { white-space: pre-wrap; background: #F8E8E6; border-radius: 8px; padding: 10px; font-size: 11px; margin: 10px 0 0; }
+
+    /* Button styles, switched from the panel. Shared motion: ease-out cubic-bezier(.23,1,.32,1),
+       press = scale(.97) over 160ms, hover effects only on real mouse pointers, nothing moves with reduced motion. */
+    :root { --ease-out: cubic-bezier(.23, 1, .32, 1); }
+    .btn, .link { overflow: hidden; isolation: isolate; }
+    .b-label { position: relative; display: inline-block; }
+    .btn:active, .link:active { transform: scale(.97); transition-duration: 160ms; }
+
+    /* 2 · Fill sweep: a deeper colour wipes in from the left on hover */
+    html[data-btn="sweep"] .btn::before, html[data-btn="sweep"] .link::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; clip-path: inset(0 100% 0 0 round 999px); transition: clip-path 420ms var(--ease-out); }
+    html[data-btn="sweep"] .btn::before { background: var(--green-deep); }
+    html[data-btn="sweep"] .link::before { background: var(--green); }
+    html[data-btn="sweep"] .link .b-label { transition: color 300ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      html[data-btn="sweep"] .btn:hover, html[data-btn="sweep"] .link:hover { transform: none; }
+      html[data-btn="sweep"] .btn:hover { background: var(--green); }
+      html[data-btn="sweep"] .link:hover { background: #fff; color: #fff; }
+      html[data-btn="sweep"] .btn:hover::before, html[data-btn="sweep"] .link:hover::before { clip-path: inset(0 0 0 0 round 999px); }
+    }
+
+    /* 3 · Arrow chip: the arrow sits in its own circle, which grows to fill the button on hover */
+    html[data-btn="chip"] .btn, html[data-btn="chip"] .link { padding-right: 6px; gap: 16px; }
+    html[data-btn="chip"] .btn svg, html[data-btn="chip"] .link svg { box-sizing: content-box; width: 9px; height: 14px; padding: 13px 15px 13px 16px; border-radius: 999px; }
+    html[data-btn="chip"] .btn svg { background: var(--cream); color: var(--green); }
+    html[data-btn="chip"] .link svg { background: var(--green); color: #fff; }
+    html[data-btn="chip"] .btn::before, html[data-btn="chip"] .link::before { content: ""; position: absolute; z-index: -1; top: 6px; bottom: 6px; right: 6px; width: 40px; border-radius: 999px; transition: width 420ms var(--ease-out); }
+    html[data-btn="chip"] .btn::after, html[data-btn="chip"] .link::after { display: none; }
+    html[data-btn="chip"] .btn .b-label, html[data-btn="chip"] .link .b-label { padding-left: 4px; transition: color 300ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      html[data-btn="chip"] .btn:hover, html[data-btn="chip"] .link:hover { transform: none; }
+      html[data-btn="chip"] .btn:hover svg, html[data-btn="chip"] .link:hover svg { transform: translateX(2px); }
+      html[data-btn="chip"] .btn::before { background: var(--cream); }
+      html[data-btn="chip"] .link::before { background: var(--green); }
+      html[data-btn="chip"] .btn:hover::before, html[data-btn="chip"] .link:hover::before { width: calc(100% - 12px); }
+      html[data-btn="chip"] .btn:hover .b-label { color: var(--green); }
+      html[data-btn="chip"] .link:hover .b-label { color: #fff; }
+    }
+
+    /* 4 · Text roll: the label rolls up and a fresh copy rolls in */
+    html[data-btn="roll"] .b-label { overflow: hidden; vertical-align: top; }
+    html[data-btn="roll"] .b-label > span { display: block; transition: transform 380ms var(--ease-out); }
+    html[data-btn="roll"] .b-label > span::after { content: attr(data-t); position: absolute; left: 0; top: 100%; }
+    @media (hover: hover) and (pointer: fine) {
+      html[data-btn="roll"] .btn:hover, html[data-btn="roll"] .link:hover { transform: none; }
+      html[data-btn="roll"] .btn:hover .b-label > span, html[data-btn="roll"] .link:hover .b-label > span { transform: translateY(-100%); }
+    }
+
+    /* 5 · Petal: a leaf-shaped button whose corners swap on hover */
+    html[data-btn="petal"] .btn, html[data-btn="petal"] .link { border-radius: 28px 6px 28px 6px; transition: border-radius 420ms var(--ease-out), background-color 250ms ease, transform 160ms var(--ease-out); }
+    html[data-btn="petal"] .btn::after, html[data-btn="petal"] .link::after { border-radius: 24px 3px 24px 3px; transition: border-radius 420ms var(--ease-out), inset 300ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      html[data-btn="petal"] .btn:hover, html[data-btn="petal"] .link:hover { border-radius: 6px 28px 6px 28px; transform: none; }
+      html[data-btn="petal"] .btn:hover::after, html[data-btn="petal"] .link:hover::after { border-radius: 3px 24px 3px 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .link, .btn::before, .link::before, .b-label > span, .btn svg, .link svg { transition-duration: 0s !important; }
+      .btn:active, .link:active { transform: none; }
+    }
     /* Responsive fixes from the review */
     @media (max-width: 1100px) {
       .usp-list { grid-template-columns: repeat(2, auto); justify-content: space-around; }
@@ -564,7 +623,7 @@
   </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-birthday" viewBox="0 0 100 100"><path d="M18 86 H82"/><path d="M24 86 V58 C24 55 26 54 29 54 H71 C74 54 76 55 76 58 V86"/><path d="M24 68 C30 74 36 74 42 68 C48 74 54 74 60 68 C66 74 72 74 76 68"/><path d="M50 54 V38"/><path d="M50 32 C45 27 47 20 50 15 C53 20 55 27 50 32 Z"/><path d="M34 54 V44 M66 54 V44"/></symbol><symbol id="i-thanks" viewBox="0 0 100 100"><path d="M16 46 H84 V58 H16 Z"/><path d="M22 58 V86 H78 V58"/><path d="M50 46 V86"/><path d="M50 46 C42 30 26 32 30 42 C33 48 44 47 50 46 Z"/><path d="M50 46 C58 30 74 32 70 42 C67 48 56 47 50 46 Z"/></symbol><symbol id="i-love" viewBox="0 0 100 100"><path d="M50 84 C30 70 14 56 14 38 C14 26 23 18 33 18 C41 18 47 23 50 30 C53 23 59 18 67 18 C77 18 86 26 86 38 C86 56 70 70 50 84 Z"/><path d="M33 32 C28 33 25 37 25 42"/></symbol><symbol id="i-baby" viewBox="0 0 100 100"><path d="M22 46 H80 C80 62 68 72 51 72 C34 72 22 62 22 46 Z"/><path d="M22 46 C22 30 34 20 50 20 V46"/><path d="M80 46 L88 30 H94"/><circle cx="34" cy="82" r="7"/><circle cx="68" cy="82" r="7"/></symbol><symbol id="i-getwell" viewBox="0 0 100 100"><path d="M20 44 H72 V62 C72 76 62 86 46 86 C30 86 20 76 20 62 Z"/><path d="M72 50 C84 50 86 64 74 68"/><path d="M14 90 H78"/><path d="M36 34 C32 28 40 24 36 16 M50 34 C46 28 54 24 50 16"/></symbol><symbol id="i-sympathy" viewBox="0 0 100 100"><path d="M38 50 H62 V88 H38 Z"/><path d="M30 88 H70"/><path d="M50 50 V42"/><path d="M50 40 C42 32 45 22 50 12 C55 22 58 32 50 40 Z"/><path d="M44 62 C44 70 46 74 44 80"/></symbol><symbol id="i-because" viewBox="0 0 100 100"><path d="M50 14 C53 36 64 47 86 50 C64 53 53 64 50 86 C47 64 36 53 14 50 C36 47 47 36 50 14 Z"/><path d="M80 14 C81 21 83 23 90 24 C83 25 81 27 80 34 C79 27 77 25 70 24 C77 23 79 21 80 14 Z"/><path d="M22 70 C23 75 25 77 30 78 C25 79 23 81 22 86 C21 81 19 79 14 78 C19 77 21 75 22 70 Z"/></symbol><symbol id="d1" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 47 160, 55 128, 50 96"/><path pathLength="1" d="M49 152 C 34 148, 23 134, 21 118 C 36 121, 46 133, 49 152"/><path pathLength="1" d="M51 126 C 64 120, 74 108, 77 93 C 62 97, 54 110, 51 126"/><path pathLength="1" transform="translate(50 70) rotate(0)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(72)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(144)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(216)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(288)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" d="M47 70 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/></symbol><symbol id="d2" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 53 160, 46 130, 50 100"/><path pathLength="1" d="M50 182 C 30 162, 25 130, 33 104 C 44 128, 48 152, 50 182"/><path pathLength="1" d="M36 72 C 35 90, 43 100, 50 100 C 57 100, 65 90, 64 72 C 60 80, 56 82, 54 69 C 52 80, 48 80, 46 69 C 44 82, 40 80, 36 72"/></symbol><symbol id="d3" viewBox="0 0 100 200"><path pathLength="1" d="M52 196 C 52 150, 46 112, 32 74"/><path pathLength="1" d="M49 142 C 57 126, 67 114, 78 108"/><path pathLength="1" d="M44 112 C 36 102, 28 98, 19 98"/><path pathLength="1" d="M26 66 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M76 104 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M10 96 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M32 57 L 32 52 M 41 62 L 45 59 M 23 62 L 19 59 M 81 96 L 82 92 M 15 88 L 14 84"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-birthday" viewBox="0 0 100 100"><path d="M16 87 C36 85 64 89 84 86"/><path d="M24 86 C23 76 25 66 24 58 C40 56 60 56 76 58 C75 66 77 76 76 86"/><path d="M24 65 C30 71 36 70 41 65 C46 71 54 71 59 65 C64 70 70 71 76 65"/><path d="M49 57 C50 51 49 45 50 39"/><path d="M50 34 C44 29 46 21 50 14 C54 21 56 29 50 34"/></symbol><symbol id="i-thanks" viewBox="0 0 100 100"><path d="M20 52 C40 50 60 54 80 52 C81 64 79 76 80 88 C60 86 40 90 20 88 C21 76 19 64 20 52"/><path d="M16 42 C38 40 62 44 84 42 C85 46 83 49 84 52 C62 50 38 54 16 52 C17 48 15 45 16 42"/><path d="M50 42 C49 58 51 74 50 88"/><path d="M50 42 C40 26 24 29 29 38 C33 44 44 43 50 42"/><path d="M50 42 C60 26 76 29 71 38 C67 44 56 43 50 42"/></symbol><symbol id="i-love" viewBox="0 0 100 100"><path d="M50 84 C34 72 15 58 16 38 C17 26 26 19 35 20 C42 21 47 26 50 32 C53 25 59 20 66 20 C76 20 85 28 84 40 C83 58 66 72 50 84"/><path d="M30 31 C26 33 24 37 25 42"/></symbol><symbol id="i-baby" viewBox="0 0 100 100"><path d="M22 46 C38 47 62 45 80 46 C79 62 67 72 51 72 C35 72 23 62 22 46"/><path d="M22 46 C21 31 33 20 49 20 C50 29 49 37 50 46"/><path d="M80 46 C83 39 85 33 88 29 C90 27 92 27 95 28"/><path d="M27 82 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0"/><path d="M61 82 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0"/></symbol><symbol id="i-getwell" viewBox="0 0 100 100"><path d="M20 44 C38 43 56 45 72 44 C72 52 73 58 72 64 C71 77 61 86 46 86 C31 86 21 77 20 64 C20 57 19 50 20 44"/><path d="M72 50 C84 49 87 63 73 68"/><path d="M14 90 C36 88 58 92 80 89"/><path d="M36 35 C31 29 41 24 36 16"/><path d="M51 35 C46 29 56 24 51 16"/></symbol><symbol id="i-sympathy" viewBox="0 0 100 100"><path d="M38 50 C46 49 54 51 62 50 C61 63 63 76 62 88 C54 87 46 89 38 88 C39 76 37 63 38 50"/><path d="M30 89 C44 87 56 91 70 88"/><path d="M50 50 C51 47 49 44 50 42"/><path d="M50 39 C42 32 45 22 50 12 C55 22 58 32 50 39"/><path d="M44 50 C44 56 46 60 44 66"/></symbol><symbol id="i-because" viewBox="0 0 100 100"><path d="M50 14 C53 36 64 47 86 50 C64 53 53 64 50 86 C47 64 36 53 14 50 C36 47 47 36 50 14 Z"/><path d="M80 14 C81 21 83 23 90 24 C83 25 81 27 80 34 C79 27 77 25 70 24 C77 23 79 21 80 14 Z"/><path d="M22 70 C23 75 25 77 30 78 C25 79 23 81 22 86 C21 81 19 79 14 78 C19 77 21 75 22 70 Z"/></symbol><symbol id="d1" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 47 160, 55 128, 50 96"/><path pathLength="1" d="M49 152 C 34 148, 23 134, 21 118 C 36 121, 46 133, 49 152"/><path pathLength="1" d="M51 126 C 64 120, 74 108, 77 93 C 62 97, 54 110, 51 126"/><path pathLength="1" transform="translate(50 70) rotate(0)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(72)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(144)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(216)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(288)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" d="M47 70 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/></symbol><symbol id="d2" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 53 160, 46 130, 50 100"/><path pathLength="1" d="M50 182 C 30 162, 25 130, 33 104 C 44 128, 48 152, 50 182"/><path pathLength="1" d="M36 72 C 35 90, 43 100, 50 100 C 57 100, 65 90, 64 72 C 60 80, 56 82, 54 69 C 52 80, 48 80, 46 69 C 44 82, 40 80, 36 72"/></symbol><symbol id="d3" viewBox="0 0 100 200"><path pathLength="1" d="M52 196 C 52 150, 46 112, 32 74"/><path pathLength="1" d="M49 142 C 57 126, 67 114, 78 108"/><path pathLength="1" d="M44 112 C 36 102, 28 98, 19 98"/><path pathLength="1" d="M26 66 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M76 104 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M10 96 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M32 57 L 32 52 M 41 62 L 45 59 M 23 62 L 19 59 M 81 96 L 82 92 M 15 88 L 14 84"/></symbol></defs></svg>
   <div class="hero" id="hero" data-layout="centre" data-layer="front" data-bg="doodle">
     <div class="bg" aria-hidden="true">
       <div class="glow" style="width: 520px; height: 520px; left: -160px; top: -120px; background: #F7D2D6; opacity: .55"></div>
@@ -841,6 +900,13 @@
         <option value="pattern">Faint flower pattern</option>
         <option value="plain">Plain pink</option>
       </select></label>
+      <label>Buttons <select data-k="btn">
+        <option value="classic">1 · Classic pill, lifts on hover</option>
+        <option value="sweep">2 · Fill sweep</option>
+        <option value="chip">3 · Arrow chip that grows</option>
+        <option value="roll">4 · Text roll</option>
+        <option value="petal">5 · Petal corners</option>
+      </select></label>
       <label>Intro section <select data-k="intro">
         <option value="photo">a · Photo left, text right</option>
         <option value="statement">b · One big centred statement</option>
@@ -997,7 +1063,7 @@
     var DEFAULTS = {
       theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'front', flowerH: 92, flowerDrop: 47, flowerX: -5, shO: 0.22, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 40, logoTrack: 0.03, logoStrokeTxt: 1.2, logoY: 5, nav: 'work-200', navSize: 16.5, navTrack: 0,
       msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 100, headLh: 0.93, headTrack: -0.04,
-      body: 'raleway-200', gap: 24, occ: 'carousel', intro: 'photo'
+      body: 'raleway-200', gap: 24, occ: 'carousel', intro: 'photo', btn: 'classic'
     };
     var KEY = 'fs-type-playground-v20';
     var state = Object.assign({}, DEFAULTS);
@@ -1049,6 +1115,7 @@
       hero.setAttribute('data-ink', state.ink);
       document.getElementById('occasions').setAttribute('data-occ', state.occ);
       document.getElementById('intro').setAttribute('data-intro', state.intro);
+      document.documentElement.setAttribute('data-btn', state.btn);
       if (window.fsGuard) setTimeout(window.fsGuard, 0);
       document.documentElement.setAttribute('data-theme', state.theme);
       document.getElementById('flower-img').src = 'img/hero-' + state.flower + '.webp';
@@ -1132,6 +1199,16 @@
       function set() { document.documentElement.style.setProperty('--usp-h', (u.offsetHeight - 50) + 'px'); if (window.fsGuard) window.fsGuard(); }
       set(); window.addEventListener('resize', set);
     })();
+
+    // Wrap each button's text so the button styles can move it
+    document.querySelectorAll('.btn, .link').forEach(function (b) {
+      [].slice.call(b.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          var t = n.textContent.trim(), w = document.createElement('span'), i = document.createElement('span');
+          w.className = 'b-label'; i.textContent = t; i.setAttribute('data-t', t); w.appendChild(i); b.replaceChild(w, n);
+        }
+      });
+    });
 
     // Intro photo carousel: dots, arrows, gentle autoplay (paused on hover/focus, off with reduced motion)
     (function () {
