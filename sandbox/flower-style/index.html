@@ -60,8 +60,11 @@
     .ghost { position: absolute; left: -0.04em; bottom: -0.18em; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(140px, 22vw, 340px); line-height: 1; letter-spacing: -0.02em; color: var(--green); opacity: .07; white-space: nowrap; pointer-events: none; user-select: none; }
     .wrap { position: relative; z-index: 2; }
     .hero[data-layer="front"] .wrap { z-index: auto; }
-    .hero[data-layer="front"] .copy { position: relative; z-index: 2; }
-    .hero[data-layer="front"] .copy { z-index: 2; }
+    /* Flower in front of the headline, but always behind the buttons, so their labels and focus rings are never covered.
+       No z-index on .copy itself, otherwise its children can't rise above the flower. */
+    .hero[data-layer="front"] .copy { position: relative; z-index: auto; }
+    .hero[data-layer="front"] .copy > * { position: relative; z-index: 2; }
+    .hero[data-layer="front"] .copy > .actions, .hero[data-layer="front"] .copy > .lede { z-index: 4; }
     .wrap { max-width: 1440px; margin: 0 auto; padding-inline: 80px; }
 
     /* Header */
