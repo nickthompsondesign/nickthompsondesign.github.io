@@ -84,7 +84,7 @@
     .hero-body { position: relative; min-height: calc(max(100svh, 760px) - 112px); display: flex; }
     .copy { display: flex; flex-direction: column; gap: var(--copy-gap, 40px); max-width: 600px; }
     .hero[data-layout="split"] .hero-body { align-items: center; padding-bottom: 64px; }
-    .hero[data-layout="centre"] .hero-body { justify-content: center; align-items: flex-start; padding-top: 1.5vh; }
+    .hero[data-layout="centre"] .hero-body { justify-content: center; align-items: center; padding-bottom: var(--centre-lift, 22vh); }
     .hero[data-layout="centre"] .copy { align-items: center; text-align: center; max-width: 760px; }
     .hero[data-layout="centre"] .facts { justify-content: center; }
     .seo { margin: 20px 0 0; font-family: var(--body-font); font-weight: 400; font-size: 13px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
@@ -98,6 +98,8 @@
     .hero[data-ink="rose"] .display em { background-image: linear-gradient(172deg, #9B3B57 0%, #D78A9C 60%, #9B3B57 100%); }
     .display { margin-bottom: 8px; }
     .display em { font-family: var(--em-font); font-style: var(--em-style); color: var(--green); }
+    /* Room for the italic overhang and descenders, so background-clip: text doesn't cut them off */
+    .hero[data-ink="plum"] .display em, .hero[data-ink="rose"] .display em { padding: .12em .22em .3em .08em; margin: -.12em -.22em -.3em -.08em; }
     .lede { margin: 0; font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 30em; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
     .btn { display: inline-flex; align-items: center; height: 56px; padding: 0 32px; background: var(--green); color: var(--cream); border-radius: 999px; text-decoration: none; font-weight: 500; font-size: 16px; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
@@ -148,7 +150,7 @@
 
     /* Drifting petals */
     .petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-    .petals i { position: absolute; top: -40px; left: var(--x); width: var(--w); height: calc(var(--w) * 1.3); background: var(--c); border-radius: 80% 0 80% 0; opacity: .85; animation: fall var(--t) linear infinite; animation-delay: var(--d); }
+    .petals i { position: absolute; top: -40px; left: var(--x); width: calc(var(--w) * 2.2); height: calc(var(--w) * 2.9); background: var(--c); border-radius: 80% 0 80% 0; opacity: .85; animation: fall var(--t) linear infinite; animation-delay: var(--d); }
     @keyframes fall { 0% { transform: translate3d(0, -5vh, 0) rotate(0deg); } 50% { transform: translate3d(6vw, 52vh, 0) rotate(160deg); } 100% { transform: translate3d(-3vw, 110vh, 0) rotate(320deg); } }
     /* Soft arch behind the flower, from the shopfront */
     .arch-bg { position: absolute; z-index: 0; bottom: 0; width: min(46vw, 620px); height: 78%; background: var(--blob); border-radius: 999px 999px 0 0; }
@@ -241,13 +243,82 @@
 
     /* Occasions: set as type, not tiles */
     .occasions { background: #fff; padding-top: 64px; }
-    .occ-list { list-style: none; margin: 0 auto; padding: 0; max-width: 1100px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px; }
-    .occ-list a { display: inline-flex; align-items: center; gap: 14px; font-family: var(--head-font); font-size: clamp(34px, 4vw, 58px); line-height: 1.15; letter-spacing: var(--head-track); color: var(--ink); text-decoration: none; transition: color .25s ease; }
-    .occ-list a:hover { color: var(--green); }
-    .occ-list em { font-style: normal; background: linear-gradient(currentColor, currentColor) left 94% / 0 1px no-repeat; transition: background-size .35s cubic-bezier(0.23, 1, 0.32, 1); }
-    .occ-list a:hover em { background-size: 100% 1px; }
-    .occ-list svg { width: 26px; height: 52px; fill: none; stroke: var(--line); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+    .occ-list { list-style: none; margin: 0 auto; padding: 0; }
+    .occ-list a { color: var(--ink); text-decoration: none; }
+    .occ-list em { font-style: normal; }
+    .occ-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--line); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .occ-list small, .occ-arrow, .occ-facts { display: none; }
     .occ-note { margin: 48px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
+    .occ-facts { justify-content: center; }
+
+    /* 1. Big words (the original) */
+    .occasions[data-occ="words"] .occ-list { max-width: 1100px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px; }
+    .occasions[data-occ="words"] .occ-list a { display: inline-flex; align-items: center; gap: 14px; font-family: var(--head-font); font-size: clamp(34px, 4vw, 58px); line-height: 1.15; letter-spacing: var(--head-track); transition: color .25s ease; }
+    .occasions[data-occ="words"] .occ-list a:hover { color: var(--green); }
+    .occasions[data-occ="words"] .occ-icon { width: 26px; height: 52px; opacity: .8; }
+    .occasions[data-occ="words"] .occ-list em { background: linear-gradient(currentColor, currentColor) left 94% / 0 1px no-repeat; transition: background-size .35s cubic-bezier(0.23, 1, 0.32, 1); }
+    .occasions[data-occ="words"] .occ-list a:hover em { background-size: 100% 1px; }
+
+    /* 2. Icon tiles */
+    .occasions[data-occ="tiles"] .occ-list { max-width: 1280px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px; }
+    .occasions[data-occ="tiles"] .occ-list a { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 36px 12px 28px; border: 1px solid var(--rule); border-radius: 24px; text-align: center; transition: background-color .3s ease, border-color .3s ease, transform .3s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="tiles"] .occ-icon { width: 54px; height: 108px; transition: transform .4s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="tiles"] .occ-list em { font-family: var(--head-font); font-size: 26px; line-height: 1.1; letter-spacing: var(--head-track); }
+    @media (hover: hover) {
+      .occasions[data-occ="tiles"] .occ-list a:hover { background: var(--blob); border-color: transparent; transform: translateY(-4px); }
+      .occasions[data-occ="tiles"] .occ-list a:hover .occ-icon { transform: rotate(-6deg) scale(1.06); }
+    }
+
+    /* 3. Arches, echoing the product cards and the shopfront */
+    .occasions[data-occ="arches"] .occ-list { max-width: 1280px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 20px; }
+    .occasions[data-occ="arches"] .occ-list a { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+    .occasions[data-occ="arches"] .occ-icon { width: 100%; aspect-ratio: 3 / 4; padding: 22% 26% 12%; background: var(--blob); border-radius: 999px 999px 20px 20px; transition: transform .4s cubic-bezier(.23,1,.32,1), background-color .3s ease; }
+    .occasions[data-occ="arches"] .occ-list em { font-family: var(--head-font); font-size: 24px; line-height: 1.1; letter-spacing: var(--head-track); }
+    @media (hover: hover) { .occasions[data-occ="arches"] .occ-list a:hover .occ-icon { transform: translateY(-6px); background: color-mix(in srgb, var(--blob) 70%, var(--line) 30%); } }
+
+    /* 4. Split: heading on the left, an index of occasions on the right (replaces the intro block) */
+    .occasions[data-occ="split"] { padding-top: 128px; }
+    .occasions[data-occ="split"] .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 96px; }
+    .occasions[data-occ="split"] .sec-head { grid-column: 1; grid-row: 1; align-items: flex-start; text-align: left; margin-bottom: 0; }
+    .occasions[data-occ="split"] .occ-aside { grid-column: 1; grid-row: 2; align-self: start; padding-top: 16px; }
+    .occasions[data-occ="split"] .occ-note { text-align: left; margin-top: 32px; }
+    .occasions[data-occ="split"] .occ-facts { display: flex; flex-direction: column; gap: 12px; justify-content: flex-start; margin-top: 24px; }
+    .occasions[data-occ="split"] .occ-list { grid-column: 2; grid-row: 1 / 3; width: 100%; border-top: 1px solid var(--rule); }
+    .occasions[data-occ="split"] .occ-list li { border-bottom: 1px solid var(--rule); }
+    .occasions[data-occ="split"] .occ-list a { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 24px; padding: 18px 8px; transition: background-color .25s ease, padding .3s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="split"] .occ-icon { width: 36px; height: 60px; }
+    .occasions[data-occ="split"] .occ-text { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+    .occasions[data-occ="split"] .occ-list em { font-family: var(--head-font); font-size: 34px; line-height: 1.1; letter-spacing: var(--head-track); }
+    .occasions[data-occ="split"] .occ-list small { display: block; font-size: 15px; color: var(--muted); text-align: right; }
+    .occasions[data-occ="split"] .occ-arrow { display: block; color: var(--green); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+    @media (hover: hover) {
+      .occasions[data-occ="split"] .occ-list a:hover { background: color-mix(in srgb, var(--blob) 55%, #fff); padding-inline: 20px; }
+      .occasions[data-occ="split"] .occ-list a:hover .occ-arrow { transform: translateX(3px); }
+    }
+    body[data-occ="split"] .intro { display: none; }
+
+    /* 5. Round badges, a compact single row */
+    .occasions[data-occ="badges"] .occ-list { max-width: 1180px; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 36px; }
+    .occasions[data-occ="badges"] .occ-list a { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .occasions[data-occ="badges"] .occ-icon { width: 132px; height: 132px; padding: 18px 40px; border-radius: 50%; background: var(--blob); box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 6px color-mix(in srgb, var(--line) 35%, transparent); transition: transform .4s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="badges"] .occ-list em { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+    @media (hover: hover) { .occasions[data-occ="badges"] .occ-list a:hover .occ-icon { transform: translateY(-4px) rotate(-4deg); } }
+
+    @media (max-width: 1100px) {
+      .occasions[data-occ="tiles"] .occ-list, .occasions[data-occ="arches"] .occ-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .occasions[data-occ="split"] .wrap { grid-template-columns: 1fr; grid-template-rows: none; }
+      .occasions[data-occ="split"] .sec-head, .occasions[data-occ="split"] .occ-list, .occasions[data-occ="split"] .occ-aside { grid-column: 1; grid-row: auto; }
+      .occasions[data-occ="split"] .occ-list { margin-top: 40px; }
+    }
+    @media (max-width: 640px) {
+      .occasions[data-occ="tiles"] .occ-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .occasions[data-occ="arches"] .occ-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
+      .occasions[data-occ="arches"] .occ-list li { flex: 0 0 40%; scroll-snap-align: start; }
+      .occasions[data-occ="split"] .occ-text { flex-direction: column; gap: 2px; }
+      .occasions[data-occ="split"] .occ-list small { text-align: left; }
+      .occasions[data-occ="split"] .occ-list em { font-size: 28px; }
+      .occasions[data-occ="badges"] .occ-icon { width: 96px; height: 96px; padding: 12px 28px; }
+    }
 
     /* Bestsellers */
     .shop { background: linear-gradient(180deg, var(--g1), var(--g2)); }
@@ -436,7 +507,7 @@
     </div>
   </div>
 
-  <section class="intro">
+  <section class="intro" id="intro">
     <p class="ghost" aria-hidden="true">Flower Style</p>
     <div class="wrap">
       <div class="intro-inner">
@@ -451,14 +522,21 @@
     </div>
   </section>
 
-  <section class="sec occasions" aria-labelledby="occ-title">
+  <section class="sec occasions" id="occasions" data-occ="tiles" aria-labelledby="occ-title">
     <div class="wrap">
       <div class="sec-head centre">
         <h2 class="h2" id="occ-title">What are the flowers <em>for?</em></h2>
         <p class="sub">Tell us the moment and we’ll build the bouquet around it.</p>
       </div>
-      <ul class="occ-list"><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg><em>Birthday</em></a></li><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d2"/></svg><em>Thank you</em></a></li><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d3"/></svg><em>Love</em></a></li><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg><em>New baby</em></a></li><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d2"/></svg><em>Get well</em></a></li><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d3"/></svg><em>Sympathy</em></a></li><li><a href="#"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg><em>Just because</em></a></li></ul>
-      <p class="occ-note">Not sure? Call the shop and we’ll suggest something.</p>
+      <ul class="occ-list"><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg></span><span class="occ-text"><em>Birthday</em><small>Bright and generous, for any age</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d2"/></svg></span><span class="occ-text"><em>Thank you</em><small>A little something to say it properly</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d3"/></svg></span><span class="occ-text"><em>Love</em><small>Roses, or something less expected</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg></span><span class="occ-text"><em>New baby</em><small>Soft colours for a new arrival</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d2"/></svg></span><span class="occ-text"><em>Get well</em><small>Cheerful stems to brighten a room</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d3"/></svg></span><span class="occ-text"><em>Sympathy</em><small>Quiet, thoughtful arrangements</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg></span><span class="occ-text"><em>Just because</em><small>No reason needed</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li></ul>
+      <div class="occ-aside">
+        <p class="occ-note">Not sure? Call the shop and we’ll suggest something.</p>
+        <ul class="facts occ-facts">
+          <li>Free local delivery</li>
+          <li>Order by 8pm for next-day</li>
+          <li>Open Monday to Saturday</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -605,12 +683,19 @@
         <option value="pattern">Faint flower pattern</option>
         <option value="plain">Plain pink</option>
       </select></label>
+      <label>Below the hero <select data-k="occ">
+        <option value="tiles">1 · Icon tiles</option>
+        <option value="arches">2 · Icons in arches</option>
+        <option value="split">3 · Split: heading left, list right (no intro)</option>
+        <option value="badges">4 · Round badges</option>
+        <option value="words">5 · Big words (previous)</option>
+      </select></label>
       <label>Flower sits <select data-k="layer">
         <option value="behind">Behind the text</option>
         <option value="front">In front of the text</option>
       </select></label>
       <label><span class="row"><span>Flower height</span><output data-o="flowerH"></output></span><input type="range" min="30" max="120" step="1" data-k="flowerH"></label>
-      <label><span class="row"><span>Sink below the edge</span><output data-o="flowerDrop"></output></span><input type="range" min="0" max="45" step="1" data-k="flowerDrop"></label>
+      <label><span class="row"><span>Sink below the edge</span><output data-o="flowerDrop"></output></span><input type="range" min="0" max="65" step="1" data-k="flowerDrop"></label>
       <label><span class="row"><span>Move sideways</span><output data-o="flowerX"></output></span><input type="range" min="-300" max="300" step="5" data-k="flowerX"></label>
       <label><span class="row"><span>Flower shadow strength</span><output data-o="shO"></output></span><input type="range" min="0" max="0.7" step="0.02" data-k="shO"></label>
       <label><span class="row"><span>Shadow softness</span><output data-o="shB"></output></span><input type="range" min="0" max="90" step="1" data-k="shB"></label>
@@ -745,13 +830,21 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1, 'Gloock': 1 };
     var DEFAULTS = {
-      theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'front', flowerH: 86, flowerDrop: 41, flowerX: -5, shO: 0.18, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 32, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'work-200', navSize: 14.5, navTrack: -0.02,
+      theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'front', flowerH: 86, flowerDrop: 49, flowerX: -5, shO: 0.18, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'work-200', navSize: 14.5, navTrack: -0.02,
       msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 94, headLh: 0.93, headTrack: -0.04,
-      body: 'raleway-200', gap: 24
+      body: 'raleway-200', gap: 24, occ: 'tiles'
     };
-    var KEY = 'fs-type-playground-v16';
+    var KEY = 'fs-type-playground-v17';
     var state = Object.assign({}, DEFAULTS);
-    try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved) Object.assign(state, JSON.parse(saved));
+      else {
+        // Keep Nick's earlier settings, but take the new logo size
+        var old = JSON.parse(localStorage.getItem('fs-type-playground-v16') || '{}');
+        delete old.logoSize; delete old.flowerDrop; Object.assign(state, old);
+      }
+    } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
     new URLSearchParams(location.search).forEach(function (v, k) {
       if (!(k in DEFAULTS)) return;
@@ -787,6 +880,8 @@
       hero.setAttribute('data-layer', state.layer);
       hero.setAttribute('data-bg', state.bg);
       hero.setAttribute('data-ink', state.ink);
+      document.getElementById('occasions').setAttribute('data-occ', state.occ);
+      document.body.setAttribute('data-occ', state.occ);
       document.documentElement.setAttribute('data-theme', state.theme);
       document.getElementById('flower-img').src = 'img/hero-' + state.flower + '.webp';
       hero.style.setProperty('--flower-h', state.flowerH + 'vh');
