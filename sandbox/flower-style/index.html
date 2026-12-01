@@ -21,8 +21,12 @@
       --red: #C97A8B;
 
       /* Set by the type panel */
-      --logo-h: 68px;
-      --logo-stroke: 0;
+      --logo-font: 'cofo-raffine', 'Instrument Serif', Georgia, serif;
+      --logo-weight: 400;
+      --logo-size: 40px;
+      --logo-track: -0.01em;
+      --logo-stroke: 0.4px;
+      --logo-y: 0px;
       --nav-font: 'daith-display', 'Instrument Serif', Georgia, serif;
       --nav-weight: 400;
       --nav-size: 16px;
@@ -57,10 +61,8 @@
     .pill .logo { justify-self: start; }
     .pill .icons { justify-self: end; }
     .logo { display: inline-flex; flex: none; }
-    .logo-svg, .logo-svg svg { display: block; height: var(--logo-h); width: auto; }
-    .logo-svg svg > g > path, .logo-svg svg > path { stroke-width: var(--logo-stroke); stroke-linejoin: round; }
-    .logo-svg svg .st0 { stroke: #5b142f; }
-    .logo-svg svg .st1 { stroke: #9b3b57; }
+    .logo { text-decoration: none; color: #9B3B57; }
+    .logo-text { display: block; font-family: var(--logo-font); font-weight: var(--logo-weight); font-size: var(--logo-size); letter-spacing: var(--logo-track); line-height: 1; white-space: nowrap; -webkit-text-stroke: var(--logo-stroke) currentColor; paint-order: stroke fill; transform: translateY(var(--logo-y)); }
     .links { display: flex; gap: 28px; }
     .nl { text-decoration: none; font-family: var(--nav-font); font-weight: var(--nav-weight); font-size: var(--nav-size); letter-spacing: var(--nav-track); padding: 12px 0; background: linear-gradient(var(--red), var(--red)) left bottom / 0 1px no-repeat; transition: background-size .3s cubic-bezier(.2,.8,.2,1); }
     .nl:hover { background-size: 100% 1px; }
@@ -76,15 +78,17 @@
     .hero[data-layout="centre"] .hero-body { justify-content: center; align-items: flex-start; padding-top: 7vh; }
     .hero[data-layout="centre"] .copy { align-items: center; text-align: center; max-width: 760px; gap: 26px; }
     .hero[data-layout="centre"] .facts { justify-content: center; }
-    h1 { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size); line-height: var(--head-lh); letter-spacing: var(--head-track); text-wrap: balance; }
-    h1 em { font-family: var(--em-font); font-style: var(--em-style); color: var(--green); }
+    .seo { margin: 0; font-family: var(--body-font); font-weight: 400; font-size: 15px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
+    .display { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size); line-height: var(--head-lh); letter-spacing: var(--head-track); text-wrap: balance; }
+    .display em { font-family: var(--em-font); font-style: var(--em-style); color: var(--green); }
     .lede { margin: 0; font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 30em; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
     .btn { display: inline-flex; align-items: center; height: 56px; padding: 0 32px; background: var(--green); color: var(--cream); border-radius: 999px; text-decoration: none; font-weight: 500; font-size: 16px; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
     .btn:hover { background: var(--green-deep); transform: translateY(-2px); }
     .btn:active { transform: translateY(0) scale(.98); }
-    .link { display: inline-flex; align-items: center; gap: 10px; height: 56px; font-weight: 500; font-size: 16px; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; transition: color .2s; }
-    .link:hover { color: var(--red); }
+    .link { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px; background: #fff; color: var(--green); border: 1px solid rgba(155,59,87,.22); border-radius: 999px; font-weight: 500; font-size: 16px; text-decoration: none; box-shadow: 0 8px 22px rgba(59,29,38,.08); transition: background-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+    .link:hover { background: #FBEFF1; transform: translateY(-2px); }
+    .link:active { transform: translateY(0) scale(.98); }
     .link svg { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
     .link:hover svg { transform: translateX(3px); }
     .facts { list-style: none; margin: 8px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 15px; }
@@ -104,9 +108,36 @@
     .sparkle .c { fill: #F8E8E6; }
     @keyframes sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
     @media (prefers-reduced-motion: reduce) { .sparkle { animation: none; } }
-    .hero[data-bg="soft"] { background: linear-gradient(180deg, #FCEFEC 0%, #F9E5E3 55%, #F6DCDC 100%); }
-    .hero[data-bg="rings"] .blob { display: none; }
-    .hero[data-bg="plain"] .bg, .hero[data-bg="plain"] .blob, .hero[data-bg="plain"] .sparkle { display: none; }
+    .hero:not([data-bg="plain"]) { background: linear-gradient(180deg, #FCEFEC 0%, #F9E5E3 55%, #F6DCDC 100%); }
+    .bg, .blob, .sparkle, .petals, .arch-bg, .wash, .pattern { display: none; }
+    .hero[data-bg="soft"] .bg, .hero[data-bg="soft"] .blob, .hero[data-bg="soft"] .sparkle,
+    .hero[data-bg="rings"] .bg, .hero[data-bg="rings"] .sparkle,
+    .hero[data-bg="petals"] .petals, .hero[data-bg="arch"] .arch-bg,
+    .hero[data-bg="wash"] .wash, .hero[data-bg="pattern"] .pattern { display: block; }
+
+    /* Drifting petals */
+    .petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+    .petals i { position: absolute; top: -40px; left: var(--x); width: var(--w); height: calc(var(--w) * 1.3); background: var(--c); border-radius: 80% 0 80% 0; opacity: .85; animation: fall var(--t) linear infinite; animation-delay: var(--d); }
+    @keyframes fall { 0% { transform: translate3d(0, -5vh, 0) rotate(0deg); } 50% { transform: translate3d(6vw, 52vh, 0) rotate(160deg); } 100% { transform: translate3d(-3vw, 110vh, 0) rotate(320deg); } }
+    /* Soft arch behind the flower, from the shopfront */
+    .arch-bg { position: absolute; z-index: 0; bottom: 0; width: min(46vw, 620px); height: 78%; background: #F6D3D6; border-radius: 999px 999px 0 0; }
+    .hero[data-layout="centre"] .arch-bg { left: 50%; transform: translateX(-50%); }
+    .hero[data-layout="split"] .arch-bg { right: calc(var(--pad) + 20px); }
+    /* Watercolour wash: big soft colour blooms that drift slowly */
+    .wash { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .wash span { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .7; animation: drift 22s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform: translate3d(6vw, -4vh, 0) scale(1.12); } }
+    /* Faint pressed-flower pattern */
+    .pattern { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-size: 64px 64px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23E9B4BF' transform='translate(16 16)'%3E%3Cellipse cy='-4' rx='2.6' ry='4'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(72)'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(144)'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(216)'/%3E%3Cellipse cy='-4' rx='2.6' ry='4' transform='rotate(288)'/%3E%3C/g%3E%3Cg fill='%23EFC6CE' transform='translate(48 48) rotate(30)'%3E%3Cellipse cy='-3' rx='2' ry='3'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(72)'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(144)'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(216)'/%3E%3Cellipse cy='-3' rx='2' ry='3' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E"); }
+    @media (prefers-reduced-motion: reduce) { .petals i, .wash span { animation: none; } .petals i { top: var(--rest, 20%); } }
+
+    /* White section below the hero */
+    .intro { position: relative; overflow: hidden; background: #fff; padding: 160px 0 200px; }
+    .intro .ghost { bottom: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: .06; }
+    .intro-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+    .intro h2 { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: 48px; line-height: 1.1; letter-spacing: var(--head-track); color: var(--ink); text-wrap: balance; }
+    .intro p { margin: 0; font-size: 18px; line-height: 1.7; color: var(--muted); max-width: 34em; }
+    .intro .facts { justify-content: center; border-top: 1px solid var(--rule); }
     .hero[data-layer="behind"] .flower { z-index: 1; }
     .hero[data-layer="front"] .flower { z-index: 3; }
     .hero[data-layout="split"] .flower { right: var(--flower-x); }
@@ -124,8 +155,10 @@
       :root { --pad: 12px; }
       .site-header { height: 88px; }
       .pill { top: 10px; height: 64px; padding: 0 6px 0 18px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
-      h1 { font-size: min(var(--head-size), 40px); }
-      .logo-svg, .logo-svg svg { height: min(var(--logo-h), 40px); }
+      .display { font-size: min(var(--head-size), 46px); }
+      .logo-text { font-size: min(var(--logo-size), 30px); }
+      .intro { padding: 96px 0 120px; }
+      .intro h2 { font-size: 34px; }
       .hero { min-height: 100svh; }
       .hero-body { min-height: calc(100svh - 88px); }
       .hero[data-layout] .hero-body { align-items: flex-start; padding: 12px 0 0; }
@@ -163,8 +196,25 @@
         <circle cx="1640" cy="1180" r="820"/><circle cx="1660" cy="1260" r="820"/>
       </svg>
     </div>
-    <p class="ghost" aria-hidden="true">Flower Style</p>
     <!-- Hero flower: a cut-out PNG/WebP. Replace with Flower Style's own studio cut-out. -->
+    <div class="pattern" aria-hidden="true"></div>
+    <div class="wash" aria-hidden="true">
+      <span style="width: 520px; height: 520px; left: -120px; top: -80px; background: #F7C9CF"></span>
+      <span style="width: 460px; height: 460px; right: 8%; top: 18%; background: #FAD9C8; animation-delay: -8s"></span>
+      <span style="width: 600px; height: 600px; left: 30%; bottom: -260px; background: #F2B8C2; animation-delay: -14s"></span>
+    </div>
+    <div class="arch-bg" aria-hidden="true"></div>
+    <div class="petals" aria-hidden="true">
+      <i style="--x: 6%; --w: 12px; --c: #EBA9B6; --t: 17s; --d: -2s; --rest: 22%"></i>
+      <i style="--x: 15%; --w: 9px; --c: #F4C6CE; --t: 21s; --d: -9s; --rest: 64%"></i>
+      <i style="--x: 27%; --w: 14px; --c: #E79AAA; --t: 19s; --d: -15s; --rest: 40%"></i>
+      <i style="--x: 38%; --w: 10px; --c: #F7D3D8; --t: 23s; --d: -5s; --rest: 78%"></i>
+      <i style="--x: 52%; --w: 13px; --c: #EBA9B6; --t: 18s; --d: -12s; --rest: 15%"></i>
+      <i style="--x: 63%; --w: 8px; --c: #F4C6CE; --t: 20s; --d: -1s; --rest: 55%"></i>
+      <i style="--x: 74%; --w: 15px; --c: #E79AAA; --t: 22s; --d: -17s; --rest: 30%"></i>
+      <i style="--x: 85%; --w: 11px; --c: #F7D3D8; --t: 16s; --d: -7s; --rest: 70%"></i>
+      <i style="--x: 93%; --w: 9px; --c: #EBA9B6; --t: 24s; --d: -11s; --rest: 45%"></i>
+    </div>
     <div class="flower" aria-hidden="true">
       <svg class="blob" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M52 3 C 72 2, 92 14, 97 36 C 102 58, 92 80, 72 92 C 54 103, 28 99, 13 84 C -1 70, -2 46, 8 28 C 17 12, 34 4, 52 3 Z"/></svg>
       <img class="flower-pic" id="flower-img" src="img/hero-bouquet.webp" alt="">
@@ -177,7 +227,7 @@
       <header class="site-header">
         <div class="pill">
           <a class="logo" href="#" aria-label="Flower Style, home">
-            <span id="logo-svg" class="logo-svg"></span>
+            <span class="logo-text">Flower Style</span>
           </a>
           <nav class="links" aria-label="Main">
             <a class="nl" href="#">Shop</a>
@@ -197,21 +247,32 @@
 
       <section class="hero-body">
         <div class="copy">
-          <h1>Flowers from <em>Cheadle Hulme</em>, delivered across Manchester</h1>
+          <h1 class="seo">Florist in Cheadle Hulme · Flower delivery across Manchester</h1>
+          <p class="display" id="display">Flowers that say <em>everything</em></p>
           <p class="lede">Hand-tied in our Station Road shop from stems that arrive fresh each morning. We’ve been arranging them since 1997.</p>
           <div class="actions">
             <a class="btn" href="#">Shop flowers</a>
             <a class="link" href="#">Weddings &amp; events<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
-          <ul class="facts">
-            <li>Free local delivery</li>
-            <li>Order by 8pm for next-day</li>
-            <li>Open Monday to Saturday</li>
-          </ul>
         </div>
       </section>
     </div>
   </div>
+
+  <section class="intro">
+    <p class="ghost" aria-hidden="true">Flower Style</p>
+    <div class="wrap">
+      <div class="intro-inner">
+        <h2>A Station Road florist since 1997</h2>
+        <p>Every bouquet is hand-tied in our Cheadle Hulme shop from flowers that arrive fresh each morning, for homes, weddings, offices and goodbyes.</p>
+        <ul class="facts">
+          <li>Free local delivery</li>
+          <li>Order by 8pm for next-day</li>
+          <li>Open Monday to Saturday</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <!-- Type playground: sandbox only -->
   <button class="tp-toggle" type="button" aria-expanded="true" aria-controls="tp">Type</button>
@@ -233,6 +294,10 @@
       <label>Background <select data-k="bg">
         <option value="soft">Blush gradient, rings, blob and small flowers</option>
         <option value="rings">Same without the blob</option>
+        <option value="petals">Drifting petals</option>
+        <option value="arch">Soft arch behind the flower</option>
+        <option value="wash">Watercolour wash</option>
+        <option value="pattern">Faint flower pattern</option>
         <option value="plain">Plain pink</option>
       </select></label>
       <label>Flower sits <select data-k="layer">
@@ -246,14 +311,11 @@
 
     <fieldset>
       <legend>Logo</legend>
-      <label>Version <select data-k="logoOpt">
-        <option value="a">A · Plain (your file)</option>
-        <option value="b">B · Petal texture</option>
-        <option value="c">C · Sprig texture</option>
-        <option value="d">D · Bloom on the y</option>
-      </select></label>
-      <label><span class="row"><span>Height</span><output data-o="logoH"></output></span><input type="range" min="40" max="110" step="1" data-k="logoH"></label>
-      <label><span class="row"><span>Thickness</span><output data-o="logoStroke"></output></span><input type="range" min="0" max="5" step="0.1" data-k="logoStroke"></label>
+      <label>Font <select data-k="logo" data-fonts></select></label>
+      <label><span class="row"><span>Size</span><output data-o="logoSize"></output></span><input type="range" min="20" max="72" step="1" data-k="logoSize"></label>
+      <label><span class="row"><span>Letter spacing</span><output data-o="logoTrack"></output></span><input type="range" min="-0.06" max="0.2" step="0.005" data-k="logoTrack"></label>
+      <label><span class="row"><span>Thickness</span><output data-o="logoStrokeTxt"></output></span><input type="range" min="0" max="2" step="0.05" data-k="logoStrokeTxt"></label>
+      <label><span class="row"><span>Move up or down</span><output data-o="logoY"></output></span><input type="range" min="-40" max="40" step="1" data-k="logoY"></label>
     </fieldset>
 
     <fieldset>
@@ -265,6 +327,14 @@
 
     <fieldset>
       <legend>Headline</legend>
+      <label>Marketing headline <select data-k="msg">
+        <option value="m1">Flowers that say everything</option>
+        <option value="m2">Hand-tied, never ordinary</option>
+        <option value="m3">Fresh from the market, tied by hand</option>
+        <option value="m4">Say it with something beautiful</option>
+        <option value="m5">Twenty-nine years of beautiful flowers</option>
+        <option value="m6">Flowers from Cheadle Hulme, delivered across Manchester</option>
+      </select></label>
       <label>Font <select data-k="head" data-fonts></select></label>
       <label>“Cheadle Hulme” font <select data-k="em" data-fonts></select></label>
       <label class="check"><input type="checkbox" data-k="emItalic"> Italic on “Cheadle Hulme”</label>
@@ -316,11 +386,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
     var DEFAULTS = {
-      layout: 'centre', flower: 'stems-up', bg: 'soft', layer: 'behind', flowerH: 68, flowerDrop: 19, flowerX: 0, logoOpt: 'a', logoH: 55, logoStroke: 1.6, nav: 'daith-big-400', navSize: 14, navTrack: 0.01,
-      head: 'daith-big-400', em: 'daith-big-400', emItalic: true, headSize: 56, headLh: 1.16, headTrack: -0.01,
+      layout: 'centre', flower: 'stems-up', bg: 'soft', layer: 'behind', flowerH: 68, flowerDrop: 19, flowerX: 0, logo: 'cofo-400', logoSize: 40, logoTrack: -0.01, logoStrokeTxt: 0.4, logoY: 0, nav: 'daith-big-400', navSize: 14, navTrack: 0.01,
+      msg: 'm1', head: 'daith-big-400', em: 'daith-big-400', emItalic: true, headSize: 84, headLh: 1.04, headTrack: -0.01,
       body: 'cofo-400'
     };
-    var KEY = 'fs-type-playground-v9';
+    var KEY = 'fs-type-playground-v10';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
@@ -342,16 +412,14 @@
       });
     });
 
-    // The logo SVG is put inline so its outlines can be thickened with a stroke
-    var logoBox = document.getElementById('logo-svg'), logoLoaded = '';
-    function loadLogo(opt) {
-      if (logoLoaded === opt) return; logoLoaded = opt;
-      fetch('img/logo-' + opt + '.svg').then(function (r) { return r.text(); }).then(function (t) {
-        if (logoLoaded !== opt) return;
-        logoBox.innerHTML = t.replace(/<\?xml[^>]*>/, '');
-        var svg = logoBox.querySelector('svg'); if (svg) { svg.setAttribute('aria-hidden', 'true'); svg.removeAttribute('role'); }
-      });
-    }
+    var MSGS = {
+      m1: 'Flowers that say <em>everything</em>',
+      m2: 'Hand-tied, <em>never</em> ordinary',
+      m3: 'Fresh from the market, <em>tied by hand</em>',
+      m4: 'Say it with <em>something beautiful</em>',
+      m5: 'Twenty-nine years of <em>beautiful</em> flowers',
+      m6: 'Flowers from <em>Cheadle Hulme</em>, delivered across Manchester'
+    };
 
     function apply() {
       var nf = byId[state.nav], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
@@ -363,9 +431,14 @@
       hero.style.setProperty('--flower-h', state.flowerH + 'vh');
       hero.style.setProperty('--flower-drop', state.flowerDrop + '%');
       hero.style.setProperty('--flower-x', state.flowerX + 'px');
-      loadLogo(state.logoOpt);
-      root.setProperty('--logo-stroke', state.logoStroke);
-      root.setProperty('--logo-h', state.logoH + 'px');
+      var lf = byId[state.logo];
+      root.setProperty('--logo-font', stack(lf));
+      root.setProperty('--logo-weight', lf.w);
+      root.setProperty('--logo-size', state.logoSize + 'px');
+      root.setProperty('--logo-track', state.logoTrack + 'em');
+      root.setProperty('--logo-stroke', state.logoStrokeTxt + 'px');
+      root.setProperty('--logo-y', state.logoY + 'px');
+      document.getElementById('display').innerHTML = MSGS[state.msg] || MSGS.m1;
       root.setProperty('--nav-font', stack(nf));
       root.setProperty('--nav-weight', nf.w);
       root.setProperty('--nav-size', state.navSize + 'px');
@@ -378,7 +451,7 @@
       root.setProperty('--em-font', stack(ef));
       root.setProperty('--em-style', state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal');
       root.setProperty('--body-font', stack(bf));
-      document.querySelector('h1 em').style.fontWeight = ef.w;
+      var em = document.querySelector('.display em'); if (em) em.style.fontWeight = ef.w;
 
       form.querySelectorAll('[data-k]').forEach(function (el) {
         var k = el.getAttribute('data-k');
@@ -386,7 +459,7 @@
       });
       form.querySelectorAll('[data-o]').forEach(function (o) {
         var k = o.getAttribute('data-o'), v = state[k];
-        o.textContent = k === 'logoStroke' ? v + ' (Offset Path ' + (v / 2).toFixed(2) + ' pt at the file’s 800-wide size)' : k === 'flowerH' ? v + 'vh' : (k === 'flowerDrop' ? v + '%' : (/Size|H$|X$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v)));
+        o.textContent = k === 'logoStrokeTxt' ? v + 'px' : k === 'flowerH' ? v + 'vh' : (k === 'flowerDrop' ? v + '%' : (/Size|H$|X$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v)));
       });
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     }
@@ -403,10 +476,10 @@
       var nf = byId[state.nav], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
       var css =
         '/* Hero: ' + state.layout + ' layout, flower ' + state.flower + ' ' + state.layer + ' the text, height ' + state.flowerH + 'vh, sink ' + state.flowerDrop + '%, sideways ' + state.flowerX + 'px */\n' +
-        '/* Logo: img/logo-' + state.logoOpt + '.svg, thickened by a ' + state.logoStroke + ' stroke (Illustrator: Object > Path > Offset Path ' + (state.logoStroke / 2).toFixed(2) + ' pt, round joins, on the file as exported) */\n.logo-svg { height: ' + state.logoH + 'px; }\n' +
+        '/* Logo */\n.logo-text { font-family: ' + stack(byId[state.logo]) + '; font-weight: ' + byId[state.logo].w + '; font-size: ' + state.logoSize + 'px; letter-spacing: ' + state.logoTrack + 'em; -webkit-text-stroke: ' + state.logoStrokeTxt + 'px currentColor; transform: translateY(' + state.logoY + 'px); }\n' +
         '/* Navigation */\n.nl { font-family: ' + stack(nf) + '; font-weight: ' + nf.w + '; font-size: ' + state.navSize + 'px; letter-spacing: ' + state.navTrack + 'em; }\n' +
-        '/* Headline */\nh1 { font-family: ' + stack(hf) + '; font-weight: ' + hf.w + '; font-size: ' + state.headSize + 'px; line-height: ' + state.headLh + '; letter-spacing: ' + state.headTrack + 'em; }\n' +
-        'h1 em { font-family: ' + stack(ef) + '; font-weight: ' + ef.w + '; font-style: ' + (state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal') + '; }\n' +
+        '/* Headline: ' + document.getElementById('display').textContent + ' */\n.display { font-family: ' + stack(hf) + '; font-weight: ' + hf.w + '; font-size: ' + state.headSize + 'px; line-height: ' + state.headLh + '; letter-spacing: ' + state.headTrack + 'em; }\n' +
+        '.display em { font-family: ' + stack(ef) + '; font-weight: ' + ef.w + '; font-style: ' + (state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal') + '; }\n' +
         '/* Body */\nbody { font-family: ' + stack(bf) + '; }';
       var pre = document.getElementById('tp-css'); pre.hidden = false; pre.textContent = css;
       if (navigator.clipboard) navigator.clipboard.writeText(css).catch(function () {});
