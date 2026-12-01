@@ -89,7 +89,8 @@
     .seo { margin: 20px 0 0; font-family: var(--body-font); font-weight: 400; font-size: 13px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
     .display { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size); line-height: var(--head-lh); letter-spacing: var(--head-track); text-wrap: balance; }
     .hero[data-ink="plum"] .display, .hero[data-ink="plum"] .display em,
-    .hero[data-ink="rose"] .display, .hero[data-ink="rose"] .display em { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .06em; }
+    .hero[data-ink="rose"] .display, .hero[data-ink="rose"] .display em { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .hero[data-ink="plum"] .display, .hero[data-ink="rose"] .display { padding: .14em .06em .26em; margin: -.14em -.06em calc(8px - .26em); }
     .hero[data-ink="plum"] .display { background-image: linear-gradient(172deg, var(--d1) 8%, var(--d2) 46%, var(--d3) 68%, var(--d4) 100%); }
     .hero[data-ink="plum"] .display em { background-image: linear-gradient(172deg, var(--e1) 0%, var(--e2) 55%, var(--e1) 100%); }
     .hero[data-ink="rose"] .display { background-image: linear-gradient(172deg, #4A1425 0%, #641B32 40%, #A24A66 70%, #641B32 100%); }
