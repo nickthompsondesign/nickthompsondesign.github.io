@@ -56,7 +56,7 @@
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
-    .hero { position: relative; z-index: 1; overflow: hidden; border-radius: 0 0 50px 50px; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
+    .hero { position: relative; overflow: hidden; border-radius: 0 0 50px 50px; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
     .ghost { position: absolute; left: -0.04em; bottom: -0.18em; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(140px, 22vw, 340px); line-height: 1; letter-spacing: -0.02em; color: var(--green); opacity: .07; white-space: nowrap; pointer-events: none; user-select: none; }
     .wrap { position: relative; z-index: 2; }
     .hero[data-layer="front"] .wrap { z-index: auto; }
@@ -155,7 +155,7 @@
 
     /* Drifting petals */
     .petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-    .petals i { position: absolute; top: -40px; left: var(--x); width: calc(var(--w) * 2.2); height: calc(var(--w) * 2.9); background: var(--c); border-radius: 80% 0 80% 0; opacity: .85; animation: fall var(--t) linear infinite; animation-delay: var(--d); }
+    .petals i { position: absolute; top: -40px; left: var(--x); width: calc(var(--w) * 2.2); height: calc(var(--w) * 2.9); background: var(--c); border-radius: 80% 0 80% 0; opacity: .45; animation: fall var(--t) linear infinite; animation-delay: var(--d); }
     @keyframes fall { 0% { transform: translate3d(0, -5vh, 0) rotate(0deg); } 50% { transform: translate3d(6vw, 52vh, 0) rotate(160deg); } 100% { transform: translate3d(-3vw, 110vh, 0) rotate(320deg); } }
     /* Soft arch behind the flower, from the shopfront */
     .arch-bg { position: absolute; z-index: 0; bottom: 0; width: min(46vw, 620px); height: 78%; background: var(--blob); border-radius: 999px 999px 0 0; }
@@ -178,7 +178,7 @@
 
     /* White section below the hero */
     /* USP banner under the hero */
-    .usp { position: relative; z-index: 0; margin-top: -50px; padding-top: 50px; background: var(--green); color: var(--cream); }
+    .usp { position: relative; z-index: -1; margin: -50px var(--usp-in, 0px) 0; padding-top: 50px; border-radius: 0 0 50px 50px; background: var(--green); color: var(--cream); }
     .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
     .usp-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: .02em; }
     .usp-list svg { flex: none; opacity: .9; }
@@ -191,14 +191,27 @@
     .intro h2 em { font-style: italic; color: var(--green); }
     .intro-copy { margin: 0; font-size: 19px; line-height: 1.65; color: var(--muted); max-width: 32em; }
     .intro-media { margin: 0; display: none; }
-    .intro-media img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+    .intro-media { position: relative; border-radius: 32px; overflow: hidden; background: var(--blob); }
+    .im-track { list-style: none; margin: 0; padding: 0; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .im-track::-webkit-scrollbar { display: none; }
+    .im-track li { position: relative; flex: 0 0 100%; scroll-snap-align: start; }
+    .im-track img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .im-track .cap { position: absolute; left: 20px; top: 20px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--green); font-size: 13px; font-weight: 500; letter-spacing: .04em; }
+    .im-ui { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+    .im-ui > * { pointer-events: auto; }
+    .im-dots { display: flex; gap: 8px; padding: 10px 12px; border-radius: 999px; background: rgba(46,21,32,.35); backdrop-filter: blur(6px); }
+    .im-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.5); cursor: pointer; transition: width .35s cubic-bezier(.23,1,.32,1), background-color .25s; }
+    .im-dots button[aria-current="true"] { width: 24px; background: #fff; }
+    .im-arrows { display: flex; gap: 8px; }
+    .im-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s; }
+    .im-btn:hover { background: #fff; }
     .intro-lines, .intro-stats, .intro-cta { display: none; }
     .intro-inner { display: flex; flex-direction: column; gap: 24px; }
 
     /* a. Photo left, text right (Oura) */
     .intro[data-intro="photo"] { background: var(--g1); }
     .intro[data-intro="photo"] .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; align-items: center; }
-    .intro[data-intro="photo"] .intro-media { display: block; aspect-ratio: 4 / 5; }
+    .intro[data-intro="photo"] .intro-media { display: block; aspect-ratio: 1 / 1; }
     .intro[data-intro="photo"] .intro-cta { display: inline-flex; align-self: flex-start; margin-top: 8px; }
 
     /* b. One big centred statement (Hertility) */
@@ -228,7 +241,7 @@
 
     @media (max-width: 1100px) {
       .intro[data-intro="photo"] .intro-grid { grid-template-columns: 1fr; gap: 48px; }
-      .intro[data-intro="photo"] .intro-media { aspect-ratio: 4 / 3; }
+      .intro[data-intro="photo"] .intro-media { aspect-ratio: 1 / 1; }
       .intro[data-intro="stats"] .intro-inner { grid-template-columns: 1fr; grid-template-areas: "eyebrow" "title" "copy" "stats"; }
     }
     @media (max-width: 640px) {
@@ -419,7 +432,8 @@
     }
 
     /* Bestsellers */
-    .shop { background: linear-gradient(180deg, var(--g1), var(--g2)); }
+    .shop { background: linear-gradient(180deg, var(--g2), var(--g3)); }
+    .services { background: #fff; }
     .products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
     .product { display: flex; flex-direction: column; gap: 18px; }
     .product-media { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 999px 999px 0 0; background: var(--blob); overflow: hidden; isolation: isolate; }
@@ -614,7 +628,16 @@
     <p class="ghost" aria-hidden="true">Flower Style</p>
     <div class="wrap">
       <div class="intro-grid">
-        <figure class="intro-media"><img src="img/florist-hands.webp" alt="A florist's hands tying a bouquet" loading="lazy"></figure>
+        <figure class="intro-media" aria-roledescription="carousel" aria-label="Photos from the shop">
+          <ul class="im-track" id="im-track"><li><img src="https://irp.cdn-website.com//e636ae93/dms3rep/multi/opt/banner2-1920w.jpg" alt="A bride and groom walking down the aisle, the bride holding a red and white bouquet" loading="lazy"><span class="cap">Weddings</span></li><li><img src="https://irp.cdn-website.com//e636ae93/dms3rep/multi/opt/in_the_home_CTA1-1920w.jpg" alt="Blue hydrangea and white roses in a glass vase beside a laptop" loading="lazy"><span class="cap">In the home</span></li><li><img src="https://irp.cdn-website.com//e636ae93/dms3rep/multi/opt/corp-CTA-1920w.jpg" alt="White orchids in low pots along a boardroom table" loading="lazy"><span class="cap">Corporate</span></li><li><img src="https://irp.cdn-website.com//e636ae93/dms3rep/multi/opt/symoathy-1920w.jpg" alt="White orchids against a dark background" loading="lazy"><span class="cap">Sympathy</span></li><li><img src="https://irp.cdn-website.com//e636ae93/dms3rep/multi/opt/home_bottom_image-1920w.jpg" alt="A hand-tied bouquet of white and blush roses with thistle" loading="lazy"><span class="cap">Hand-tied</span></li><li><img src="https://lirp.cdn-website.com/e636ae93/dms3rep/multi/opt/HOME_BANNER_NEW-1920w.png" alt="Peach and coral roses with eucalyptus" loading="lazy"><span class="cap">Bouquets</span></li></ul>
+          <div class="im-ui">
+            <div class="im-dots" id="im-dots"><button type="button" aria-label="Show photo 1"></button><button type="button" aria-label="Show photo 2"></button><button type="button" aria-label="Show photo 3"></button><button type="button" aria-label="Show photo 4"></button><button type="button" aria-label="Show photo 5"></button><button type="button" aria-label="Show photo 6"></button></div>
+            <div class="im-arrows">
+              <button type="button" class="im-btn" id="im-prev" aria-label="Previous photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+              <button type="button" class="im-btn" id="im-next" aria-label="Next photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+        </figure>
         <div class="intro-inner">
           <p class="eyebrow">Our shop</p>
           <h2>A Station Road florist <em>since 1997</em></h2>
@@ -1086,6 +1109,38 @@
       var u = document.querySelector('.usp');
       function set() { document.documentElement.style.setProperty('--usp-h', (u.offsetHeight - 50) + 'px'); if (window.fsGuard) window.fsGuard(); }
       set(); window.addEventListener('resize', set);
+    })();
+
+    // Intro photo carousel: dots, arrows, gentle autoplay (paused on hover/focus, off with reduced motion)
+    (function () {
+      var t = document.getElementById('im-track'), dots = [].slice.call(document.querySelectorAll('#im-dots button')), n = dots.length, timer;
+      function idx() { return Math.round(t.scrollLeft / t.clientWidth); }
+      function go(i) { i = (i + n) % n; t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); }
+      function mark() { var i = idx(); dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); }); }
+      dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
+      document.getElementById('im-prev').addEventListener('click', function () { go(idx() - 1); });
+      document.getElementById('im-next').addEventListener('click', function () { go(idx() + 1); });
+      t.addEventListener('scroll', mark, { passive: true }); mark();
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var fig = t.parentNode;
+        function start() { stop(); timer = setInterval(function () { go(idx() + 1); }, 4500); }
+        function stop() { clearInterval(timer); }
+        fig.addEventListener('mouseenter', stop); fig.addEventListener('mouseleave', start);
+        fig.addEventListener('focusin', stop); fig.addEventListener('focusout', start);
+        start();
+      }
+    })();
+
+    // USP bar starts slightly inset and grows to full width as you scroll
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ticking = false;
+      function upd() {
+        ticking = false;
+        var max = Math.min(48, window.innerWidth * 0.04), p = reduce ? 1 : Math.min(1, Math.max(0, window.scrollY / 320));
+        document.documentElement.style.setProperty('--usp-in', ((1 - p) * max).toFixed(1) + 'px');
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+      window.addEventListener('resize', upd); upd();
     })();
 
     // Occasions carousel: arrows and "1 / 7" counter
