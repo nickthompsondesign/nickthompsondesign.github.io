@@ -53,6 +53,9 @@
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--body-font); font-weight: var(--body-weight, 400); }
     ::selection { background: var(--green); color: var(--cream); }
+    html { scrollbar-color: color-mix(in srgb, var(--green) 55%, transparent) var(--g1); accent-color: var(--green); caret-color: var(--green); }
+    a { text-underline-offset: .22em; text-decoration-thickness: 1px; }
+    .occasions .occ-list a:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
@@ -178,15 +181,14 @@
 
     /* White section below the hero */
     /* USP banner under the hero */
-    .usp { position: relative; z-index: -1; margin: -50px var(--usp-in, 0px) 0; padding-top: 50px; border-radius: 0 0 50px 50px; background: var(--green); color: var(--cream); }
-    .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
+    .usp { position: relative; z-index: -1; margin-top: -50px; padding-top: 50px; border-radius: 0 0 var(--usp-r, 100px) var(--usp-r, 100px) / 0 0 100% 100%; background: var(--green); color: var(--cream); }
+    .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px 32px; }
     .usp-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: .02em; }
     .usp-list svg { flex: none; opacity: .9; }
 
     /* Intro, its own section. Four layouts, switched from the panel. */
     .intro { position: relative; overflow: hidden; background: #fff; padding: 128px 0; }
     .intro .ghost { display: none; }
-    .intro .eyebrow { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
     .intro h2 { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: clamp(40px, 4.4vw, 64px); line-height: 1.02; letter-spacing: var(--head-track); color: var(--ink); text-wrap: balance; }
     .intro h2 em { font-style: italic; color: var(--green); }
     .intro-copy { margin: 0; font-size: 19px; line-height: 1.65; color: var(--muted); max-width: 32em; }
@@ -221,8 +223,7 @@
     .intro[data-intro="statement"] h2 { font-size: clamp(48px, 6vw, 88px); }
 
     /* c. Heading and copy left, three numbers right */
-    .intro[data-intro="stats"] .intro-inner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-areas: "eyebrow stats" "title stats" "copy stats"; column-gap: 96px; row-gap: 24px; align-items: start; }
-    .intro[data-intro="stats"] .eyebrow { grid-area: eyebrow; }
+    .intro[data-intro="stats"] .intro-inner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-areas: "title stats" "copy stats"; column-gap: 96px; row-gap: 24px; align-items: start; }
     .intro[data-intro="stats"] h2 { grid-area: title; }
     .intro[data-intro="stats"] .intro-copy { grid-area: copy; }
     .intro[data-intro="stats"] .intro-stats { grid-area: stats; display: grid; margin: 0; border-top: 1px solid var(--rule); }
@@ -233,7 +234,6 @@
     /* d. Dark plum band with stacked italic lines (Hertility) */
     .intro[data-intro="dark"] { background: radial-gradient(120% 90% at 20% 0%, #5A2236 0%, #3B1D26 60%, #2E1520 100%); color: var(--cream); padding: 150px 0; }
     .intro[data-intro="dark"] .intro-inner { max-width: 880px; margin: 0 auto; align-items: center; text-align: center; gap: 36px; }
-    .intro[data-intro="dark"] .eyebrow { color: #E9B4BF; }
     .intro[data-intro="dark"] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .intro[data-intro="dark"] .intro-lines { display: flex; flex-direction: column; gap: 6px; margin: 0; font-family: var(--head-font); font-size: clamp(44px, 5.4vw, 80px); line-height: 1.12; letter-spacing: var(--head-track); }
     .intro[data-intro="dark"] .intro-lines em { font-style: italic; color: #E9B4BF; }
@@ -242,7 +242,7 @@
     @media (max-width: 1100px) {
       .intro[data-intro="photo"] .intro-grid { grid-template-columns: 1fr; gap: 48px; }
       .intro[data-intro="photo"] .intro-media { aspect-ratio: 1 / 1; }
-      .intro[data-intro="stats"] .intro-inner { grid-template-columns: 1fr; grid-template-areas: "eyebrow" "title" "copy" "stats"; }
+      .intro[data-intro="stats"] .intro-inner { grid-template-columns: 1fr; grid-template-areas: "title" "copy" "stats"; }
     }
     @media (max-width: 640px) {
       .intro, .intro[data-intro] { padding: 88px 0; }
@@ -324,6 +324,10 @@
     .occ-list em { font-style: normal; }
     .occ-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--line); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
     .occ-list small, .occ-arrow, .occ-photo, .occ-controls { display: none; }
+    .occasions:not([data-occ="carousel"]) .occ-clone { display: none; }
+    .occasions[data-occ="carousel"] .occ-list { cursor: grab; user-select: none; -webkit-user-select: none; }
+    .occasions[data-occ="carousel"] .occ-list.dragging { cursor: grabbing; scroll-snap-type: none; }
+    .occasions[data-occ="carousel"] .occ-list img { -webkit-user-drag: none; }
 
     /* 0. Photo carousel, icon in a circle on each card (Oura + Hertility) */
     .occasions[data-occ="carousel"] { overflow-x: clip; padding: 112px 0; }
@@ -335,7 +339,7 @@
     .occ-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--rule); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, opacity .2s ease; }
     .occ-btn:hover { background: var(--blob); border-color: transparent; }
     .occ-btn:disabled { opacity: .35; cursor: default; background: #fff; }
-    .occasions[data-occ="carousel"] .occ-list { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; margin-inline: calc((100vw - 100%) / -2); padding-inline: calc((100vw - 100%) / 2); scroll-padding-inline: calc((100vw - 100%) / 2); padding-bottom: 4px; }
+    .occasions[data-occ="carousel"] .occ-list { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; --bleed: max(var(--pad), calc((100vw - 1600px) / 2 + var(--pad))); margin-inline: calc((100vw - 100%) / -2); padding-inline: var(--bleed); scroll-padding-inline: var(--bleed); padding-bottom: 4px; }
     .occasions[data-occ="carousel"] .occ-list::-webkit-scrollbar { display: none; }
     .occasions[data-occ="carousel"] .occ-list li { flex: 0 0 clamp(280px, 25vw, 400px); scroll-snap-align: start; }
     .occasions[data-occ="carousel"] .occ-list a { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 32px; overflow: hidden; color: #fff; isolation: isolate; }
@@ -344,9 +348,9 @@
     /* Plum colour wash over every photo, deeper at the bottom for the text */
     .occasions[data-occ="carousel"] .occ-list a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, rgba(100,27,50,.18) 0%, rgba(100,27,50,.5) 45%, rgba(59,29,38,.88) 100%); mix-blend-mode: multiply; transition: opacity .5s ease; }
     .occasions[data-occ="carousel"] .occ-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 45%, rgba(46,21,32,.55) 100%); }
-    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 68px; height: 68px; padding: 9px 22px; border-radius: 50%; background: #fff; transition: transform .4s cubic-bezier(.23,1,.32,1); }
-    .occasions[data-occ="carousel"] .occ-icon svg { stroke-width: 3.4; }
-    .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 106px; right: 22px; bottom: 26px; display: flex; flex-direction: column; gap: 4px; }
+    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 88px; height: 88px; padding: 18px; border-radius: 50%; background: #fff; transition: transform .4s cubic-bezier(.23,1,.32,1); }
+    .occasions[data-occ="carousel"] .occ-icon svg { stroke-width: 3.6; }
+    .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 126px; right: 22px; bottom: 26px; display: flex; flex-direction: column; gap: 4px; }
     .occasions[data-occ="carousel"] .occ-list em { font-family: var(--head-font); font-size: 32px; line-height: 1.05; letter-spacing: var(--head-track); }
     .occasions[data-occ="carousel"] .occ-list small { display: block; font-size: 14.5px; line-height: 1.4; color: rgba(255,255,255,.86); }
     .occasions[data-occ="carousel"] .occ-arrow { display: block; position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; padding: 15px 17px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); color: #fff; transition: background-color .25s ease, color .25s ease; }
@@ -467,13 +471,11 @@
     .delivery::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, rgba(100,27,50,.94) 0%, rgba(155,59,87,.84) 55%, rgba(178,58,80,.72) 100%); }
     .delivery .h2, .delivery .h2 em { color: #fff; }
     .delivery .sub { color: rgba(255,255,255,.82); }
-    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; counter-reset: step; }
-    .steps { counter-reset: step; }
-    .steps li { position: relative; padding: 32px 32px 36px; border-radius: 28px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); counter-increment: step; }
-    .steps li::before { content: counter(step); position: absolute; top: 28px; right: 28px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--line); font-family: var(--head-font); font-size: 22px; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+    .steps li { padding-top: 28px; border-top: 1px solid rgba(255,255,255,.4); }
     .steps b { display: block; margin-bottom: 14px; font-family: var(--head-font); font-weight: var(--head-weight); font-size: 30px; line-height: 1.1; }
     .steps p { margin: 0; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,.82); }
-    .steps .when { display: block; margin-bottom: 18px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+    .steps .when { display: block; margin-bottom: 18px; font-family: var(--head-font); font-style: italic; font-size: 22px; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.7); }
 
     /* Visit the shop */
     .visit { position: relative; overflow: hidden; background: #fff; padding-bottom: calc(128px + 6vw); }
@@ -489,7 +491,7 @@
     .visit-actions { display: flex; flex-wrap: wrap; gap: 16px; }
 
     /* Newsletter and footer */
-    .footer { background: var(--ink); color: rgba(255,255,255,.86); padding: 96px 0 40px; }
+    .footer { background: var(--ink); color: rgba(255,255,255,.86); padding: 96px 0 40px; border-top: 6px solid #E9B4BF; }
     .news { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; padding-bottom: 72px; border-bottom: 1px solid rgba(255,255,255,.16); }
     .news .h2 { color: #fff; font-size: clamp(34px, 3.4vw, 50px); }
     .news form { display: flex; gap: 12px; }
@@ -543,10 +545,26 @@
     .tp .btns button { flex: 1; height: 36px; border-radius: 8px; border: 1px solid #CFC7BA; background: #fff; font: 500 13px 'Instrument Sans', system-ui, sans-serif; cursor: pointer; }
     .tp .btns button.primary { background: var(--green); color: #fff; border-color: var(--green); }
     .tp pre { white-space: pre-wrap; background: #F8E8E6; border-radius: 8px; padding: 10px; font-size: 11px; margin: 10px 0 0; }
+    /* Responsive fixes from the review */
+    @media (max-width: 1100px) {
+      .usp-list { grid-template-columns: repeat(2, auto); justify-content: space-around; }
+      .intro[data-intro="photo"] .intro-media { max-width: 560px; }
+    }
+    @media (max-width: 640px) {
+      .usp-list { grid-template-columns: 1fr 1fr; }
+      .occasions[data-occ="carousel"] .occ-list { --bleed: 20px; }
+      .hero .doodles .d:nth-child(1), .hero .doodles .d:nth-child(3) { display: none; }
+      .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+      .product { gap: 12px; }
+      .product-row { flex-direction: column; gap: 4px; }
+      .product h3 { font-size: 21px; }
+      .product .btn { height: 44px; padding: 0 18px; font-size: 14px; }
+      .product-media::after { inset: 6px 6px 0; }
+    }
   </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><symbol id="d1" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 47 160, 55 128, 50 96"/><path pathLength="1" d="M49 152 C 34 148, 23 134, 21 118 C 36 121, 46 133, 49 152"/><path pathLength="1" d="M51 126 C 64 120, 74 108, 77 93 C 62 97, 54 110, 51 126"/><path pathLength="1" transform="translate(50 70) rotate(0)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(72)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(144)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(216)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(288)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" d="M47 70 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/></symbol><symbol id="d2" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 53 160, 46 130, 50 100"/><path pathLength="1" d="M50 182 C 30 162, 25 130, 33 104 C 44 128, 48 152, 50 182"/><path pathLength="1" d="M36 72 C 35 90, 43 100, 50 100 C 57 100, 65 90, 64 72 C 60 80, 56 82, 54 69 C 52 80, 48 80, 46 69 C 44 82, 40 80, 36 72"/></symbol><symbol id="d3" viewBox="0 0 100 200"><path pathLength="1" d="M52 196 C 52 150, 46 112, 32 74"/><path pathLength="1" d="M49 142 C 57 126, 67 114, 78 108"/><path pathLength="1" d="M44 112 C 36 102, 28 98, 19 98"/><path pathLength="1" d="M26 66 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M76 104 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M10 96 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M32 57 L 32 52 M 41 62 L 45 59 M 23 62 L 19 59 M 81 96 L 82 92 M 15 88 L 14 84"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-birthday" viewBox="0 0 100 100"><path d="M18 86 H82"/><path d="M24 86 V58 C24 55 26 54 29 54 H71 C74 54 76 55 76 58 V86"/><path d="M24 68 C30 74 36 74 42 68 C48 74 54 74 60 68 C66 74 72 74 76 68"/><path d="M50 54 V38"/><path d="M50 32 C45 27 47 20 50 15 C53 20 55 27 50 32 Z"/><path d="M34 54 V44 M66 54 V44"/></symbol><symbol id="i-thanks" viewBox="0 0 100 100"><path d="M16 46 H84 V58 H16 Z"/><path d="M22 58 V86 H78 V58"/><path d="M50 46 V86"/><path d="M50 46 C42 30 26 32 30 42 C33 48 44 47 50 46 Z"/><path d="M50 46 C58 30 74 32 70 42 C67 48 56 47 50 46 Z"/></symbol><symbol id="i-love" viewBox="0 0 100 100"><path d="M50 84 C30 70 14 56 14 38 C14 26 23 18 33 18 C41 18 47 23 50 30 C53 23 59 18 67 18 C77 18 86 26 86 38 C86 56 70 70 50 84 Z"/><path d="M33 32 C28 33 25 37 25 42"/></symbol><symbol id="i-baby" viewBox="0 0 100 100"><path d="M22 46 H80 C80 62 68 72 51 72 C34 72 22 62 22 46 Z"/><path d="M22 46 C22 30 34 20 50 20 V46"/><path d="M80 46 L88 30 H94"/><circle cx="34" cy="82" r="7"/><circle cx="68" cy="82" r="7"/></symbol><symbol id="i-getwell" viewBox="0 0 100 100"><path d="M20 44 H72 V62 C72 76 62 86 46 86 C30 86 20 76 20 62 Z"/><path d="M72 50 C84 50 86 64 74 68"/><path d="M14 90 H78"/><path d="M36 34 C32 28 40 24 36 16 M50 34 C46 28 54 24 50 16"/></symbol><symbol id="i-sympathy" viewBox="0 0 100 100"><path d="M38 50 H62 V88 H38 Z"/><path d="M30 88 H70"/><path d="M50 50 V42"/><path d="M50 40 C42 32 45 22 50 12 C55 22 58 32 50 40 Z"/><path d="M44 62 C44 70 46 74 44 80"/></symbol><symbol id="i-because" viewBox="0 0 100 100"><path d="M50 14 C53 36 64 47 86 50 C64 53 53 64 50 86 C47 64 36 53 14 50 C36 47 47 36 50 14 Z"/><path d="M80 14 C81 21 83 23 90 24 C83 25 81 27 80 34 C79 27 77 25 70 24 C77 23 79 21 80 14 Z"/><path d="M22 70 C23 75 25 77 30 78 C25 79 23 81 22 86 C21 81 19 79 14 78 C19 77 21 75 22 70 Z"/></symbol><symbol id="d1" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 47 160, 55 128, 50 96"/><path pathLength="1" d="M49 152 C 34 148, 23 134, 21 118 C 36 121, 46 133, 49 152"/><path pathLength="1" d="M51 126 C 64 120, 74 108, 77 93 C 62 97, 54 110, 51 126"/><path pathLength="1" transform="translate(50 70) rotate(0)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(72)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(144)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(216)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(288)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" d="M47 70 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/></symbol><symbol id="d2" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 53 160, 46 130, 50 100"/><path pathLength="1" d="M50 182 C 30 162, 25 130, 33 104 C 44 128, 48 152, 50 182"/><path pathLength="1" d="M36 72 C 35 90, 43 100, 50 100 C 57 100, 65 90, 64 72 C 60 80, 56 82, 54 69 C 52 80, 48 80, 46 69 C 44 82, 40 80, 36 72"/></symbol><symbol id="d3" viewBox="0 0 100 200"><path pathLength="1" d="M52 196 C 52 150, 46 112, 32 74"/><path pathLength="1" d="M49 142 C 57 126, 67 114, 78 108"/><path pathLength="1" d="M44 112 C 36 102, 28 98, 19 98"/><path pathLength="1" d="M26 66 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M76 104 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M10 96 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M32 57 L 32 52 M 41 62 L 45 59 M 23 62 L 19 59 M 81 96 L 82 92 M 15 88 L 14 84"/></symbol></defs></svg>
   <div class="hero" id="hero" data-layout="centre" data-layer="front" data-bg="doodle">
     <div class="bg" aria-hidden="true">
       <div class="glow" style="width: 520px; height: 520px; left: -160px; top: -120px; background: #F7D2D6; opacity: .55"></div>
@@ -638,13 +656,12 @@
           <div class="im-ui">
             <div class="im-dots" id="im-dots"><button type="button" aria-label="Show photo 1"></button><button type="button" aria-label="Show photo 2"></button><button type="button" aria-label="Show photo 3"></button><button type="button" aria-label="Show photo 4"></button><button type="button" aria-label="Show photo 5"></button><button type="button" aria-label="Show photo 6"></button></div>
             <div class="im-arrows">
-              <button type="button" class="im-btn" id="im-prev" aria-label="Previous photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-              <button type="button" class="im-btn" id="im-next" aria-label="Next photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              <button type="button" class="im-btn" id="im-prev" aria-label="Previous photo"><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" style="transform: scaleX(-1)"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></button>
+              <button type="button" class="im-btn" id="im-next" aria-label="Next photo"><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></button>
             </div>
           </div>
         </figure>
         <div class="intro-inner">
-          <p class="eyebrow">Our shop</p>
           <h2>A Station Road florist <em>since 1997</em></h2>
           <p class="intro-lines" aria-hidden="true"><span>Hand-tied.</span><span>Fresh every morning.</span><span><em>Since 1997.</em></span></p>
           <p class="intro-copy">Every bouquet is hand-tied in our Cheadle Hulme shop from flowers that arrive fresh each morning, for homes, weddings, offices and goodbyes.</p>
@@ -668,11 +685,11 @@
         </div>
         <div class="occ-controls">
           <span class="occ-count" aria-live="polite"><span id="occ-now">1</span> / 7</span>
-          <button class="occ-btn" id="occ-prev" type="button" aria-label="Previous occasions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-          <button class="occ-btn" id="occ-next" type="button" aria-label="Next occasions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="occ-btn" id="occ-prev" type="button" aria-label="Previous occasions"><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" style="transform: scaleX(-1)"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></button>
+          <button class="occ-btn" id="occ-next" type="button" aria-label="Next occasions"><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></button>
         </div>
       </div>
-      <ul class="occ-list"><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1747576660180-f3b789cb0f7a?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg></span><span class="occ-text"><em>Birthday</em><small>Bright and generous, for any age</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1773212666222-e1c0f0a1ce67?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d2"/></svg></span><span class="occ-text"><em>Thank you</em><small>A little something to say it properly</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1767824122857-9a1521db58d3?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d3"/></svg></span><span class="occ-text"><em>Love</em><small>Roses, or something less expected</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1761439099134-e64b1e803135?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg></span><span class="occ-text"><em>New baby</em><small>Soft colours for a new arrival</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1774427708410-0d84175e81f5?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d2"/></svg></span><span class="occ-text"><em>Get well</em><small>Cheerful stems to brighten a room</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1567428051128-5f09a0200655?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d3"/></svg></span><span class="occ-text"><em>Sympathy</em><small>Quiet, thoughtful arrangements</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1781441254522-58b0ab727df3?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 200" aria-hidden="true"><use href="#d1"/></svg></span><span class="occ-text"><em>Just because</em><small>No reason needed</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li></ul>
+      <ul class="occ-list"><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1747576660180-f3b789cb0f7a?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-birthday"/></svg></span><span class="occ-text"><em>Birthday</em><small>Bright and generous, for any age</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1773212666222-e1c0f0a1ce67?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-thanks"/></svg></span><span class="occ-text"><em>Thank you</em><small>A little something to say it properly</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1767824122857-9a1521db58d3?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-love"/></svg></span><span class="occ-text"><em>Love</em><small>Roses, or something less expected</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1761439099134-e64b1e803135?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-baby"/></svg></span><span class="occ-text"><em>New baby</em><small>Soft colours for a new arrival</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1774427708410-0d84175e81f5?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-getwell"/></svg></span><span class="occ-text"><em>Get well</em><small>Cheerful stems to brighten a room</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1567428051128-5f09a0200655?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-sympathy"/></svg></span><span class="occ-text"><em>Sympathy</em><small>Quiet, thoughtful arrangements</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li><li><a href="#"><span class="occ-photo"><img src="https://images.unsplash.com/photo-1781441254522-58b0ab727df3?w=900&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy"></span><span class="occ-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-because"/></svg></span><span class="occ-text"><em>Just because</em><small>No reason needed</small></span><svg class="occ-arrow" width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 C 4 4, 6 5.8, 7.6 7 C 6 8.2, 4 10, 1.5 12.5"/></svg></a></li></ul>
       <div class="occ-aside">
         <p class="occ-note">Not sure? Call the shop and we’ll suggest something.</p>
       </div>
@@ -782,7 +799,7 @@
         <div><h3>Services</h3><ul><li><a href="#">Weddings</a></li><li><a href="#">In the home</a></li><li><a href="#">Corporate</a></li><li><a href="#">Sympathy</a></li></ul></div>
         <div><h3>Follow</h3><ul><li><a href="#">Instagram</a></li><li><a href="#">Facebook</a></li><li><a href="#">Pinterest</a></li><li><a href="#">Contact</a></li></ul></div>
       </div>
-      <div class="legal"><span>© 2026 Flower Style · <a href="#">Privacy</a> · Workshop photograph by direct2Florist, CC BY 2.0</span><span>Designed by <a href="https://nickthompsondesign.co.uk">Nick Thompson Design</a></span></div>
+      <div class="legal"><span>© 2026 Flower Style · <a href="#">Privacy</a> · Workshop photograph by direct2Florist, CC BY 2.0</span><span>Designed by Infoserve</span></div>
     </div>
   </footer>
 
@@ -1144,31 +1161,65 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
 
-    // USP bar starts slightly inset and grows to full width as you scroll
+    // USP bar: its bottom curve widens from 100px to 300px as you scroll (smaller on phones)
     (function () {
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ticking = false;
       function upd() {
         ticking = false;
-        var max = Math.min(48, window.innerWidth * 0.04), p = reduce ? 1 : Math.min(1, Math.max(0, window.scrollY / 320));
-        document.documentElement.style.setProperty('--usp-in', ((1 - p) * max).toFixed(1) + 'px');
+        var lo = 100, hi = Math.min(300, window.innerWidth * 0.3), p = reduce ? 0 : Math.min(1, Math.max(0, window.scrollY / 420));
+        document.documentElement.style.setProperty('--usp-r', Math.min(lo, hi) + (hi - Math.min(lo, hi)) * p + 'px');
       }
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
       window.addEventListener('resize', upd); upd();
     })();
 
-    // Occasions carousel: arrows and "1 / 7" counter
+    // Occasions carousel: loops forever, drag with the mouse, swipe on touch, arrows and "1 / 7" counter
     (function () {
       var list = document.querySelector('.occ-list'), prev = document.getElementById('occ-prev'), next = document.getElementById('occ-next'), now = document.getElementById('occ-now');
-      function step() { var li = list.querySelector('li'); return li ? li.getBoundingClientRect().width + 20 : 300; }
-      function update() {
-        var max = list.scrollWidth - list.clientWidth;
-        prev.disabled = list.scrollLeft <= 2; next.disabled = list.scrollLeft >= max - 2;
-        now.textContent = Math.min(7, Math.round(list.scrollLeft / step()) + 1);
+      var sec = document.getElementById('occasions');
+      var orig = [].slice.call(list.children), N = orig.length;
+      // one copy before and one after, so there is always something to scroll into
+      function clone(li) { var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.classList.add('occ-clone'); c.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; }); return c; }
+      orig.slice().reverse().forEach(function (li) { list.insertBefore(clone(li), list.firstChild); });
+      orig.forEach(function (li) { list.appendChild(clone(li)); });
+      function step() { var li = list.children[1], a = list.children[0]; return li.offsetLeft - a.offsetLeft; }
+      function setW() { return step() * N; }
+      function active() { return sec.getAttribute('data-occ') === 'carousel'; }
+      function home() { if (!active()) return; var st = step(), i = ((Math.round(list.scrollLeft / st) % N) + N) % N; list.style.scrollBehavior = 'auto'; list.scrollLeft = (N + i) * st; list.style.scrollBehavior = ''; now.textContent = i + 1; }
+      function wrap() {
+        if (!active()) return;
+        var w = setW();
+        if (list.scrollLeft < w * 0.5) { list.style.scrollBehavior = 'auto'; list.scrollLeft += w; list.style.scrollBehavior = ''; }
+        else if (list.scrollLeft > w * 1.5) { list.style.scrollBehavior = 'auto'; list.scrollLeft -= w; list.style.scrollBehavior = ''; }
+        now.textContent = ((Math.round(list.scrollLeft / step()) % N) + N) % N + 1;
       }
+      var t; list.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(wrap, 90); now.textContent = ((Math.round(list.scrollLeft / step()) % N) + N) % N + 1; }, { passive: true });
       prev.addEventListener('click', function () { list.scrollBy({ left: -step(), behavior: 'smooth' }); });
       next.addEventListener('click', function () { list.scrollBy({ left: step(), behavior: 'smooth' }); });
-      list.addEventListener('scroll', update, { passive: true });
-      window.addEventListener('resize', update); update();
+      // mouse drag (touch already swipes natively)
+      var down = false, x0 = 0, s0 = 0, moved = false;
+      list.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || !active()) return;
+        down = true; moved = false; x0 = e.clientX; s0 = list.scrollLeft;
+        list.classList.add('dragging'); list.setPointerCapture(e.pointerId);
+      });
+      list.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true;
+        list.scrollLeft = s0 - dx;
+      });
+      function end() {
+        if (!down) return; down = false; list.classList.remove('dragging');
+        var st = step(); list.scrollTo({ left: Math.round(list.scrollLeft / st) * st, behavior: 'smooth' });
+      }
+      list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+      list.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      list.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      // only the carousel layout shows the copies
+      new MutationObserver(function () { setTimeout(home, 0); }).observe(sec, { attributes: true, attributeFilter: ['data-occ'] });
+      window.addEventListener('resize', home);
+      list.scrollLeft = 0; requestAnimationFrame(home);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { list.scrollLeft = N * step(); home(); });
     })();
 
     // Flower guard: the bouquet may overlap the bottom of the buttons a little (ALLOW px),
