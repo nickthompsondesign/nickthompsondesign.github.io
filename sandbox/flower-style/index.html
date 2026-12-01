@@ -243,6 +243,9 @@
     .text-link:hover { background-size: 0 1px; }
     .ghost-word { position: absolute; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-size: clamp(120px, 18vw, 280px); line-height: 1; color: var(--green); opacity: .06; white-space: nowrap; pointer-events: none; user-select: none; }
     .sec > .wrap { position: relative; z-index: 1; }
+    /* The big faded words run off the edge on purpose; clip them so the page never scrolls sideways */
+    .sec, .intro { overflow-x: clip; }
+    html, body { overflow-x: clip; }
 
     /* Occasions: set as type, not tiles */
     .occasions { background: #fff; padding-top: 64px; }
