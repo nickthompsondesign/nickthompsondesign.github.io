@@ -56,16 +56,16 @@
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
-    .hero { position: relative; overflow: hidden; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
+    .hero { position: relative; z-index: 1; overflow: hidden; border-radius: 0 0 50px 50px; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
     .ghost { position: absolute; left: -0.04em; bottom: -0.18em; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(140px, 22vw, 340px); line-height: 1; letter-spacing: -0.02em; color: var(--green); opacity: .07; white-space: nowrap; pointer-events: none; user-select: none; }
     .wrap { position: relative; z-index: 2; }
     .hero[data-layer="front"] .wrap { z-index: auto; }
     .hero[data-layer="front"] .copy { position: relative; z-index: 2; }
-    .wrap { max-width: 1440px; margin: 0 auto; padding-inline: 80px; }
+    .wrap { max-width: 1600px; margin: 0 auto; padding-inline: 80px; }
 
     /* Header */
     .site-header { position: relative; z-index: 10; height: 112px; }
-    .pill { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 40; width: calc(min(100vw, 1440px) - var(--pad) * 2); height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 16px 0 36px; background: #fff; border: 1px solid rgba(155,59,87,.10); border-radius: 999px; box-shadow: 0 12px 32px rgba(59,29,38,.08); }
+    .pill { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 40; width: min(100vw - 48px, 1640px); height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 16px 0 36px; background: #fff; border: 1px solid rgba(155,59,87,.10); border-radius: 999px; box-shadow: 0 12px 32px rgba(59,29,38,.08); }
     .pill .logo { justify-self: start; }
     .pill .icons { justify-self: end; }
     .logo { display: inline-flex; flex: none; }
@@ -89,7 +89,7 @@
     .hero .btn, .hero .link { height: clamp(48px, 6.2vh, 56px); }
     .copy { display: flex; flex-direction: column; gap: var(--copy-gap, 40px); max-width: 600px; }
     .hero[data-layout="split"] .hero-body { align-items: center; padding-bottom: 64px; }
-    .hero[data-layout="centre"] .hero-body { justify-content: center; align-items: flex-start; padding-top: clamp(8px, 3.5vh, 48px); }
+    .hero[data-layout="centre"] .hero-body { justify-content: center; align-items: flex-start; padding-top: calc(clamp(8px, 3.5vh, 48px) + min(60px, 6vh)); }
     .hero[data-layout="centre"] .copy { align-items: center; text-align: center; max-width: 760px; }
     .hero[data-layout="centre"] .facts { justify-content: center; }
     .seo { margin: 20px 0 0; font-family: var(--body-font); font-weight: 400; font-size: 13px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
@@ -178,8 +178,8 @@
 
     /* White section below the hero */
     /* USP banner under the hero */
-    .usp { background: var(--green); color: var(--cream); }
-    .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1440px; display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
+    .usp { position: relative; z-index: 0; margin-top: -50px; padding-top: 50px; background: var(--green); color: var(--cream); }
+    .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
     .usp-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: .02em; }
     .usp-list svg { flex: none; opacity: .9; }
 
@@ -313,28 +313,33 @@
     .occ-list small, .occ-arrow, .occ-photo, .occ-controls { display: none; }
 
     /* 0. Photo carousel, icon in a circle on each card (Oura + Hertility) */
-    .occasions[data-occ="carousel"] { overflow-x: clip; }
+    .occasions[data-occ="carousel"] { overflow-x: clip; padding: 112px 0; }
+    .occasions[data-occ="carousel"] .occ-headtext .sub { margin-top: 18px; }
+    .occasions[data-occ="carousel"] .sec-head { margin-bottom: 48px; }
     .occasions[data-occ="carousel"] .sec-head { flex-direction: row; align-items: flex-end; justify-content: space-between; text-align: left; }
     .occasions[data-occ="carousel"] .occ-controls { display: flex; align-items: center; gap: 12px; }
     .occ-count { font-size: 14px; color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; }
     .occ-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--rule); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, opacity .2s ease; }
     .occ-btn:hover { background: var(--blob); border-color: transparent; }
     .occ-btn:disabled { opacity: .35; cursor: default; background: #fff; }
-    .occasions[data-occ="carousel"] .occ-list { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; margin-inline: calc((min(100vw, 1440px) - 100%) / -2); padding-inline: max(var(--pad), calc((100vw - 1440px) / 2 + var(--pad))); padding-bottom: 4px; }
+    .occasions[data-occ="carousel"] .occ-list { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; margin-inline: calc((min(100vw, 1600px) - 100%) / -2); padding-inline: max(var(--pad), calc((100vw - 1600px) / 2 + var(--pad))); padding-bottom: 4px; }
     .occasions[data-occ="carousel"] .occ-list::-webkit-scrollbar { display: none; }
-    .occasions[data-occ="carousel"] .occ-list li { flex: 0 0 clamp(260px, 24vw, 340px); scroll-snap-align: start; }
-    .occasions[data-occ="carousel"] .occ-list a { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 28px; overflow: hidden; color: #fff; isolation: isolate; }
-    .occasions[data-occ="carousel"] .occ-photo { display: block; position: absolute; inset: 0; z-index: -2; background: var(--blob); }
-    .occasions[data-occ="carousel"] .occ-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.23,1,.32,1); }
-    .occasions[data-occ="carousel"] .occ-list a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(46,21,32,0) 40%, rgba(46,21,32,.72) 100%); }
-    .occasions[data-occ="carousel"] .occ-icon { position: absolute; top: 18px; left: 18px; width: 76px; height: 76px; padding: 10px 24px; border-radius: 50%; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); transition: transform .4s cubic-bezier(.23,1,.32,1); }
-    .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; flex-direction: column; gap: 6px; }
-    .occasions[data-occ="carousel"] .occ-list em { font-family: var(--head-font); font-size: 34px; line-height: 1.05; letter-spacing: var(--head-track); }
-    .occasions[data-occ="carousel"] .occ-list small { display: block; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,.86); }
+    .occasions[data-occ="carousel"] .occ-list li { flex: 0 0 clamp(280px, 25vw, 400px); scroll-snap-align: start; }
+    .occasions[data-occ="carousel"] .occ-list a { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 32px; overflow: hidden; color: #fff; isolation: isolate; }
+    .occasions[data-occ="carousel"] .occ-photo { display: block; position: absolute; inset: 0; z-index: -2; background: var(--line); }
+    .occasions[data-occ="carousel"] .occ-photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); transition: transform .8s cubic-bezier(.23,1,.32,1), filter .5s ease; }
+    /* Plum colour wash over every photo, deeper at the bottom for the text */
+    .occasions[data-occ="carousel"] .occ-list a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, rgba(100,27,50,.18) 0%, rgba(100,27,50,.5) 45%, rgba(59,29,38,.88) 100%); mix-blend-mode: multiply; transition: opacity .5s ease; }
+    .occasions[data-occ="carousel"] .occ-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 45%, rgba(46,21,32,.55) 100%); }
+    .occasions[data-occ="carousel"] .occ-icon { position: absolute; left: 22px; bottom: 22px; width: 68px; height: 68px; padding: 9px 22px; border-radius: 50%; background: #fff; transition: transform .4s cubic-bezier(.23,1,.32,1); }
     .occasions[data-occ="carousel"] .occ-icon svg { stroke-width: 3.4; }
-    .occasions[data-occ="carousel"] .occ-arrow { display: block; position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; padding: 15px 17px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); color: #fff; transition: background-color .25s ease, color .25s ease; }
+    .occasions[data-occ="carousel"] .occ-text { position: absolute; left: 106px; right: 22px; bottom: 26px; display: flex; flex-direction: column; gap: 4px; }
+    .occasions[data-occ="carousel"] .occ-list em { font-family: var(--head-font); font-size: 32px; line-height: 1.05; letter-spacing: var(--head-track); }
+    .occasions[data-occ="carousel"] .occ-list small { display: block; font-size: 14.5px; line-height: 1.4; color: rgba(255,255,255,.86); }
+    .occasions[data-occ="carousel"] .occ-arrow { display: block; position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; padding: 15px 17px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); color: #fff; transition: background-color .25s ease, color .25s ease; }
     @media (hover: hover) {
-      .occasions[data-occ="carousel"] .occ-list a:hover .occ-photo img { transform: scale(1.05); }
+      .occasions[data-occ="carousel"] .occ-list a:hover .occ-photo img { transform: scale(1.05); filter: saturate(1); }
+      .occasions[data-occ="carousel"] .occ-list a:hover::after { opacity: .7; }
       .occasions[data-occ="carousel"] .occ-list a:hover .occ-icon { transform: rotate(-8deg); }
       .occasions[data-occ="carousel"] .occ-list a:hover .occ-arrow { background: #fff; color: var(--ink); }
     }
@@ -630,7 +635,7 @@
     <div class="wrap">
       <div class="sec-head centre">
         <div class="occ-headtext">
-          <h2 class="h2" id="occ-title">What are the flowers <em>for?</em></h2>
+          <h2 class="h2" id="occ-title">Flowers for <em>any occasion</em></h2>
           <p class="sub">Tell us the moment and we’ll build the bouquet around it.</p>
         </div>
         <div class="occ-controls">
@@ -1079,7 +1084,7 @@
     // USP bar height, so the hero leaves exactly enough room for it above the fold
     (function () {
       var u = document.querySelector('.usp');
-      function set() { document.documentElement.style.setProperty('--usp-h', u.offsetHeight + 'px'); if (window.fsGuard) window.fsGuard(); }
+      function set() { document.documentElement.style.setProperty('--usp-h', (u.offsetHeight - 50) + 'px'); if (window.fsGuard) window.fsGuard(); }
       set(); window.addEventListener('resize', set);
     })();
 
