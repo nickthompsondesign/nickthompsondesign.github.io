@@ -64,14 +64,14 @@
     .wrap { max-width: 1440px; margin: 0 auto; padding-inline: 80px; }
 
     /* Header */
-    .site-header { position: relative; z-index: 10; height: 112px; }
-    .pill { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; width: calc(min(100vw, 1440px) - var(--pad) * 2); height: 88px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 20px 0 40px; background: #fff; border: 1px solid rgba(155,59,87,.10); border-top: 0; border-radius: 0 0 44px 44px; box-shadow: 0 12px 32px rgba(59,29,38,.08); }
+    .site-header { position: relative; z-index: 10; height: 104px; }
+    .pill { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; width: calc(min(100vw, 1440px) - var(--pad) * 2); height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 16px 0 36px; background: #fff; border: 1px solid rgba(155,59,87,.10); border-top: 0; border-radius: 0 0 40px 40px; box-shadow: 0 12px 32px rgba(59,29,38,.08); }
     .pill .logo { justify-self: start; }
     .pill .icons { justify-self: end; }
     .logo { display: inline-flex; flex: none; }
     .logo { text-decoration: none; color: var(--green); }
     .logo-text { display: block; font-family: var(--logo-font); font-weight: var(--logo-weight); font-size: var(--logo-size); letter-spacing: var(--logo-track); line-height: 1; white-space: nowrap; -webkit-text-stroke: var(--logo-stroke) currentColor; paint-order: stroke fill; transform: translateY(var(--logo-y)); }
-    .links { display: flex; gap: 28px; }
+    .links { display: flex; gap: 25px; }
     .nl { text-decoration: none; font-family: var(--nav-font); font-weight: var(--nav-weight); font-size: var(--nav-size); letter-spacing: var(--nav-track); padding: 12px 0; background: linear-gradient(var(--red), var(--red)) left bottom / 0 1px no-repeat; transition: background-size .3s cubic-bezier(.2,.8,.2,1); }
     .nl:hover { background-size: 100% 1px; }
     .icons { display: flex; align-items: center; gap: 4px; }
@@ -106,7 +106,7 @@
     .btn::after, .link::after, .pill::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; pointer-events: none; transition: inset .3s cubic-bezier(.23,1,.32,1); }
     .btn::after { border: 1px solid rgba(255,255,255,.55); }
     .link::after { border: 1px solid color-mix(in srgb, var(--green) 30%, transparent); }
-    .pill::after { inset: 0 6px 6px; border: 1px solid color-mix(in srgb, var(--green) 16%, transparent); border-top: 0; border-radius: 0 0 38px 38px; }
+    .pill::after { inset: 0 6px 6px; border: 1px solid color-mix(in srgb, var(--green) 16%, transparent); border-top: 0; border-radius: 0 0 34px 34px; }
     .btn:hover::after, .link:hover::after { inset: 2px; }
     .btn svg, .link svg { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
     .btn:hover svg, .link:hover svg { transform: translateX(3px); }
@@ -392,8 +392,8 @@
             <a class="nl" href="#">Contact</a>
           </nav>
           <div class="icons">
-          <button class="icon-btn" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-          <button class="icon-btn" aria-label="Basket, 0 items"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+          <button class="icon-btn" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+          <button class="icon-btn" aria-label="Basket, 0 items"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
           <button class="icon-btn menu" aria-label="Open menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
           </div>
         </div>
@@ -722,11 +722,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1, 'Gloock': 1 };
     var DEFAULTS = {
-      theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'front', flowerH: 86, flowerDrop: 41, flowerX: -5, shO: 0.18, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'work-200', navSize: 16, navTrack: -0.02,
+      theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'front', flowerH: 86, flowerDrop: 41, flowerX: -5, shO: 0.18, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 32, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'work-200', navSize: 14.5, navTrack: -0.02,
       msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 94, headLh: 0.93, headTrack: -0.04,
       body: 'raleway-200', gap: 24
     };
-    var KEY = 'fs-type-playground-v15';
+    var KEY = 'fs-type-playground-v16';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
