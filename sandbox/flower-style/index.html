@@ -944,7 +944,7 @@
         <option value="stock-blush">Stock: blush roses and cream dahlias</option>
         <option value="stock-set-dahlia">Stock: pink dahlias and roses</option>
         <option value="stock-set-pink">Stock: pink roses and dahlias, fuller</option>
-        <option value="stock-set-vase">Stock: pink bouquet in a glass vase, no outer leaves</option>
+        <option value="stock-set-vase">Stock: pink bouquet in a glass vase (your edit)</option>
         <option value="bq-flowers">Their bouquet (from the photo)</option>
         <option value="stems-up">Protea stems (stand-in)</option>
       </select></label>
@@ -1230,7 +1230,7 @@
     }
 
     // Each new bouquet has its own size and sink, so the flower heads land in the same place and the stems sit below the edge
-    var FITS = {"stock-coral": {"h": 68, "drop": 24}, "stock-mixed": {"h": 71, "drop": 27}, "stock-blush": {"h": 56, "drop": 11}, "stock-set-vase": {"h": 88, "drop": 28}, "stock-set-dahlia": {"h": 61, "drop": 16}, "stock-set-pink": {"h": 85, "drop": 25}, "firefly-lush": {"h": 54, "drop": 9}, "firefly-dome": {"h": 58, "drop": 13}};
+    var FITS = {"stock-coral": {"h": 68, "drop": 24}, "stock-mixed": {"h": 71, "drop": 27}, "stock-blush": {"h": 56, "drop": 11}, "stock-set-vase": {"h": 88, "drop": 23}, "stock-set-dahlia": {"h": 61, "drop": 16}, "stock-set-pink": {"h": 85, "drop": 25}, "firefly-lush": {"h": 54, "drop": 9}, "firefly-dome": {"h": 58, "drop": 13}};
     form.addEventListener('input', function (e) {
       var k = e.target.getAttribute('data-k'); if (!k) return;
       state[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'range' ? parseFloat(e.target.value) : e.target.value);
