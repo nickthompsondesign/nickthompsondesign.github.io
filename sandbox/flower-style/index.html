@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://use.typekit.net/oqe4hjz.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400&family=Figtree:wght@400&family=DM+Sans:opsz,wght@9..40,400&family=Lora:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Cormorant+Garamond:wght@300;400;500&family=Cormorant:wght@300&family=Jost:wght@200&family=Raleway:wght@200;300&family=Montserrat:wght@200;300&family=Josefin+Sans:wght@200;300&family=Work+Sans:wght@200;300&family=Nunito+Sans:wght@200;300&family=Manrope:wght@200;300&family=Outfit:wght@200;300&family=Urbanist:wght@200;300&family=Plus+Jakarta+Sans:wght@200;300&family=Inter:wght@200;300&family=Lato:wght@300&family=Quicksand:wght@300&family=Karla:wght@200;300&family=Spectral:wght@200;300&family=Newsreader:opsz,wght@6..72,200;6..72,300&family=Crimson+Pro:wght@200;300&family=Source+Serif+4:opsz,wght@8..60,200;8..60,300&family=Italiana&family=Gilda+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400&family=Figtree:wght@400&family=DM+Sans:opsz,wght@9..40,400&family=Lora:ital,wght@0,400;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Baskervville:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Gloock&family=Cormorant:wght@300&family=Jost:wght@200&family=Raleway:wght@200;300&family=Montserrat:wght@200;300&family=Josefin+Sans:wght@200;300&family=Work+Sans:wght@200;300&family=Nunito+Sans:wght@200;300&family=Manrope:wght@200;300&family=Outfit:wght@200;300&family=Urbanist:wght@200;300&family=Plus+Jakarta+Sans:wght@200;300&family=Inter:wght@200;300&family=Lato:wght@300&family=Quicksand:wght@300&family=Karla:wght@200;300&family=Spectral:wght@200;300&family=Newsreader:opsz,wght@6..72,200;6..72,300&family=Crimson+Pro:wght@200;300&family=Source+Serif+4:opsz,wght@8..60,200;8..60,300&family=Italiana&family=Gilda+Display&display=swap" rel="stylesheet">
   <style>
     :root {
       --pad: 80px;
@@ -105,7 +105,7 @@
     .facts li { display: flex; align-items: center; gap: 10px; }
     .facts li::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--red); }
     .flower { position: absolute; bottom: calc(var(--flower-drop) * -1); height: var(--flower-h); pointer-events: none; user-select: none; isolation: isolate; }
-    .flower-pic { display: block; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgba(59,29,38,.16)); }
+    .flower-pic { display: block; height: 100%; width: auto; max-width: none; filter: drop-shadow(var(--sx, 0px) var(--sy, 28px) var(--sb, 36px) rgba(91,20,47,var(--so, .3))); }
     .blob { position: absolute; z-index: -1; left: -10%; top: 2%; width: 120%; height: 86%; overflow: visible; }
     .blob path { fill: #F6D3D6; }
 
@@ -321,6 +321,10 @@
       <label><span class="row"><span>Flower height</span><output data-o="flowerH"></output></span><input type="range" min="30" max="120" step="1" data-k="flowerH"></label>
       <label><span class="row"><span>Sink below the edge</span><output data-o="flowerDrop"></output></span><input type="range" min="0" max="45" step="1" data-k="flowerDrop"></label>
       <label><span class="row"><span>Move sideways</span><output data-o="flowerX"></output></span><input type="range" min="-300" max="300" step="5" data-k="flowerX"></label>
+      <label><span class="row"><span>Flower shadow strength</span><output data-o="shO"></output></span><input type="range" min="0" max="0.7" step="0.02" data-k="shO"></label>
+      <label><span class="row"><span>Shadow softness</span><output data-o="shB"></output></span><input type="range" min="0" max="90" step="1" data-k="shB"></label>
+      <label><span class="row"><span>Shadow drop</span><output data-o="shY"></output></span><input type="range" min="0" max="80" step="1" data-k="shY"></label>
+      <label><span class="row"><span>Shadow left or right</span><output data-o="shX"></output></span><input type="range" min="-50" max="50" step="1" data-k="shX"></label>
     </fieldset>
 
     <fieldset>
@@ -398,6 +402,13 @@
       { id: 'lora', name: 'Lora (Google)', fam: 'Lora', w: 400 },
       { id: 'eb-garamond', name: 'EB Garamond (Google)', fam: 'EB Garamond', w: 400 },
       { id: 'cormorant-500', name: 'Cormorant Garamond Medium (Google)', fam: 'Cormorant Garamond', w: 500 },
+      { id: 'cormorant-400', name: 'Cormorant Garamond (Google)', fam: 'Cormorant Garamond', w: 400 },
+      { id: 'playfair-400', name: 'Playfair Display (Google)', fam: 'Playfair Display', w: 400 },
+      { id: 'playfair-500', name: 'Playfair Display Medium (Google)', fam: 'Playfair Display', w: 500 },
+      { id: 'baskervville', name: 'Baskervville (Google)', fam: 'Baskervville', w: 400 },
+      { id: 'libre-bask', name: 'Libre Baskerville (Google)', fam: 'Libre Baskerville', w: 400 },
+      { id: 'bodoni-moda', name: 'Bodoni Moda (Google)', fam: 'Bodoni Moda', w: 400 },
+      { id: 'gloock', name: 'Gloock (Google)', fam: 'Gloock', w: 400 },
       { id: 'jost-200', name: 'Jost ExtraLight (Google, thin)', fam: 'Jost', w: 200 },
       { id: 'raleway-200', name: 'Raleway ExtraLight (Google, thin)', fam: 'Raleway', w: 200 },
       { id: 'raleway-300', name: 'Raleway Light (Google, thin)', fam: 'Raleway', w: 300 },
@@ -436,9 +447,9 @@
       { id: 'italiana', name: 'Italiana (Google, thin)', fam: 'Italiana', w: 400 },
       { id: 'gilda', name: 'Gilda Display (Google, thin)', fam: 'Gilda Display', w: 400 }
     ];
-    var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
+    var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1, 'Gloock': 1 };
     var DEFAULTS = {
-      layout: 'centre', flower: 'bouquet', bg: 'blush', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'daith-display-400', navSize: 14, navTrack: -0.02,
+      layout: 'centre', flower: 'bouquet', bg: 'blush', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, shO: 0.3, shB: 36, shY: 28, shX: 0, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'daith-display-400', navSize: 14, navTrack: -0.02,
       msg: 'm1', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 89, headLh: 0.95, headTrack: -0.04,
       body: 'eb-garamond', gap: 40
     };
@@ -483,6 +494,7 @@
       hero.style.setProperty('--flower-h', state.flowerH + 'vh');
       hero.style.setProperty('--flower-drop', state.flowerDrop + '%');
       hero.style.setProperty('--flower-x', state.flowerX + 'px');
+      hero.style.setProperty('--so', state.shO); hero.style.setProperty('--sb', state.shB + 'px'); hero.style.setProperty('--sy', state.shY + 'px'); hero.style.setProperty('--sx', state.shX + 'px');
       var lf = byId[state.logo];
       root.setProperty('--logo-font', stack(lf));
       root.setProperty('--logo-weight', lf.w);
@@ -513,7 +525,7 @@
       });
       form.querySelectorAll('[data-o]').forEach(function (o) {
         var k = o.getAttribute('data-o'), v = state[k];
-        o.textContent = (k === 'logoStrokeTxt' || k === 'gap') ? v + 'px' : k === 'flowerH' ? v + 'vh' : (k === 'flowerDrop' ? v + '%' : (/Size|H$|X$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v)));
+        o.textContent = (k === 'logoStrokeTxt' || k === 'gap' || k === 'shB' || k === 'shY' || k === 'shX') ? v + 'px' : k === 'flowerH' ? v + 'vh' : (k === 'flowerDrop' ? v + '%' : (/Size|H$|X$/.test(k) ? v + 'px' : (/Track/.test(k) ? v + 'em' : v)));
       });
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     }
@@ -530,6 +542,7 @@
       var nf = byId[state.nav], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
       var css =
         '/* Hero: ' + state.layout + ' layout, flower ' + state.flower + ' ' + state.layer + ' the text, height ' + state.flowerH + 'vh, sink ' + state.flowerDrop + '%, sideways ' + state.flowerX + 'px */\n' +
+        '.flower-pic { filter: drop-shadow(' + state.shX + 'px ' + state.shY + 'px ' + state.shB + 'px rgba(91,20,47,' + state.shO + ')); }\n' +
         '/* Logo */\n.logo-text { font-family: ' + stack(byId[state.logo]) + '; font-weight: ' + byId[state.logo].w + '; font-size: ' + state.logoSize + 'px; letter-spacing: ' + state.logoTrack + 'em; -webkit-text-stroke: ' + state.logoStrokeTxt + 'px currentColor; transform: translateY(' + state.logoY + 'px); }\n' +
         '/* Navigation */\n.nl { font-family: ' + stack(nf) + '; font-weight: ' + nf.w + '; font-size: ' + state.navSize + 'px; letter-spacing: ' + state.navTrack + 'em; }\n' +
         '/* Headline: ' + document.getElementById('display').textContent + ' */\n.display { font-family: ' + stack(hf) + '; font-weight: ' + hf.w + '; font-size: ' + state.headSize + 'px; line-height: ' + state.headLh + '; letter-spacing: ' + state.headTrack + 'em; }\n' +
