@@ -64,8 +64,8 @@
     .wrap { max-width: 1440px; margin: 0 auto; padding-inline: 80px; }
 
     /* Header */
-    .site-header { position: relative; z-index: 10; height: 104px; }
-    .pill { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; width: calc(min(100vw, 1440px) - var(--pad) * 2); height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 16px 0 36px; background: #fff; border: 1px solid rgba(155,59,87,.10); border-top: 0; border-radius: 0 0 40px 40px; box-shadow: 0 12px 32px rgba(59,29,38,.08); }
+    .site-header { position: relative; z-index: 10; height: 112px; }
+    .pill { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 40; width: calc(min(100vw, 1440px) - var(--pad) * 2); height: 80px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 16px 0 36px; background: #fff; border: 1px solid rgba(155,59,87,.10); border-radius: 999px; box-shadow: 0 12px 32px rgba(59,29,38,.08); }
     .pill .logo { justify-self: start; }
     .pill .icons { justify-self: end; }
     .logo { display: inline-flex; flex: none; }
@@ -107,7 +107,7 @@
     .btn::after, .link::after, .pill::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; pointer-events: none; transition: inset .3s cubic-bezier(.23,1,.32,1); }
     .btn::after { border: 1px solid rgba(255,255,255,.55); }
     .link::after { border: 1px solid color-mix(in srgb, var(--green) 30%, transparent); }
-    .pill::after { inset: 0 6px 6px; border: 1px solid color-mix(in srgb, var(--green) 16%, transparent); border-top: 0; border-radius: 0 0 34px 34px; }
+    .pill::after { inset: 5px; border: 1px solid color-mix(in srgb, var(--green) 16%, transparent); }
     .btn:hover::after, .link:hover::after { inset: 2px; }
     .btn svg, .link svg { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
     .btn:hover svg, .link:hover svg { transform: translateX(3px); }
@@ -191,8 +191,8 @@
       .wrap { padding-inline: 20px; }
       :root { --pad: 12px; }
       .site-header { height: 88px; }
-      .pill { top: 0; border-radius: 0 0 28px 28px; height: 64px; padding: 0 6px 0 18px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
-      .pill::after { inset: 0 5px 5px; border-radius: 0 0 23px 23px; }
+      .pill { top: 10px; height: 64px; padding: 0 6px 0 18px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+      .pill::after { inset: 4px; }
       .display { font-size: min(var(--head-size), 46px); }
       .logo-text { font-size: min(var(--logo-size), 30px); }
       .intro { padding: 96px 0 24px; }
