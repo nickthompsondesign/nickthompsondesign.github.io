@@ -334,7 +334,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="d1" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 47 160, 55 128, 50 96"/><path pathLength="1" d="M49 152 C 34 148, 23 134, 21 118 C 36 121, 46 133, 49 152"/><path pathLength="1" d="M51 126 C 64 120, 74 108, 77 93 C 62 97, 54 110, 51 126"/><path pathLength="1" transform="translate(50 70) rotate(0)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(72)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(144)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(216)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" transform="translate(50 70) rotate(288)" d="M0 0 C -9 -6, -10 -21, 0 -27 C 10 -21, 9 -6, 0 0"/><path pathLength="1" d="M47 70 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/></symbol><symbol id="d2" viewBox="0 0 100 200"><path pathLength="1" d="M50 196 C 53 160, 46 130, 50 100"/><path pathLength="1" d="M50 182 C 30 162, 25 130, 33 104 C 44 128, 48 152, 50 182"/><path pathLength="1" d="M36 72 C 35 90, 43 100, 50 100 C 57 100, 65 90, 64 72 C 60 80, 56 82, 54 69 C 52 80, 48 80, 46 69 C 44 82, 40 80, 36 72"/></symbol><symbol id="d3" viewBox="0 0 100 200"><path pathLength="1" d="M52 196 C 52 150, 46 112, 32 74"/><path pathLength="1" d="M49 142 C 57 126, 67 114, 78 108"/><path pathLength="1" d="M44 112 C 36 102, 28 98, 19 98"/><path pathLength="1" d="M26 66 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M76 104 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M10 96 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/><path pathLength="1" d="M32 57 L 32 52 M 41 62 L 45 59 M 23 62 L 19 59 M 81 96 L 82 92 M 15 88 L 14 84"/></symbol></defs></svg>
-  <div class="hero" id="hero" data-layout="centre" data-layer="behind" data-bg="doodle">
+  <div class="hero" id="hero" data-layout="centre" data-layer="front" data-bg="doodle">
     <div class="bg" aria-hidden="true">
       <div class="glow" style="width: 520px; height: 520px; left: -160px; top: -120px; background: #F7D2D6; opacity: .55"></div>
       <div class="glow" style="width: 640px; height: 640px; right: -220px; bottom: -260px; background: #F3C6CD; opacity: .5"></div>
@@ -721,11 +721,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1, 'Gloock': 1 };
     var DEFAULTS = {
-      theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, shO: 0.3, shB: 36, shY: 28, shX: 0, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'work-200', navSize: 16, navTrack: -0.02,
-      msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 89, headLh: 0.95, headTrack: -0.04,
+      theme: 'blush', layout: 'centre', flower: 'bouquet', bg: 'doodle', layer: 'front', flowerH: 86, flowerDrop: 41, flowerX: -5, shO: 0.18, shB: 11, shY: 3, shX: -7, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'work-200', navSize: 16, navTrack: -0.02,
+      msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 94, headLh: 0.93, headTrack: -0.04,
       body: 'raleway-200', gap: 24
     };
-    var KEY = 'fs-type-playground-v14';
+    var KEY = 'fs-type-playground-v15';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
