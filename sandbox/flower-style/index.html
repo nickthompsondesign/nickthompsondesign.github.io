@@ -80,6 +80,12 @@
     .hero[data-layout="centre"] .facts { justify-content: center; }
     .seo { margin: 0; font-family: var(--body-font); font-weight: 400; font-size: 15px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
     .display { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size); line-height: var(--head-lh); letter-spacing: var(--head-track); text-wrap: balance; }
+    .hero[data-ink="plum"] .display, .hero[data-ink="plum"] .display em,
+    .hero[data-ink="rose"] .display, .hero[data-ink="rose"] .display em { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .06em; }
+    .hero[data-ink="plum"] .display { background-image: linear-gradient(172deg, #2B0D19 8%, #561A30 46%, #7B2C44 68%, #3A1121 100%); }
+    .hero[data-ink="plum"] .display em { background-image: linear-gradient(172deg, #6E1F38 0%, #A2405C 55%, #6A1E36 100%); }
+    .hero[data-ink="rose"] .display { background-image: linear-gradient(172deg, #3B1220 0%, #8E3550 52%, #C4677F 72%, #5B1A31 100%); }
+    .hero[data-ink="rose"] .display em { background-image: linear-gradient(172deg, #9B3B57 0%, #D78A9C 60%, #9B3B57 100%); }
     .display em { font-family: var(--em-font); font-style: var(--em-style); color: var(--green); }
     .lede { margin: 0; font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 30em; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
@@ -345,6 +351,11 @@
 
     <fieldset>
       <legend>Headline</legend>
+      <label>Headline colour <select data-k="ink">
+        <option value="plum">Plum gradient</option>
+        <option value="rose">Plum to rose gradient</option>
+        <option value="solid">Solid</option>
+      </select></label>
       <label>Marketing headline <select data-k="msg">
         <option value="m1">Flowers that say everything</option>
         <option value="m2">Hand-tied, never ordinary</option>
@@ -450,10 +461,10 @@
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1, 'Gloock': 1 };
     var DEFAULTS = {
       layout: 'centre', flower: 'bouquet', bg: 'blush', layer: 'behind', flowerH: 87, flowerDrop: 41, flowerX: 0, shO: 0.3, shB: 36, shY: 28, shX: 0, logo: 'cofo-400', logoSize: 36, logoTrack: 0.025, logoStrokeTxt: 0.8, logoY: 6, nav: 'daith-display-400', navSize: 14, navTrack: -0.02,
-      msg: 'm1', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 89, headLh: 0.95, headTrack: -0.04,
+      msg: 'm1', ink: 'plum', head: 'daith-display-400', em: 'daith-display-400', emItalic: true, headSize: 89, headLh: 0.95, headTrack: -0.04,
       body: 'eb-garamond', gap: 40
     };
-    var KEY = 'fs-type-playground-v12';
+    var KEY = 'fs-type-playground-v13';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
@@ -490,6 +501,7 @@
       hero.setAttribute('data-layout', state.layout);
       hero.setAttribute('data-layer', state.layer);
       hero.setAttribute('data-bg', state.bg);
+      hero.setAttribute('data-ink', state.ink);
       document.getElementById('flower-img').src = 'img/hero-' + state.flower + '.webp';
       hero.style.setProperty('--flower-h', state.flowerH + 'vh');
       hero.style.setProperty('--flower-drop', state.flowerDrop + '%');
