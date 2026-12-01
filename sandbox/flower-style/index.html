@@ -1139,7 +1139,7 @@
     // "Flower Style" behind the visit section, sized to the full width of the screen
     (function () {
       var g = document.getElementById('visit-ghost');
-      function fit() { g.style.fontSize = '100px'; var w = g.scrollWidth || 1; g.style.fontSize = (100 * g.parentNode.clientWidth * 0.98 / w) + 'px'; }
+      function fit() { g.style.fontSize = '100px'; var r = document.createRange(); r.selectNodeContents(g); var w = r.getBoundingClientRect().width || 1; g.style.fontSize = (100 * g.parentNode.clientWidth * 0.98 / w) + 'px'; }
       fit(); window.addEventListener('resize', fit);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
