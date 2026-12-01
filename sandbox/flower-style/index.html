@@ -59,7 +59,7 @@
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
-    .hero { position: relative; overflow: hidden; height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
+    .hero { position: relative; overflow: hidden; border-radius: 0 0 var(--usp-r, 100px) var(--usp-r, 100px); height: calc(100svh - var(--usp-h, 66px)); min-height: 520px; --flower-h: 82vh; --flower-drop: 0%; --flower-x: 0px; }
     .ghost { position: absolute; left: -0.04em; bottom: -0.18em; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(140px, 22vw, 340px); line-height: 1; letter-spacing: -0.02em; color: var(--green); opacity: .07; white-space: nowrap; pointer-events: none; user-select: none; }
     .wrap { position: relative; z-index: 2; }
     .hero[data-layer="front"] .wrap { z-index: auto; }
@@ -190,15 +190,14 @@
 
     /* White section below the hero */
     /* USP banner under the hero */
-    .usp { position: relative; margin-top: calc(var(--usp-s, 0px) * -1); height: calc(var(--usp-s, 0px) + var(--usp-h, 66px)); background: var(--green); color: var(--cream); }
-    .usp-list { position: absolute; left: 0; right: 0; top: 0; }
+    .usp { position: relative; z-index: -1; margin-top: calc(var(--usp-r, 100px) * -1); padding-top: var(--usp-r, 100px); border-radius: 0 0 var(--usp-r, 100px) var(--usp-r, 100px); background: var(--green); color: var(--cream); }
     .usp-list li { will-change: transform; }
     .usp-list { list-style: none; margin: 0 auto; padding: 22px var(--pad); max-width: 1600px; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px 32px; }
     .usp-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: .02em; }
     .usp-list svg { flex: none; opacity: .9; }
 
     /* Intro, its own section. Four layouts, switched from the panel. */
-    .intro { position: relative; overflow: hidden; background: #fff; padding: 128px 0; }
+    .intro { position: relative; overflow: hidden; background: #fff; padding: var(--sec-pad) 0; }
     .intro .ghost { display: none; }
     .intro h2 { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: clamp(40px, 4.4vw, 64px); line-height: 1.02; letter-spacing: var(--head-track); color: var(--ink); text-wrap: balance; }
     .intro h2 em { font-style: italic; color: var(--green); }
@@ -228,7 +227,7 @@
     .intro[data-intro="photo"] .intro-cta { display: inline-flex; align-self: flex-start; margin-top: 8px; }
 
     /* b. One big centred statement (Hertility) */
-    .intro[data-intro="statement"] { padding: 160px 0; }
+    .intro[data-intro="statement"] { padding: var(--sec-pad) 0; }
     .intro[data-intro="statement"] .ghost { display: block; }
     .intro[data-intro="statement"] .intro-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; align-items: center; text-align: center; gap: 28px; }
     .intro[data-intro="statement"] h2 { font-size: clamp(48px, 6vw, 88px); }
@@ -243,7 +242,7 @@
     .intro-stats dd { margin: 0; font-size: 16px; color: var(--muted); }
 
     /* d. Dark plum band with stacked italic lines (Hertility) */
-    .intro[data-intro="dark"] { background: radial-gradient(120% 90% at 20% 0%, #5A2236 0%, #3B1D26 60%, #2E1520 100%); color: var(--cream); padding: 150px 0; }
+    .intro[data-intro="dark"] { background: radial-gradient(120% 90% at 20% 0%, #5A2236 0%, #3B1D26 60%, #2E1520 100%); color: var(--cream); padding: var(--sec-pad) 0; }
     .intro[data-intro="dark"] .intro-inner { max-width: 880px; margin: 0 auto; align-items: center; text-align: center; gap: 36px; }
     .intro[data-intro="dark"] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .intro[data-intro="dark"] .intro-lines { display: flex; flex-direction: column; gap: 6px; margin: 0; font-family: var(--head-font); font-size: clamp(44px, 5.4vw, 80px); line-height: 1.12; letter-spacing: var(--head-track); }
@@ -314,7 +313,7 @@
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
     /* ---------- Homepage sections below the hero ---------- */
-    .sec { position: relative; padding: 128px 0; }
+    .sec { position: relative; padding: var(--sec-pad) 0; }
     .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 56px; }
     .sec-head.centre { flex-direction: column; align-items: center; text-align: center; gap: 16px; }
     .h2 { margin: 0; font-family: var(--head-font); font-weight: var(--head-weight); font-size: clamp(40px, 4.4vw, 64px); line-height: 1; letter-spacing: var(--head-track); color: var(--ink); text-wrap: balance; }
@@ -324,6 +323,12 @@
     .text-link:hover { background-size: 0 1px; }
     .ghost-word { position: absolute; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-size: clamp(120px, 18vw, 280px); line-height: 1; color: var(--green); opacity: .06; white-space: nowrap; pointer-events: none; user-select: none; }
     .sec > .wrap { position: relative; z-index: 1; }
+    :root { --sec-pad: clamp(120px, 17vh, 184px); }
+    /* One section per screen on desktop: content sections are at least a screen tall, content centred in that space */
+    @media (min-width: 1025px) and (min-height: 700px) {
+      .intro, .occasions, .shop, .services, .visit { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+      .intro > .wrap, .sec > .wrap { width: 100%; }
+    }
     /* The big faded words run off the edge on purpose; clip them so the page never scrolls sideways */
     .sec, .intro { overflow-x: clip; }
     html, body { overflow-x: clip; }
@@ -341,7 +346,7 @@
     .occasions[data-occ="carousel"] .occ-list img { -webkit-user-drag: none; }
 
     /* 0. Photo carousel, icon in a circle on each card (Oura + Hertility) */
-    .occasions[data-occ="carousel"] { overflow-x: clip; padding: 112px 0; }
+    .occasions[data-occ="carousel"] { overflow-x: clip; padding: var(--sec-pad) 0; }
     .occasions[data-occ="carousel"] .occ-headtext .sub { margin-top: 18px; }
     .occasions[data-occ="carousel"] .sec-head { margin-bottom: 48px; }
     .occasions[data-occ="carousel"] .sec-head { flex-direction: row; align-items: flex-end; justify-content: space-between; text-align: left; }
@@ -489,7 +494,7 @@
     .steps .when { display: block; margin-bottom: 18px; font-family: var(--head-font); font-style: italic; font-size: 22px; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.7); }
 
     /* Visit the shop */
-    .visit { position: relative; overflow: hidden; background: #fff; padding-bottom: calc(128px + 6vw); }
+    .visit { position: relative; overflow: hidden; background: #fff; padding-bottom: calc(var(--sec-pad) + 6vw); }
     .visit-ghost { left: 0; right: 0; bottom: -0.16em; text-align: center; font-family: var(--logo-font); font-weight: var(--logo-weight); letter-spacing: var(--logo-track); opacity: .07; white-space: nowrap; }
     .visit-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 80px; align-items: center; }
     .visit-photo { position: relative; aspect-ratio: 1 / 1; border-radius: 999px 999px 0 0; background: var(--green); padding: 14px 14px 0; }
@@ -529,7 +534,8 @@
       .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 820px) {
-      .sec { padding: 88px 0; }
+      .sec { padding: 96px 0; }
+      :root { --sec-pad: 96px; }
       .sec-head { flex-direction: column; align-items: flex-start; margin-bottom: 40px; }
       .products, .steps, .services-grid, .visit-grid, .news { grid-template-columns: minmax(0, 1fr); }
       .services-photo, .visit-photo { max-width: 420px; }
@@ -627,8 +633,10 @@
     html[data-btn="petal-sweep"] .link::before { background: var(--green); }
     @media (hover: hover) and (pointer: fine) {
       html[data-btn^="petal"] .btn:hover, html[data-btn^="petal"] .link:hover { transform: none; }
-      html[data-btn="petal"] .btn:hover, html[data-btn="petal"] .link:hover, html[data-btn="petal-sweep"] .btn:hover, html[data-btn="petal-sweep"] .link:hover { border-radius: 6px 28px 6px 28px; }
-      html[data-btn="petal"] .btn:hover::after, html[data-btn="petal"] .link:hover::after, html[data-btn="petal-sweep"] .btn:hover::after, html[data-btn="petal-sweep"] .link:hover::after { border-radius: 3px 24px 3px 24px; }
+      html[data-btn="petal"] .btn:hover, html[data-btn="petal"] .link:hover { border-radius: 10px; }
+      html[data-btn="petal"] .btn:hover::after, html[data-btn="petal"] .link:hover::after { border-radius: 7px; }
+      html[data-btn="petal-sweep"] .btn:hover, html[data-btn="petal-sweep"] .link:hover { border-radius: 6px 28px 6px 28px; }
+      html[data-btn="petal-sweep"] .btn:hover::after, html[data-btn="petal-sweep"] .link:hover::after { border-radius: 3px 24px 3px 24px; }
       html[data-btn="petal-leaf"] .btn:hover, html[data-btn="petal-leaf"] .link:hover { border-radius: 4px 28px 28px 28px; }
       html[data-btn="petal-leaf"] .btn:hover::after, html[data-btn="petal-leaf"] .link:hover::after { border-radius: 2px 24px 24px 24px; }
       html[data-btn="petal-pair"] .btn:hover, html[data-btn="petal-pair"] .link:hover { border-radius: 28px; }
@@ -644,12 +652,7 @@
       .btn, .link, .btn::before, .link::before, .b-label > span, .btn svg, .link svg { transition-duration: 0s !important; }
       .btn:active, .link:active { transform: none; }
     }
-    /* Flower cursor + petal trail (mouse only; off with reduced motion or when switched off in the panel) */
-    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-      html[data-cursor="on"], html[data-cursor="on"] body { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20fill%3D%22%23E9A3B3%22%20stroke%3D%22%23641B32%22%20stroke-width%3D%221.3%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%280%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%2872%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%28144%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%28216%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%28288%2016%2016%29%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223.4%22%20fill%3D%22%23F7D3D8%22%20stroke%3D%22%23641B32%22%20stroke-width%3D%221.3%22/%3E%3C/svg%3E") 14 14, auto; }
-      html[data-cursor="on"] a, html[data-cursor="on"] button, html[data-cursor="on"] .occ-list { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20fill%3D%22%23E9A3B3%22%20stroke%3D%22%23641B32%22%20stroke-width%3D%221.3%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%280%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%2872%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%28144%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%28216%2016%2016%29%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%229.5%22%20rx%3D%224.2%22%20ry%3D%226.4%22%20transform%3D%22rotate%28288%2016%2016%29%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223.4%22%20fill%3D%22%23F7D3D8%22%20stroke%3D%22%23641B32%22%20stroke-width%3D%221.3%22/%3E%3C/svg%3E") 18 18, pointer; }
-      html[data-cursor="on"] input, html[data-cursor="on"] textarea, html[data-cursor="on"] select, html[data-cursor="on"] #tp { cursor: auto; }
-    }
+    /* Petal trail behind the mouse (mouse only; off with reduced motion or when switched off in the panel) */
     .fs-trail { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; width: var(--w); height: calc(var(--w) * 1.3); margin: calc(var(--w) * -.65) 0 0 calc(var(--w) * -.5); background: var(--c); border-radius: 80% 0 80% 0; opacity: 0; }
 
     /* Responsive fixes from the review */
@@ -950,8 +953,8 @@
         <option value="pattern">Faint flower pattern</option>
         <option value="plain">Plain pink</option>
       </select></label>
-      <label>Mouse <select data-k="cursor">
-        <option value="on">Flower cursor with petal trail</option>
+      <label>Mouse trail <select data-k="cursor">
+        <option value="on">Petal trail</option>
         <option value="off">Normal</option>
       </select></label>
       <label>Buttons <select data-k="btn">
@@ -959,7 +962,7 @@
         <option value="sweep">2 · Fill sweep</option>
         <option value="chip">3 · Arrow chip that grows</option>
         <option value="roll">4 · Text roll</option>
-        <option value="petal">5a · Petal: corners swap</option>
+        <option value="petal">5a · Petal: squares off on hover</option>
         <option value="petal-leaf">5b · Petal: leaf, point travels</option>
         <option value="petal-pair">5c · Petal: mirrored pair</option>
         <option value="petal-bud">5d · Petal: pill opens into a petal</option>
@@ -1312,27 +1315,24 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
 
-    // Hero + USP bar: the bar is a ribbon of even thickness that arches up in the middle, and the hero is cut
-    // to the same curve. The arch bends further as you scroll down. Paint-only (clip-path + transforms).
+    // Hero + USP bar: the hero has rounded bottom corners (100px to start) and the bar is the same
+    // thickness all the way along, bending up round those corners. The corners widen as you scroll.
+    // The USPs near the ends lift to stay inside the bend.
     (function () {
       var hero = document.getElementById('hero'), u = document.querySelector('.usp'), list = u.querySelector('.usp-list'), items = [].slice.call(list.children);
-      var root = document.documentElement.style, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ticking = false, T = 66;
-      function measure() { list.style.position = 'static'; items.forEach(function (li) { li.style.transform = ''; }); T = list.offsetHeight; list.style.position = ''; root.setProperty('--usp-h', T + 'px'); }
+      var root = document.documentElement.style, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ticking = false;
+      function measure() { items.forEach(function (li) { li.style.transform = ''; }); root.setProperty('--usp-h', list.offsetHeight + 'px'); }
       function draw() {
         ticking = false;
-        var W = u.clientWidth, H = hero.offsetHeight;
-        var lo = Math.min(36, W * 0.05), hi = Math.min(120, W * 0.1);
-        var p = reduce ? 0.4 : Math.min(1, Math.max(0, window.scrollY / 500));
-        var S = lo + (hi - lo) * p;                 // how far the middle rises
-        root.setProperty('--usp-s', S + 'px');
-        // parabola through the edges (y = S) and the middle (y = 0); control point at -S
-        hero.style.clipPath = 'path("M0 0 H' + W + ' V' + H + ' Q' + (W / 2) + ' ' + (H - 2 * S) + ' 0 ' + H + ' Z")';
-        u.style.clipPath = 'path("M0 ' + S + ' Q' + (W / 2) + ' ' + (-S) + ' ' + W + ' ' + S + ' V' + (S + T) + ' Q' + (W / 2) + ' ' + (T - S) + ' 0 ' + (S + T) + ' Z")';
+        var W = u.clientWidth, lo = Math.min(100, W * 0.12), hi = Math.min(220, W * 0.16);
+        var p = reduce ? 0 : Math.min(1, Math.max(0, window.scrollY / 500)), R = lo + (hi - lo) * p;
+        root.setProperty('--usp-r', R.toFixed(1) + 'px');
         var ur = u.getBoundingClientRect();
         items.forEach(function (li) {
           li.style.transform = '';
-          var r = li.getBoundingClientRect(), x = (r.left + r.width / 2 - ur.left) / W * 2 - 1;
-          li.style.transform = 'translateY(' + (S * x * x).toFixed(1) + 'px)';
+          var r = li.getBoundingClientRect(), d = Math.min(r.left - ur.left, ur.right - r.right), lift = 0;   // the item's outer end
+          if (d < R) lift = R - Math.sqrt(R * R - (R - d) * (R - d));   // how far the bend rises at this point
+          li.style.transform = lift ? 'translateY(' + (-lift).toFixed(1) + 'px)' : '';
         });
       }
       function all() { measure(); draw(); if (window.fsGuard) window.fsGuard(); }
