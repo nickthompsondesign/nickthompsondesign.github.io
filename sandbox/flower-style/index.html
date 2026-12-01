@@ -22,13 +22,15 @@
       /* Set by the type panel */
       --logo-font: 'cofo-raffine', 'Instrument Serif', Georgia, serif;
       --logo-weight: 400;
-      --logo-size: 30px;
-      --logo-track: 0.04em;
+      --logo-size: 38px;
+      --logo-track: 0.02em;
       --logo-case: none;
-      --sub-font: 'daith-caption', 'Instrument Sans', system-ui, sans-serif;
+      --sub-font: 'cofo-raffine', 'Instrument Serif', Georgia, serif;
+      --sub-size: 11px;
+      --sub-track: 0.28em;
       --head-font: 'ogg-text', 'Instrument Serif', Georgia, serif;
       --head-weight: 400;
-      --head-size: 88px;
+      --head-size: 71px;
       --head-track: -0.015em;
       --head-lh: 0.98;
       --em-font: var(--head-font);
@@ -50,7 +52,7 @@
     .header-left { display: flex; align-items: center; gap: 56px; }
     .logo { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--green); line-height: 1; }
     .logo-name { font-family: var(--logo-font); font-weight: var(--logo-weight); font-size: var(--logo-size); letter-spacing: var(--logo-track); text-transform: var(--logo-case); white-space: nowrap; }
-    .logo-place { margin-top: 6px; font-family: var(--sub-font); font-size: 11px; font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; color: var(--ink); white-space: nowrap; display: flex; align-items: center; gap: 0.6em; padding-left: 0.28em; }
+    .logo-place { margin-top: 6px; font-family: var(--sub-font); font-size: var(--sub-size); font-weight: 400; letter-spacing: var(--sub-track); text-transform: uppercase; color: var(--ink); white-space: nowrap; display: flex; align-items: center; gap: 0.6em; padding-left: var(--sub-track); }
     .logo-place::before, .logo-place::after { content: ""; width: 14px; height: 1px; background: currentColor; }
     .links { display: flex; gap: 28px; }
     .nl { text-decoration: none; font-size: 15px; padding: 12px 0; background: linear-gradient(var(--red), var(--red)) left bottom / 0 1px no-repeat; transition: background-size .3s cubic-bezier(.2,.8,.2,1); }
@@ -190,6 +192,8 @@
       <label><span class="row"><span>Size</span><output data-o="logoSize"></output></span><input type="range" min="20" max="52" step="1" data-k="logoSize"></label>
       <label><span class="row"><span>Letter spacing</span><output data-o="logoTrack"></output></span><input type="range" min="-0.04" max="0.3" step="0.01" data-k="logoTrack"></label>
       <label>“Manchester” line font <select data-k="sub"></select></label>
+      <label><span class="row"><span>“Manchester” size</span><output data-o="subSize"></output></span><input type="range" min="8" max="24" step="0.5" data-k="subSize"></label>
+      <label><span class="row"><span>“Manchester” letter spacing</span><output data-o="subTrack"></output></span><input type="range" min="0" max="0.5" step="0.01" data-k="subTrack"></label>
     </fieldset>
 
     <fieldset>
@@ -238,11 +242,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
     var DEFAULTS = {
-      logo: 'cofo-400', logoCaps: false, logoSize: 30, logoTrack: 0.04, sub: 'daith-caption-400',
-      head: 'ogg-400', em: 'ogg-400', emItalic: true, headSize: 88, headLh: 0.98, headTrack: -0.015,
+      logo: 'cofo-400', logoCaps: false, logoSize: 38, logoTrack: 0.02, sub: 'cofo-400', subSize: 11, subTrack: 0.28,
+      head: 'ogg-400', em: 'ogg-400', emItalic: true, headSize: 71, headLh: 0.98, headTrack: -0.015,
       body: 'inst-sans'
     };
-    var KEY = 'fs-type-playground';
+    var KEY = 'fs-type-playground-v2';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -266,6 +270,8 @@
       root.setProperty('--logo-track', state.logoTrack + 'em');
       root.setProperty('--logo-case', state.logoCaps ? 'uppercase' : 'none');
       root.setProperty('--sub-font', stack(sf));
+      root.setProperty('--sub-size', state.subSize + 'px');
+      root.setProperty('--sub-track', state.subTrack + 'em');
       root.setProperty('--head-font', stack(hf));
       root.setProperty('--head-weight', hf.w);
       root.setProperty('--head-size', state.headSize + 'px');
@@ -299,7 +305,7 @@
       var lf = byId[state.logo], sf = byId[state.sub], hf = byId[state.head], ef = byId[state.em], bf = byId[state.body];
       var css =
         '/* Logo */\n.logo-name { font-family: ' + stack(lf) + '; font-weight: ' + lf.w + '; font-size: ' + state.logoSize + 'px; letter-spacing: ' + state.logoTrack + 'em;' + (state.logoCaps ? ' text-transform: uppercase;' : '') + ' }\n' +
-        '.logo-place { font-family: ' + stack(sf) + '; }\n' +
+        '.logo-place { font-family: ' + stack(sf) + '; font-size: ' + state.subSize + 'px; letter-spacing: ' + state.subTrack + 'em; }\n' +
         '/* Headline */\nh1 { font-family: ' + stack(hf) + '; font-weight: ' + hf.w + '; font-size: ' + state.headSize + 'px; line-height: ' + state.headLh + '; letter-spacing: ' + state.headTrack + 'em; }\n' +
         'h1 em { font-family: ' + stack(ef) + '; font-weight: ' + ef.w + '; font-style: ' + (state.emItalic && !NO_ITALIC[ef.fam] ? 'italic' : 'normal') + '; }\n' +
         '/* Body */\nbody { font-family: ' + stack(bf) + '; }';
