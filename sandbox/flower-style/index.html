@@ -462,17 +462,22 @@
     .svc-list a:hover svg { transform: translateX(4px); }
 
     /* Delivery steps */
-    .delivery { background: var(--green); color: #fff; }
+    .delivery { position: relative; overflow: hidden; color: #fff; background: #641B32; isolation: isolate; }
+    .delivery::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("img/florist-trim.webp") center 40% / cover no-repeat; filter: grayscale(.35); }
+    .delivery::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, rgba(100,27,50,.94) 0%, rgba(155,59,87,.84) 55%, rgba(178,58,80,.72) 100%); }
     .delivery .h2, .delivery .h2 em { color: #fff; }
     .delivery .sub { color: rgba(255,255,255,.82); }
-    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; counter-reset: step; }
-    .steps li { padding-top: 28px; border-top: 1px solid rgba(255,255,255,.3); }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; counter-reset: step; }
+    .steps { counter-reset: step; }
+    .steps li { position: relative; padding: 32px 32px 36px; border-radius: 28px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); counter-increment: step; }
+    .steps li::before { content: counter(step); position: absolute; top: 28px; right: 28px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--line); font-family: var(--head-font); font-size: 22px; }
     .steps b { display: block; margin-bottom: 14px; font-family: var(--head-font); font-weight: var(--head-weight); font-size: 30px; line-height: 1.1; }
     .steps p { margin: 0; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,.82); }
     .steps .when { display: block; margin-bottom: 18px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
 
     /* Visit the shop */
-    .visit { background: #fff; }
+    .visit { position: relative; overflow: hidden; background: #fff; padding-bottom: calc(128px + 6vw); }
+    .visit-ghost { left: 0; right: 0; bottom: -0.16em; text-align: center; font-family: var(--logo-font); font-weight: var(--logo-weight); letter-spacing: var(--logo-track); opacity: .07; white-space: nowrap; }
     .visit-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 80px; align-items: center; }
     .visit-photo { position: relative; aspect-ratio: 1 / 1; border-radius: 999px 999px 0 0; background: var(--green); padding: 14px 14px 0; }
     .visit-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; border-radius: 999px 999px 0 0; }
@@ -740,7 +745,7 @@
   </section>
 
   <section class="sec visit" aria-labelledby="visit-title">
-    <p class="ghost-word" aria-hidden="true" style="left: -2vw; bottom: 24px">Flower Style</p>
+    <p class="ghost-word visit-ghost" id="visit-ghost" aria-hidden="true">Flower Style</p>
     <div class="wrap visit-grid">
       <div class="visit-photo"><img src="img/storefront.jpg" alt="The green Victorian shopfront of Flower Style on Station Road, with potted spring bulbs outside" loading="lazy"></div>
       <div>
@@ -1129,6 +1134,14 @@
         fig.addEventListener('focusin', stop); fig.addEventListener('focusout', start);
         start();
       }
+    })();
+
+    // "Flower Style" behind the visit section, sized to the full width of the screen
+    (function () {
+      var g = document.getElementById('visit-ghost');
+      function fit() { g.style.fontSize = '100px'; var w = g.scrollWidth || 1; g.style.fontSize = (100 * g.parentNode.clientWidth * 0.98 / w) + 'px'; }
+      fit(); window.addEventListener('resize', fit);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
 
     // USP bar starts slightly inset and grows to full width as you scroll
