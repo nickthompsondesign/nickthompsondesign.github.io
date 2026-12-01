@@ -44,7 +44,9 @@
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
-    .hero { overflow: hidden; min-height: 900px; }
+    .hero { position: relative; overflow: hidden; min-height: 900px; }
+    .ghost { position: absolute; left: -0.04em; bottom: -0.18em; z-index: 0; margin: 0; font-family: 'cofo-raffine', 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(140px, 22vw, 340px); line-height: 1; letter-spacing: -0.02em; color: var(--green); opacity: .07; white-space: nowrap; pointer-events: none; user-select: none; }
+    .wrap { position: relative; z-index: 1; }
     .wrap { max-width: 1440px; margin: 0 auto; padding-inline: 80px; }
 
     /* Header */
@@ -129,6 +131,7 @@
 </head>
 <body>
   <div class="hero">
+    <p class="ghost" aria-hidden="true">Flower Style</p>
     <div class="wrap">
       <header class="site-header">
         <div class="header-left">

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Flower Style: animated flower (sandbox)</title>
+  <link rel="stylesheet" href="https://use.typekit.net/oqe4hjz.css">
+  <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --pink-1: #F2CDD3;   /* outer petals */
+      --pink-2: #E4A1AF;   /* middle petals */
+      --pink-3: #C9677F;   /* inner petals */
+      --rose:   #9B3B57;   /* centre */
+      --leaf:   #7C8F6E;   /* stem and leaves, a muted sage so the pinks lead */
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F8E8E6; color: #3B1D26; font-family: 'ogg-text', Georgia, serif; }
+    .stage { display: grid; justify-items: center; gap: 24px; padding: 40px 20px; }
+    .flower { width: min(380px, 80vw); height: auto; overflow: visible; }
+    button { height: 44px; padding: 0 22px; border: 1px solid #9B3B57; border-radius: 999px; background: transparent; color: #9B3B57; font: 500 15px system-ui, sans-serif; cursor: pointer; transition: background-color .2s ease, color .2s ease, transform .16s var(--ease-out); }
+    button:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { button:hover { background: #9B3B57; color: #fff; } }
+    p { margin: 0; max-width: 34em; text-align: center; font-size: 15px; line-height: 1.6; color: #6A4A52; }
+
+    /* ---- The flower ---- */
+    .stem { fill: none; stroke: var(--leaf); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .leaf { fill: var(--leaf); transform-box: fill-box; opacity: 0; }
+    .leaf.l { transform-origin: 100% 100%; }
+    .leaf.r { transform-origin: 0% 100%; }
+    .petal { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+    .ring-1 .petal { fill: var(--pink-1); }
+    .ring-2 .petal { fill: var(--pink-2); }
+    .ring-3 .petal { fill: var(--pink-3); }
+    .centre circle { fill: var(--rose); transform-box: fill-box; transform-origin: center; opacity: 0; }
+    .centre circle.dot { fill: var(--pink-1); }
+    .head-sway { transform-box: view-box; transform-origin: 200px 600px; }
+
+    .play .stem { animation: draw 1000ms var(--ease-out) forwards; }
+    .play .leaf { animation: unfurl 800ms var(--ease-out) forwards; animation-delay: var(--d); }
+    .play .petal { animation: open 900ms var(--ease-out) forwards; animation-delay: var(--d); }
+    .play .centre circle { animation: pop 600ms var(--ease-out) forwards; animation-delay: var(--d); }
+    /* A few slow breaths once it has opened, then it rests */
+    .play .head-sway { animation: sway 4200ms var(--ease-in-out) 2600ms 3 both; }
+
+    @keyframes draw   { to { stroke-dashoffset: 0; } }
+    @keyframes unfurl { from { opacity: 0; transform: scale(.3) rotate(-18deg); } to { opacity: 1; transform: none; } }
+    @keyframes open   { from { opacity: 0; transform: scale(.35) rotate(-10deg); } to { opacity: 1; transform: none; } }
+    @keyframes pop    { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+    @keyframes sway   { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(1.6deg); } 70% { transform: rotate(-1.2deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stem { stroke-dashoffset: 0; }
+      .play .stem { animation: none; }
+      .play .leaf, .play .petal, .play .centre circle { animation-name: fade; animation-duration: 400ms; }
+      .play .head-sway { animation: none; }
+    }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <svg class="flower" id="flower" viewBox="0 0 400 600" role="img" aria-label="A pink flower opening">
+      <g class="head-sway">
+        <path class="stem" pathLength="1" d="M200 600 C 196 520, 214 440, 204 360 C 198 310, 206 270, 205 240"/>
+        <path class="leaf l" style="--d: 520ms" d="M201 470 C 160 470, 118 446, 96 404 C 140 400, 182 424, 201 470 Z"/>
+        <path class="leaf r" style="--d: 640ms" d="M206 400 C 240 392, 280 362, 296 318 C 254 322, 218 352, 206 400 Z"/>
+
+        <!-- Petals: each points up from the flower's centre (205, 230) and is rotated into place -->
+        <g class="ring-1">
+          <g transform="translate(205 230) rotate(0)"><path class="petal" style="--d: 760ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(45)"><path class="petal" style="--d: 800ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(90)"><path class="petal" style="--d: 840ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(135)"><path class="petal" style="--d: 880ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(180)"><path class="petal" style="--d: 920ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(225)"><path class="petal" style="--d: 960ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(270)"><path class="petal" style="--d: 1000ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(315)"><path class="petal" style="--d: 1040ms" d="M0 0 C -46 -22 -54 -98 0 -124 C 54 -98 46 -22 0 0 Z"/></g>
+        </g>
+        <g class="ring-2">
+          <g transform="translate(205 230) rotate(22)"><path class="petal" style="--d: 1100ms" d="M0 0 C -36 -18 -42 -74 0 -94 C 42 -74 36 -18 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(82)"><path class="petal" style="--d: 1145ms" d="M0 0 C -36 -18 -42 -74 0 -94 C 42 -74 36 -18 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(142)"><path class="petal" style="--d: 1190ms" d="M0 0 C -36 -18 -42 -74 0 -94 C 42 -74 36 -18 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(202)"><path class="petal" style="--d: 1235ms" d="M0 0 C -36 -18 -42 -74 0 -94 C 42 -74 36 -18 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(262)"><path class="petal" style="--d: 1280ms" d="M0 0 C -36 -18 -42 -74 0 -94 C 42 -74 36 -18 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(322)"><path class="petal" style="--d: 1325ms" d="M0 0 C -36 -18 -42 -74 0 -94 C 42 -74 36 -18 0 0 Z"/></g>
+        </g>
+        <g class="ring-3">
+          <g transform="translate(205 230) rotate(0)"><path class="petal" style="--d: 1380ms" d="M0 0 C -24 -12 -28 -48 0 -60 C 28 -48 24 -12 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(72)"><path class="petal" style="--d: 1430ms" d="M0 0 C -24 -12 -28 -48 0 -60 C 28 -48 24 -12 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(144)"><path class="petal" style="--d: 1480ms" d="M0 0 C -24 -12 -28 -48 0 -60 C 28 -48 24 -12 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(216)"><path class="petal" style="--d: 1530ms" d="M0 0 C -24 -12 -28 -48 0 -60 C 28 -48 24 -12 0 0 Z"/></g>
+          <g transform="translate(205 230) rotate(288)"><path class="petal" style="--d: 1580ms" d="M0 0 C -24 -12 -28 -48 0 -60 C 28 -48 24 -12 0 0 Z"/></g>
+        </g>
+        <g class="centre">
+          <circle style="--d: 1640ms" cx="205" cy="230" r="16"/>
+          <circle class="dot" style="--d: 1700ms" cx="205" cy="230" r="7"/>
+        </g>
+      </g>
+    </svg>
+    <button type="button" id="replay">Play again</button>
+    <p>First pass of the animated flower: the stem draws in, the leaves unfurl, three rings of petals open from the outside in, then it sways gently three times and rests.</p>
+  </div>
+  <script>
+    var svg = document.getElementById('flower');
+    function play() { svg.classList.remove('play'); void svg.getBoundingClientRect(); svg.classList.add('play'); }
+    document.getElementById('replay').addEventListener('click', play);
+    play();
+  </script>
+</body>
+</html>
