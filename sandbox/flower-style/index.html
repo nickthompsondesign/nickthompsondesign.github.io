@@ -122,7 +122,7 @@
       .hero-body { min-height: calc(100svh - 88px); }
       .hero[data-layout] .hero-body { align-items: flex-start; padding: 12px 0 0; }
       .copy { gap: 22px; }
-      .hero[data-layout] .flower { height: min(var(--flower-h), 30svh); }
+      .hero[data-layout] .flower { height: min(var(--flower-h), 26svh); }
     }
 
     /* Type panel (sandbox tool, not part of the design) */
@@ -159,7 +159,7 @@
     <!-- Hero flower: a cut-out PNG/WebP. Replace with Flower Style's own studio cut-out. -->
     <div class="flower" aria-hidden="true">
       <svg class="blob" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M52 3 C 72 2, 92 14, 97 36 C 102 58, 92 80, 72 92 C 54 103, 28 99, 13 84 C -1 70, -2 46, 8 28 C 17 12, 34 4, 52 3 Z"/></svg>
-      <img class="flower-pic" id="flower-img" src="img/hero-bq-flowers.webp" alt="">
+      <img class="flower-pic" id="flower-img" src="img/hero-bouquet.webp" alt="">
     </div>
     <svg class="sparkle" style="top: 19%; left: 4%; --s: 16px; --d: .4s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 C 13 8, 16 11, 24 12 C 16 13, 13 16, 12 24 C 11 16, 8 13, 0 12 C 8 11, 11 8, 12 0 Z"/></svg>
     <svg class="sparkle" style="top: 30%; right: 5%; --s: 18px; --d: 1.6s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 C 13 8, 16 11, 24 12 C 16 13, 13 16, 12 24 C 11 16, 8 13, 0 12 C 8 11, 11 8, 12 0 Z"/></svg>
@@ -218,6 +218,7 @@
         <option value="centre">Text centred, flower from the bottom</option>
       </select></label>
       <label>Flower <select data-k="flower">
+        <option value="bouquet">Rose bouquet (from the Figma file)</option>
         <option value="bq-flowers">Their bouquet (from the photo)</option>
         <option value="stems-up">Protea stems (stand-in)</option>
       </select></label>
@@ -300,11 +301,11 @@
     ];
     var NO_ITALIC = { 'cofo-raffine': 1, 'posh-capitals': 1, 'posh-inline': 1 };
     var DEFAULTS = {
-      layout: 'split', flower: 'bq-flowers', bg: 'soft', layer: 'behind', flowerH: 82, flowerDrop: 0, flowerX: 0, logoOpt: 'a', logoH: 68, logoStroke: 1.6, nav: 'daith-display-400', navSize: 16, navTrack: 0.01,
+      layout: 'split', flower: 'bouquet', bg: 'soft', layer: 'behind', flowerH: 76, flowerDrop: 0, flowerX: 40, logoOpt: 'a', logoH: 68, logoStroke: 1.6, nav: 'daith-display-400', navSize: 16, navTrack: 0.01,
       head: 'daith-display-400', em: 'daith-text-400', emItalic: true, headSize: 56, headLh: 1.02, headTrack: -0.04,
       body: 'ogg-400'
     };
-    var KEY = 'fs-type-playground-v7';
+    var KEY = 'fs-type-playground-v8';
     var state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     // ?layout=centre&layer=front etc. override the saved settings, handy for sharing a version
