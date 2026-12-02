@@ -4,286 +4,264 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-lofi-v1')||'{}');d.setAttribute('data-nav',s.nav||'side');d.setAttribute('data-hero',s.hero||'a');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-nav','side');d.setAttribute('data-hero','a');d.setAttribute('data-notes','on');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-lofi-v2')||'{}');d.setAttribute('data-hero',s.hero||'a');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-hero','a');d.setAttribute('data-theme','light');d.setAttribute('data-notes','on');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Young+Serif&family=Gloock&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Low-fi: greys only. The type is a stand-in for the Indochine House direction
-       (high-contrast serif caps with italic accents), so sizes and line breaks are realistic. */
-    :root {
-      --bg: #EFEFEC; --panel: #E4E4E0; --box: #D3D3CE; --box-2: #BDBDB7; --edge: #9C9C96; --edge-2: #85857F;
-      --ink: #1E1E1E; --muted: #707070; --rule: #CFCFCA; --note: #3B6FD8;
-      --serif: 'Bodoni Moda', Georgia, serif; --sans: 'Jost', system-ui, sans-serif;
-      --side-w: 300px; --depth: 22px; --ease: cubic-bezier(.23, 1, .32, 1);
+    /* Low-fi layout. Colours based on rgba(209,211,220,1); menu and type after con.creta (Elgoc + Inter).
+       Fraunces stands in for Elgoc: a soft, wide serif with weight, so it reads at every size. */
+    :root, html[data-theme="light"] {
+      --bg: rgb(209,211,220); --bg-2: #C4C6D1; --ink: #1D1C24; --muted: #474855; --rule: rgba(29,28,36,.28);
+      --face: #E3E4EB; --face-2: #D6D7E0; --edge: #A6A8B6; --edge-2: #8F91A0; --stamp: rgba(29,28,36,.09); --btn-ink: rgb(209,211,220);
     }
+    html[data-theme="dark"] {
+      --bg: #23222B; --bg-2: #2C2B35; --ink: rgb(209,211,220); --muted: #A4A6B4; --rule: rgba(209,211,220,.28);
+      --face: #3A3945; --face-2: #33323D; --edge: #4A4957; --edge-2: #403F4C; --stamp: rgba(209,211,220,.08); --btn-ink: #23222B;
+    }
+    :root { --head: 'Fraunces', Georgia, serif; --head-w: 400; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 300 16px/1.55 var(--sans); }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--ui); transition: background-color .3s, color .3s; }
     a { color: inherit; text-decoration: none; }
-    :focus-visible { outline: 2px solid var(--note); outline-offset: 3px; }
-    .mono { font: 500 11px/1.3 'Instrument Sans', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .cap { font: 500 12px/1.2 var(--ui); letter-spacing: .02em; text-transform: uppercase; }
 
-    /* Wireframe notes (toggle in the panel) */
-    .note { position: absolute; z-index: 30; max-width: 220px; padding: 6px 9px; border: 1px dashed var(--note); border-radius: 6px; background: rgba(255,255,255,.85); color: var(--note); font: 500 11px/1.35 'Instrument Sans', system-ui, sans-serif; pointer-events: none; }
+    .note { position: absolute; z-index: 30; max-width: 230px; padding: 6px 9px; border: 1px dashed var(--note); border-radius: 6px; background: rgba(255,255,255,.88); color: var(--note); font: 500 11px/1.35 var(--ui); pointer-events: none; }
     html[data-notes="off"] .note { display: none; }
+    html[data-brand="off"] .brand-row { display: none; }
+    html[data-brand="off"] .menu-row { border-bottom: 1px solid var(--rule); }
+    html[data-brand="off"] .hero { min-height: calc(100svh - 65px); }
 
-    /* Logo placeholder */
-    .logo-box { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-    .logo-word { font: 400 26px/1 var(--serif); letter-spacing: .26em; text-transform: uppercase; }
-    .logo-sub { font: 400 10px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+    /* Menu, after con.creta: small caps links in one row, then a big wordmark with the page name on the right */
+    .menu { position: relative; z-index: 20; padding: 0 var(--pad); }
+    .menu-row { height: 64px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; }
+    .mark { display: block; width: 40px; height: 36px; color: var(--ink); }
+    .mark svg { width: 100%; height: 100%; display: block; }
+    .links { display: flex; gap: 22px; }
+    .right { display: flex; align-items: center; gap: 22px; }
+    .menu-btn { display: none; background: none; border: 0; padding: 8px 0; color: inherit; cursor: pointer; }
+    /* Letter roll on hover (con.creta uses split characters) */
+    .roll { display: inline-flex; overflow: hidden; padding: 2px 0; }
+    .roll > span { display: inline-block; text-shadow: 0 1.3em currentColor; transition: transform .45s var(--ease); transition-delay: calc(var(--i) * 18ms); white-space: pre; }
+    a:hover .roll > span, button:hover .roll > span { transform: translateY(-1.3em); }
+    [aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
-    /* Nav option 1: sidebar, like Indochine House */
-    .side { position: fixed; inset: 0 auto 0 0; z-index: 20; width: var(--side-w); padding: 40px 36px; display: flex; flex-direction: column; gap: 48px; background: var(--bg); border-right: 1px solid var(--rule); overflow: auto; }
-    .side-nav { display: grid; gap: 2px; }
-    .side-nav a { font: 300 30px/1.25 var(--sans); color: var(--muted); transition: color .2s, transform .3s var(--ease); }
-    .side-nav a:hover { color: var(--ink); transform: translateX(4px); }
-    .side-nav a[aria-current] { color: var(--ink); font-family: var(--serif); font-style: italic; }
-    .side-nav a[aria-current]::before { content: "\2192\00a0"; font-style: normal; }
-    .side-nav .sub { padding-left: 18px; font-size: 17px; line-height: 1.7; }
-    .side-meta { margin-top: auto; display: grid; gap: 16px; font-size: 13px; color: var(--muted); }
-    .side-meta strong { display: block; color: var(--ink); font-weight: 400; }
-    .side-icons { display: flex; gap: 10px; }
-    .ib { width: 40px; height: 40px; border: 1px solid var(--edge); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--ink); cursor: pointer; }
-
-    /* Nav option 2: slim top bar */
-    .top { display: none; position: sticky; top: 0; z-index: 20; height: 84px; padding: 0 48px; align-items: center; justify-content: space-between; gap: 32px; background: var(--bg); border-bottom: 1px solid var(--rule); }
-    .top nav { display: flex; gap: 28px; font: 300 15px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
-    .top .icons { display: flex; gap: 10px; }
-    .menu-btn { display: none; }
-
-    html[data-nav="top"] .side { display: none; }
-    html[data-nav="top"] .top { display: flex; }
-    html[data-nav="side"] main { margin-left: var(--side-w); }
+    .brand-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 6px 0 14px; border-bottom: 1px solid var(--rule); }
+    .wordmark { margin: 0; font: var(--head-w) clamp(64px, 11.4vw, 176px)/.78 var(--head); letter-spacing: -0.035em; }
+    .page-name { margin: 0 0 6px; font: 400 clamp(18px, 1.6vw, 24px)/1 var(--head); }
+    .page-name::before { content: "/ "; }
 
     /* Hero */
-    .hero { position: relative; min-height: 100svh; overflow: hidden; }
-    html[data-nav="top"] .hero { min-height: calc(100svh - 84px); }
-    .stage { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 45%; }
+    .hero { position: relative; overflow: hidden; min-height: calc(100svh - 64px - clamp(64px, 11.4vw, 176px) * .78 - 21px); }
+    .stamp { position: absolute; right: -7vw; bottom: -12vw; width: min(52vw, 820px); aspect-ratio: 1; color: var(--stamp); pointer-events: none; z-index: 0; }
+    .stamp svg { width: 100%; height: 100%; display: block; }
+    .stage { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 45%; z-index: 1; }
     .h-variant { display: none; position: absolute; inset: 0; }
     html[data-hero="a"] .ha, html[data-hero="b"] .hb, html[data-hero="c"] .hc { display: block; }
-    .display { margin: 0; font: 400 clamp(52px, 7.4vw, 128px)/.95 var(--serif); letter-spacing: -0.02em; text-transform: uppercase; }
-    .display em { font-style: italic; text-transform: none; letter-spacing: -0.01em; }
-    .corner { position: absolute; font-size: 14px; color: var(--muted); max-width: 30ch; }
-    .corner strong { color: var(--ink); font-weight: 400; }
-    .btn { white-space: nowrap; display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 999px; font: 400 13px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
-    .btn.fill { background: var(--ink); color: var(--bg); }
-    .vert { position: absolute; right: 28px; bottom: 40px; writing-mode: vertical-rl; transform: rotate(180deg); }
-    .vert::after { content: ""; display: inline-block; width: 1px; height: 48px; margin-top: 12px; background: var(--ink); vertical-align: middle; }
+    .display { margin: 0; font: var(--head-w) 96px/.98 var(--head); letter-spacing: -0.03em; }
+    .display em { font-style: italic; }
+    .lede { font: 400 17px/1.5 var(--ui); color: var(--muted); max-width: 34ch; margin: 0; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .btn { white-space: nowrap; display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 999px; font: 500 12px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; transition: background-color .25s, color .25s; }
+    .btn.fill { background: var(--ink); color: var(--btn-ink); }
+    .btn:not(.fill):hover { background: var(--ink); color: var(--btn-ink); }
 
-    /* 3D canvas: a front face plus four edges so it reads as a stretched canvas */
+    /* 3D canvas */
     .cv { position: absolute; width: var(--w); height: var(--h); transform-style: preserve-3d; will-change: transform; }
     .cv > i { position: absolute; display: block; }
-    .cv .f { inset: 0; background: var(--box) repeating-linear-gradient(135deg, transparent 0 14px, rgba(0,0,0,.045) 14px 15px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); display: flex; align-items: flex-end; padding: 12px; }
-    .cv .f b { font: 500 11px/1.2 'Instrument Sans', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: rgba(0,0,0,.45); }
+    .cv .f { inset: 0; background: var(--face) repeating-linear-gradient(135deg, transparent 0 14px, rgba(0,0,0,.04) 14px 15px); display: flex; align-items: flex-end; padding: 12px; }
+    .cv .f b { font: 500 11px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
     .cv .l { top: 0; left: 0; width: var(--depth); height: 100%; transform-origin: left center; transform: rotateY(90deg); background: var(--edge); }
     .cv .r { top: 0; right: 0; width: var(--depth); height: 100%; transform-origin: right center; transform: rotateY(-90deg); background: var(--edge-2); }
-    .cv .t { top: 0; left: 0; width: 100%; height: var(--depth); transform-origin: center top; transform: rotateX(-90deg); background: var(--box-2); }
+    .cv .t { top: 0; left: 0; width: 100%; height: var(--depth); transform-origin: center top; transform: rotateX(-90deg); background: var(--face-2); }
     .cv .bo { bottom: 0; left: 0; width: 100%; height: var(--depth); transform-origin: center bottom; transform: rotateX(90deg); background: var(--edge-2); }
-    .shadow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.18), transparent); filter: blur(6px); pointer-events: none; }
 
-    /* Rotating badge on the main canvas (aveenimk) */
-    .badge { position: absolute; width: 112px; height: 112px; z-index: 6; display: grid; place-items: center; }
+    .badge { position: absolute; width: 108px; height: 108px; z-index: 6; display: grid; place-items: center; color: var(--ink); }
     .badge svg { position: absolute; inset: 0; animation: spin 18s linear infinite; }
-    .badge span { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 16px; }
+    .badge span { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--btn-ink); display: grid; place-items: center; font-size: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Hero A: one big canvas, the headline splits around it */
-    .ha .l1, .ha .l2 { position: absolute; z-index: 1; white-space: nowrap; }
-    .ha .l1 { left: 6%; top: 20%; z-index: 5; }
-    .ha .l2 { right: 6%; top: 50%; z-index: 5; }
-    .ha .display { font-size: clamp(52px, 6.4vw, 116px); }
-    .ha .cv { --w: min(26vw, 380px); --h: min(30vw, 440px); left: 56%; top: 50%; margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); z-index: 3; }
-    .ha .badge { left: calc(56% + min(13vw, 190px) - 56px); top: calc(50% - min(15vw, 220px) - 56px); }
-    .ha .c-bl { left: 6%; bottom: 8%; }
-    .ha .c-bl .btns { display: flex; gap: 10px; margin-top: 18px; }
-    .ha .c-tr { right: 6%; top: 8%; text-align: right; }
+    /* Hero A: one canvas, headline in two lines around it */
+    .ha .l1, .ha .l2 { position: absolute; z-index: 5; white-space: nowrap; }
+    .ha .l1 { left: var(--pad); top: 12%; }
+    .ha .l2 { right: var(--pad); top: 44%; }
+    .ha .cv { --w: min(24vw, 360px); --h: min(28vw, 420px); left: 52%; top: 50%; margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); z-index: 3; }
+    .ha .badge { left: calc(52% + min(12vw, 180px) - 54px); top: calc(50% - min(14vw, 210px) - 54px); }
+    .ha .c-bl { position: absolute; left: var(--pad); bottom: 7%; z-index: 5; }
+    .ha .c-tr { position: absolute; right: var(--pad); top: 6%; text-align: right; color: var(--muted); }
 
-    /* Hero B: three canvases angled in a row (aveenimk cover), headline below */
-    .hb .row { position: absolute; left: 0; right: 0; top: 10%; height: 52%; }
+    /* Hero B: three canvases in a row */
+    .hb .row { position: absolute; left: 0; right: 0; top: 6%; height: 54%; }
     .hb .cv { top: 50%; }
-    .hb .cv.k1 { --w: 22vw; --h: 26vw; left: 8%; margin-top: -13vw; }
-    .hb .cv.k2 { --w: 20vw; --h: 22vw; left: 40%; margin-top: -11vw; }
-    .hb .cv.k3 { --w: 22vw; --h: 26vw; left: 70%; margin-top: -13vw; }
-    .hb .under { position: absolute; left: 6%; right: 6%; bottom: 8%; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; }
-    .hb .display { font-size: clamp(44px, 5.6vw, 96px); }
+    .hb .cv.k1 { --w: 20vw; --h: 24vw; left: 8%; margin-top: -12vw; }
+    .hb .cv.k2 { --w: 18vw; --h: 20vw; left: 41%; margin-top: -10vw; }
+    .hb .cv.k3 { --w: 20vw; --h: 24vw; left: 71%; margin-top: -12vw; }
+    .hb .under { position: absolute; left: var(--pad); right: var(--pad); bottom: 7%; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; }
 
-    /* Hero C: centred title, canvases float around it (Indochine "Art for Living" cover) */
-    .hc .title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); z-index: 4; text-align: center; }
-    .hc .title .display { font-size: clamp(60px, 8.6vw, 150px); }
-    .hc .title p { margin: 22px auto 0; max-width: 40ch; color: var(--muted); }
-    .hc .title .btns { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
-    .hc .cv.m1 { --w: 15vw; --h: 18vw; left: 5%; top: 6%; }
-    .hc .cv.m2 { --w: 17vw; --h: 12vw; right: 6%; top: 9%; }
-    .hc .cv.m3 { --w: 18vw; --h: 21vw; left: 3%; bottom: 7%; }
-    .hc .cv.m4 { --w: 13vw; --h: 17vw; right: 9%; bottom: 10%; }
+    /* Hero C: centred title, canvases around it */
+    .hc .title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); z-index: 4; text-align: center; }
+    .hc .title .lede { margin: 20px auto 0; }
+    .hc .title .btns { justify-content: center; }
+    .hc .cv.m1 { --w: 14vw; --h: 17vw; left: 4%; top: 6%; }
+    .hc .cv.m2 { --w: 16vw; --h: 11vw; right: 6%; top: 8%; }
+    .hc .cv.m3 { --w: 16vw; --h: 19vw; left: 3%; bottom: 7%; }
+    .hc .cv.m4 { --w: 12vw; --h: 16vw; right: 22%; bottom: 8%; }
 
-    /* Mobile */
-    .drawer { position: fixed; inset: 0; z-index: 60; padding: 24px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; }
+    .drawer { position: fixed; inset: 0; z-index: 60; padding: 20px var(--pad); background: var(--bg); display: flex; flex-direction: column; gap: 6px; }
     .drawer[hidden] { display: none; }
-    .drawer a { font: 300 30px/1.3 var(--sans); }
-    .drawer .close { align-self: flex-end; margin-bottom: 16px; }
-    @media (max-width: 1100px) {
-      html[data-nav] .side { display: none; }
-      html[data-nav] .top { display: flex; padding: 0 20px; height: 72px; }
-      html[data-nav] main { margin-left: 0; }
-      .top nav, .top .icons .search { display: none; }
+    .drawer .close { align-self: flex-end; margin-bottom: 20px; }
+    .drawer a { font: var(--head-w) 40px/1.15 var(--head); }
+
+    @media (max-width: 1000px) {
+      :root { --pad: 20px; }
+      .links, .right .hide-s { display: none; }
       .menu-btn { display: inline-flex; }
-      .hero { min-height: 0 !important; }
+      .menu-row { grid-template-columns: auto 1fr auto; }
+      .hero { min-height: 0; }
+      .stamp { width: 90vw; right: -24vw; bottom: -20vw; }
       .stage { position: relative; inset: auto; }
-      .h-variant { position: relative; inset: auto; padding: 40px 20px 56px; }
-      html[data-hero] .h-variant { display: none; }
-      html[data-hero="a"] .ha, html[data-hero="b"] .hb, html[data-hero="c"] .hc { display: flex; flex-direction: column; gap: 24px; }
-      .ha .l1, .ha .l2, .ha .c-bl, .ha .c-tr, .hb .row, .hb .under, .hc .title { position: relative; inset: auto; transform: none; margin: 0; white-space: normal; text-align: left; }
-      .ha .c-tr { order: 0; text-align: left; } .ha .l1 { order: 1; } .ha .badge { order: 2; } .ha .cv { order: 3; } .ha .l2 { order: 4; align-self: flex-end; text-align: right; margin-top: -84px; z-index: 5; } .ha .c-bl { order: 5; }
-      .ha .cv { position: relative; left: auto; top: auto; margin: 8px auto; --w: 72vw; --h: 72vw; }
-      .ha .badge { position: relative; left: auto; top: auto; align-self: flex-end; margin: 0 6vw -64px 0; z-index: 6; width: 92px; height: 92px; }
-      .display { font-size: 46px !important; }
-      .vert { display: none; }
-      .hb .row { height: 70vw; }
-      .hb .cv.k1 { --w: 38vw; --h: 46vw; left: 0; margin-top: -23vw; } .hb .cv.k2 { --w: 34vw; --h: 38vw; left: 33%; margin-top: -19vw; } .hb .cv.k3 { --w: 38vw; --h: 46vw; left: 62%; margin-top: -23vw; }
+      html[data-hero] .h-variant { display: none; position: relative; inset: auto; padding: 32px var(--pad) 56px; }
+      html[data-hero="a"] .ha, html[data-hero="b"] .hb, html[data-hero="c"] .hc { display: flex; flex-direction: column; gap: 22px; }
+      .ha .l1, .ha .l2, .ha .c-bl, .ha .c-tr, .hb .row, .hb .under, .hc .title { position: relative; inset: auto; transform: none; white-space: normal; text-align: left; }
+      .ha .c-tr { order: 0; text-align: left; } .ha .l1 { order: 1; } .ha .badge { order: 2; } .ha .cv { order: 3; } .ha .l2 { order: 4; align-self: flex-end; text-align: right; margin-top: -72px; } .ha .c-bl { order: 5; }
+      .ha .cv { position: relative; left: auto; top: auto; margin: 8px auto; --w: 70vw; --h: 78vw; }
+      .ha .badge { position: relative; left: auto; top: auto; align-self: flex-end; margin: 0 6vw -60px 0; width: 90px; height: 90px; }
+      .hb .row { height: 72vw; }
+      .hb .cv.k1 { --w: 36vw; --h: 44vw; left: 0; margin-top: -22vw; } .hb .cv.k2 { --w: 32vw; --h: 36vw; left: 34%; margin-top: -18vw; } .hb .cv.k3 { --w: 36vw; --h: 44vw; left: 63%; margin-top: -22vw; }
       .hb .under { grid-template-columns: 1fr; }
       .hc .cv { display: none; }
-      .hc .title { padding-top: 20px; }
-      .hc .title .btns { justify-content: flex-start; }
-      .hc .title p { margin-left: 0; }
+      .hc .title .lede { margin-left: 0; } .hc .title .btns { justify-content: flex-start; }
       .note { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { .badge svg { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .badge svg { animation: none; } .roll > span { transition: none; } }
 
     /* Layout panel (sandbox tool, not part of the design) */
-    .tp-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 70; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #1E1E1E; color: #fff; font: 500 14px 'Instrument Sans', system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-    .tp { position: fixed; right: 20px; bottom: 76px; z-index: 70; width: 300px; max-height: calc(100vh - 100px); overflow: auto; background: #fff; color: #1E1E1E; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.22); padding: 18px; font: 400 13px/1.4 'Instrument Sans', system-ui, sans-serif; }
+    .tp-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 70; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #1D1C24; color: #fff; font: 500 14px var(--ui); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .tp { position: fixed; right: 20px; bottom: 76px; z-index: 70; width: 300px; max-height: calc(100vh - 100px); overflow: auto; background: #fff; color: #1D1C24; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.22); padding: 18px; font: 400 13px/1.4 var(--ui); }
     .tp[hidden] { display: none; }
     .tp h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
     .tp p { margin: 0; color: #6b6b6b; }
-    .tp fieldset { border: 0; border-top: 1px solid #E6E6E0; margin: 14px 0 0; padding: 12px 0 0; display: grid; gap: 8px; }
+    .tp fieldset { border: 0; border-top: 1px solid #E6E6EC; margin: 14px 0 0; padding: 12px 0 0; display: grid; gap: 8px; }
     .tp legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
     .tp label { display: grid; gap: 4px; }
     .tp label.row { grid-template-columns: 1fr auto; align-items: center; }
-    .tp select { height: 32px; border: 1px solid #DDDDD6; border-radius: 8px; padding: 0 8px; background: #fff; font: inherit; }
+    .tp select { height: 32px; border: 1px solid #DCDCE4; border-radius: 8px; padding: 0 8px; background: #fff; font: inherit; }
     .tp input[type=range] { width: 100%; }
     .tp output { color: #6b6b6b; font-variant-numeric: tabular-nums; }
     .tp .actions { margin-top: 16px; }
-    .tp .actions button { width: 100%; height: 36px; border: 1px solid #DDDDD6; border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+    .tp .actions button { width: 100%; height: 36px; border: 1px solid #DCDCE4; border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-a" viewBox="126 108 300 268"><path d="M 217,369 L 215,365 L 208,365 L 207,364 L 201,364 L 200,363 L 197,363 L 196,362 L 194,362 L 189,357 L 188,355 L 188,348 L 189,347 L 189,344 L 191,340 L 191,337 L 190,336 L 190,333 L 189,332 L 189,327 L 188,325 L 186,324 L 182,324 L 176,336 L 174,338 L 170,345 L 164,352 L 163,352 L 157,358 L 150,362 L 144,363 L 143,364 L 140,364 L 139,365 L 133,365 L 132,371 L 137,371 L 138,370 L 151,370 L 152,369 L 196,369 L 197,370 L 216,371 Z  M 177,318 L 174,319 L 172,321 L 168,323 L 161,323 L 158,321 L 156,321 L 152,319 L 149,319 L 148,320 L 142,320 L 141,321 L 139,321 L 138,320 L 131,320 L 131,321 L 135,325 L 135,326 L 142,332 L 149,334 L 150,335 L 157,335 L 168,329 L 168,328 L 175,322 Z  M 137,321 L 138,320 L 139,321 L 138,322 Z  M 203,314 L 203,316 L 202,317 L 202,328 L 203,329 L 203,332 L 205,335 L 205,338 L 211,348 L 212,348 L 218,353 L 225,355 L 226,356 L 237,356 L 238,355 L 246,353 L 256,348 L 256,347 L 250,346 L 248,344 L 245,343 L 237,335 L 231,332 L 224,331 L 218,328 L 216,328 L 208,320 L 206,313 L 205,312 Z  M 252,302 L 251,301 L 250,295 L 248,293 L 248,295 L 246,299 L 243,302 L 243,303 L 236,309 L 234,309 L 230,311 L 221,311 L 220,310 L 217,310 L 216,309 L 212,308 L 216,312 L 217,312 L 219,314 L 219,315 L 225,318 L 236,318 L 248,313 L 250,311 L 252,307 Z  M 168,290 L 168,292 L 167,293 L 167,300 L 168,301 L 168,303 L 169,303 L 170,305 L 173,307 L 173,308 L 176,309 L 178,311 L 181,311 L 182,312 L 190,312 L 191,311 L 193,311 L 195,309 L 196,309 L 197,307 L 198,307 L 200,303 L 196,305 L 188,305 L 187,304 L 183,304 L 182,303 L 180,303 L 173,298 L 170,293 L 170,291 Z  M 260,248 L 264,250 L 268,256 L 268,263 L 262,275 L 254,284 L 254,285 L 259,288 L 268,288 L 274,283 L 277,277 L 277,275 L 278,274 L 278,262 L 277,261 L 276,256 L 272,252 L 266,249 L 262,249 Z  M 193,235 L 193,245 L 194,246 L 194,248 L 195,250 L 196,250 L 197,252 L 202,256 L 204,256 L 205,257 L 217,257 L 221,255 L 224,252 L 224,251 L 226,250 L 226,248 L 227,247 L 227,243 L 226,242 L 225,238 L 223,236 L 221,237 L 221,243 L 220,244 L 220,247 L 216,251 L 212,251 L 211,250 L 209,250 L 206,247 L 206,245 L 205,244 L 206,241 L 210,239 L 211,237 L 211,234 L 210,232 L 209,232 L 207,230 L 199,230 L 195,232 L 195,233 Z  M 163,236 L 163,238 L 162,239 L 162,243 L 161,244 L 161,252 L 160,253 L 160,257 L 159,258 L 160,259 L 160,261 L 163,264 L 167,266 L 171,266 L 172,267 L 172,270 L 171,271 L 171,276 L 173,279 L 173,281 L 176,285 L 177,288 L 183,292 L 191,292 L 192,291 L 194,291 L 195,289 L 195,285 L 196,284 L 198,286 L 199,289 L 205,295 L 209,297 L 214,297 L 215,296 L 218,296 L 220,295 L 225,290 L 226,290 L 230,285 L 237,285 L 244,282 L 246,280 L 247,280 L 251,275 L 251,269 L 250,268 L 250,266 L 247,263 L 247,261 L 250,257 L 250,244 L 249,243 L 249,238 L 248,237 L 248,234 L 247,233 L 247,230 L 246,229 L 245,224 L 245,238 L 244,239 L 244,242 L 240,249 L 235,255 L 235,257 L 237,259 L 238,263 L 239,264 L 238,268 L 232,273 L 230,273 L 229,274 L 224,274 L 223,275 L 222,279 L 218,281 L 213,281 L 205,277 L 203,275 L 199,268 L 197,273 L 194,276 L 192,276 L 191,277 L 186,275 L 183,272 L 182,268 L 181,267 L 181,258 L 182,257 L 182,253 L 183,251 L 181,247 L 181,244 L 180,243 L 180,240 L 179,239 L 179,235 L 182,228 L 186,224 L 186,223 L 184,223 L 183,222 L 178,222 L 176,223 L 172,227 L 171,227 Z  M 186,209 L 186,211 L 185,212 L 186,213 L 187,212 L 188,213 L 197,214 L 203,217 L 205,217 L 207,219 L 211,221 L 213,221 L 213,218 L 212,217 L 212,213 L 211,211 L 208,208 L 204,206 L 200,206 L 199,205 L 192,205 L 188,207 Z  M 243,204 L 242,205 L 244,206 L 251,213 L 252,213 L 257,220 L 263,234 L 264,242 L 265,238 L 268,232 L 268,218 L 267,217 L 266,213 L 260,207 L 254,204 Z  M 212,201 L 217,206 L 217,207 L 221,211 L 223,215 L 229,222 L 232,229 L 232,232 L 234,232 L 236,229 L 236,226 L 237,225 L 237,219 L 236,218 L 235,214 L 232,211 L 232,210 L 231,210 L 230,208 L 226,205 L 220,202 L 217,202 L 216,201 L 214,202 Z  M 182,197 L 180,196 L 171,196 L 163,200 L 158,204 L 158,205 L 154,210 L 154,214 L 153,215 L 154,216 L 154,223 L 157,228 L 158,228 L 157,227 L 157,221 L 160,214 L 170,205 L 172,205 L 177,202 L 184,200 L 184,199 Z  M 190,182 L 190,190 L 192,192 L 194,192 L 195,193 L 199,193 L 200,192 L 204,192 L 205,191 L 217,191 L 229,197 L 230,199 L 231,199 L 234,202 L 232,195 L 230,193 L 229,190 L 223,184 L 214,179 L 208,178 L 207,177 L 198,177 L 197,178 L 194,178 L 192,180 L 191,180 Z  M 266,157 L 260,157 L 253,160 L 251,162 L 248,163 L 244,167 L 243,167 L 240,171 L 239,177 L 238,178 L 238,185 L 239,186 L 239,188 L 241,190 L 243,194 L 247,195 L 254,187 L 255,179 L 256,178 L 256,176 L 255,175 L 255,169 L 256,168 L 256,166 Z  M 167,143 L 168,144 L 170,143 L 171,144 L 180,144 L 181,145 L 186,145 L 187,146 L 190,146 L 194,148 L 197,148 L 205,152 L 213,158 L 213,159 L 223,169 L 223,170 L 228,176 L 225,165 L 218,151 L 217,151 L 213,147 L 207,144 L 205,144 L 201,142 L 198,142 L 197,141 L 200,139 L 204,139 L 205,140 L 212,141 L 218,144 L 227,154 L 227,159 L 228,160 L 228,164 L 229,165 L 229,170 L 230,171 L 230,175 L 231,176 L 231,178 L 231,176 L 233,172 L 233,169 L 234,168 L 234,164 L 235,163 L 235,151 L 234,150 L 234,147 L 231,141 L 221,132 L 215,131 L 214,130 L 201,130 L 200,131 L 196,131 L 195,132 L 181,136 L 179,138 L 177,138 Z  M 283,114 L 269,142 L 269,146 L 272,152 L 272,155 L 274,158 L 275,164 L 277,166 L 277,169 L 278,170 L 279,175 L 281,178 L 284,189 L 286,192 L 289,203 L 291,206 L 291,208 L 294,214 L 295,219 L 297,222 L 298,227 L 300,230 L 300,232 L 302,235 L 302,237 L 304,240 L 305,245 L 307,248 L 307,250 L 309,253 L 309,255 L 311,259 L 311,262 L 310,263 L 288,263 L 289,271 L 290,272 L 315,272 L 318,277 L 318,279 L 320,282 L 320,284 L 323,289 L 323,291 L 325,293 L 326,299 L 329,304 L 329,306 L 333,314 L 334,319 L 339,329 L 339,331 L 341,335 L 341,338 L 343,342 L 343,346 L 344,347 L 344,356 L 340,361 L 336,362 L 335,363 L 331,363 L 330,364 L 315,365 L 314,366 L 314,371 L 322,371 L 323,370 L 338,370 L 339,369 L 417,369 L 418,370 L 420,369 L 420,365 L 419,364 L 416,364 L 415,363 L 408,363 L 407,362 L 401,361 L 396,358 L 394,358 L 384,348 L 376,332 L 376,330 L 372,322 L 371,317 L 368,312 L 367,307 L 365,305 L 364,300 L 362,297 L 360,290 L 357,285 L 356,280 L 352,273 L 352,271 L 350,268 L 349,263 L 346,258 L 346,256 L 344,253 L 344,251 L 342,248 L 340,241 L 338,239 L 338,236 L 336,233 L 335,228 L 332,223 L 332,221 L 328,213 L 327,208 L 323,201 L 323,199 L 321,196 L 321,194 L 319,191 L 317,184 L 314,179 L 314,176 L 312,174 L 312,172 L 309,167 L 309,165 L 307,162 L 307,160 L 303,152 L 301,144 L 296,135 L 296,132 L 291,122 L 291,120 L 288,114 Z " fill="currentColor" fill-rule="evenodd"/></symbol>
+    <symbol id="logo-stamp" viewBox="0 0 548 549"><path d="M 290,540 L 288,542 L 288,545 L 290,547 L 293,547 L 295,545 L 295,542 L 294,540 Z M 273,540 L 270,542 L 270,546 L 274,548 L 277,545 L 277,543 L 274,540 Z M 251,542 L 251,545 L 253,547 L 256,547 L 258,546 L 258,542 L 256,540 L 253,540 Z M 308,538 L 306,540 L 307,544 L 309,545 L 312,545 L 314,541 L 312,539 L 312,538 Z M 234,538 L 233,540 L 233,543 L 235,545 L 238,545 L 240,543 L 240,540 L 238,538 Z M 326,535 L 324,537 L 325,541 L 326,542 L 330,542 L 332,539 L 331,536 L 330,535 Z M 216,535 L 215,536 L 215,541 L 217,542 L 221,541 L 222,539 L 221,536 L 220,535 Z M 198,531 L 197,532 L 197,536 L 200,538 L 203,537 L 204,535 L 203,531 Z M 346,530 L 342,533 L 342,535 L 345,538 L 349,536 L 349,532 Z M 362,525 L 360,527 L 360,530 L 362,532 L 365,532 L 367,530 L 367,527 L 365,525 Z M 179,527 L 179,530 L 181,532 L 184,532 L 186,531 L 186,527 L 185,525 L 181,525 Z M 377,520 L 377,523 L 379,525 L 382,525 L 384,524 L 384,520 L 382,518 L 379,518 Z M 164,518 L 162,520 L 162,523 L 164,525 L 168,525 L 170,521 L 167,518 Z M 396,510 L 393,513 L 393,514 L 395,517 L 398,518 L 401,515 L 401,512 L 399,510 Z M 147,510 L 145,514 L 147,517 L 150,518 L 153,514 L 150,510 Z M 412,501 L 410,503 L 410,507 L 411,508 L 415,508 L 417,506 L 417,503 L 415,501 Z M 131,501 L 129,503 L 129,506 L 131,508 L 135,508 L 137,506 L 136,502 L 134,501 Z M 427,491 L 425,493 L 425,496 L 427,498 L 431,498 L 432,497 L 432,492 L 430,491 Z M 116,491 L 114,493 L 114,496 L 116,498 L 119,498 L 121,496 L 121,493 L 119,491 Z M 441,480 L 439,484 L 441,487 L 446,487 L 447,485 L 447,482 L 446,480 Z M 101,480 L 99,482 L 99,485 L 101,487 L 105,487 L 106,486 L 106,481 L 105,480 Z M 454,469 L 454,473 L 456,475 L 459,475 L 461,473 L 461,470 L 459,468 L 456,468 Z M 87,468 L 85,471 L 86,474 L 88,475 L 92,474 L 93,473 L 93,470 L 91,468 Z M 468,455 L 467,456 L 467,460 L 469,462 L 472,462 L 474,460 L 474,456 L 472,455 Z M 74,455 L 72,458 L 73,461 L 75,462 L 79,461 L 79,456 L 78,455 Z M 62,441 L 60,443 L 61,447 L 62,448 L 66,448 L 68,445 L 67,442 L 65,441 Z M 483,440 L 479,442 L 479,446 L 481,448 L 484,448 L 486,447 L 486,442 L 485,442 Z M 491,427 L 490,428 L 490,431 L 491,433 L 496,433 L 497,431 L 497,428 L 495,426 Z M 51,426 L 49,429 L 49,431 L 53,434 L 56,432 L 56,428 L 54,426 Z M 502,411 L 500,413 L 500,415 L 502,418 L 505,418 L 507,416 L 507,413 L 505,411 Z M 41,411 L 39,413 L 39,416 L 41,418 L 44,418 L 46,416 L 46,413 L 45,411 Z M 512,394 L 509,397 L 509,400 L 511,402 L 514,402 L 517,399 L 517,398 L 514,394 Z M 33,394 L 31,395 L 30,397 L 30,400 L 32,402 L 35,402 L 37,400 L 37,397 L 36,395 Z M 519,378 L 517,380 L 517,383 L 519,385 L 523,385 L 524,384 L 524,380 L 522,378 Z M 24,378 L 22,380 L 22,383 L 24,385 L 27,385 L 29,383 L 29,380 L 27,378 Z M 526,361 L 524,363 L 524,367 L 526,368 L 530,368 L 531,367 L 531,363 L 529,361 Z M 17,361 L 15,363 L 15,366 L 17,368 L 21,368 L 23,365 L 22,364 L 22,362 L 20,361 Z M 533,343 L 532,344 L 530,344 L 530,346 L 529,347 L 532,351 L 535,350 L 537,347 L 536,345 Z M 12,343 L 10,344 L 10,349 L 14,351 L 16,350 L 17,346 L 16,344 Z M 538,325 L 534,327 L 534,331 L 536,333 L 538,333 L 541,331 L 541,327 Z M 10,325 L 8,325 L 5,328 L 6,332 L 8,333 L 11,332 L 13,330 L 13,328 Z M 217,369 L 215,365 L 208,365 L 207,364 L 201,364 L 200,363 L 197,363 L 196,362 L 194,362 L 189,357 L 188,355 L 188,348 L 189,347 L 189,344 L 191,340 L 191,337 L 190,336 L 190,333 L 189,332 L 189,327 L 188,325 L 186,324 L 182,324 L 176,336 L 174,338 L 170,345 L 164,352 L 163,352 L 157,358 L 150,362 L 144,363 L 143,364 L 140,364 L 139,365 L 133,365 L 132,371 L 137,371 L 138,370 L 151,370 L 152,369 L 196,369 L 197,370 L 216,371 Z M 177,318 L 174,319 L 172,321 L 168,323 L 161,323 L 158,321 L 156,321 L 152,319 L 149,319 L 148,320 L 142,320 L 141,321 L 139,321 L 138,320 L 131,320 L 131,321 L 135,325 L 135,326 L 142,332 L 149,334 L 150,335 L 157,335 L 168,329 L 168,328 L 175,322 Z M 137,321 L 138,320 L 139,321 L 138,322 Z M 203,314 L 203,316 L 202,317 L 202,328 L 203,329 L 203,332 L 205,335 L 205,338 L 211,348 L 212,348 L 218,353 L 225,355 L 226,356 L 237,356 L 238,355 L 246,353 L 256,348 L 256,347 L 250,346 L 248,344 L 245,343 L 237,335 L 231,332 L 224,331 L 218,328 L 216,328 L 208,320 L 206,313 L 205,312 Z M 538,308 L 537,309 L 537,313 L 538,314 L 543,314 L 544,313 L 544,309 L 541,307 Z M 7,307 L 3,308 L 2,310 L 2,312 L 6,315 L 8,314 L 8,313 L 10,311 L 10,310 L 9,310 Z M 252,302 L 251,301 L 250,295 L 248,293 L 248,295 L 246,299 L 243,302 L 243,303 L 236,309 L 234,309 L 230,311 L 221,311 L 220,310 L 217,310 L 216,309 L 212,308 L 216,312 L 217,312 L 219,314 L 219,315 L 225,318 L 236,318 L 248,313 L 250,311 L 252,307 Z M 168,290 L 168,292 L 167,293 L 167,300 L 168,301 L 168,303 L 169,303 L 170,305 L 173,307 L 173,308 L 176,309 L 178,311 L 181,311 L 182,312 L 190,312 L 191,311 L 193,311 L 195,309 L 196,309 L 197,307 L 198,307 L 200,303 L 196,305 L 188,305 L 187,304 L 183,304 L 182,303 L 180,303 L 173,298 L 170,293 L 170,291 Z M 541,289 L 539,291 L 539,295 L 540,296 L 544,296 L 546,294 L 546,291 L 544,289 Z M 2,289 L 0,293 L 2,296 L 6,296 L 7,295 L 7,290 L 6,289 Z M 542,270 L 539,273 L 539,275 L 542,278 L 544,278 L 546,277 L 547,273 L 544,270 Z M 6,271 L 4,271 L 3,270 L 0,272 L 0,276 L 2,278 L 6,277 L 7,275 Z M 539,253 L 539,258 L 540,259 L 544,259 L 546,257 L 546,254 L 544,252 L 541,252 Z M 2,252 L 0,255 L 1,256 L 0,257 L 2,259 L 6,259 L 7,258 L 7,253 L 5,252 Z M 260,248 L 264,250 L 268,256 L 268,263 L 262,275 L 254,284 L 254,285 L 259,288 L 268,288 L 274,283 L 277,277 L 277,275 L 278,274 L 278,262 L 277,261 L 276,256 L 272,252 L 266,249 L 262,249 Z M 538,234 L 537,236 L 537,239 L 539,241 L 542,241 L 544,239 L 544,236 L 542,234 Z M 4,234 L 2,236 L 2,239 L 5,241 L 7,241 L 10,238 L 9,237 L 9,235 L 8,234 Z M 193,235 L 193,245 L 194,246 L 194,248 L 195,250 L 196,250 L 197,252 L 202,256 L 204,256 L 205,257 L 217,257 L 221,255 L 224,252 L 224,251 L 226,250 L 226,248 L 227,247 L 227,243 L 226,242 L 225,238 L 223,236 L 221,237 L 221,243 L 220,244 L 220,247 L 216,251 L 212,251 L 211,250 L 209,250 L 206,247 L 206,245 L 205,244 L 206,241 L 210,239 L 211,237 L 211,234 L 210,232 L 209,232 L 207,230 L 199,230 L 195,232 L 195,233 Z M 163,236 L 163,238 L 162,239 L 162,243 L 161,244 L 161,252 L 160,253 L 160,257 L 159,258 L 160,259 L 160,261 L 163,264 L 167,266 L 171,266 L 172,267 L 172,270 L 171,271 L 171,276 L 173,279 L 173,281 L 176,285 L 177,288 L 183,292 L 191,292 L 192,291 L 194,291 L 195,289 L 195,285 L 196,284 L 198,286 L 199,289 L 205,295 L 209,297 L 214,297 L 215,296 L 218,296 L 220,295 L 225,290 L 226,290 L 230,285 L 237,285 L 244,282 L 246,280 L 247,280 L 251,275 L 251,269 L 250,268 L 250,266 L 247,263 L 247,261 L 250,257 L 250,244 L 249,243 L 249,238 L 248,237 L 248,234 L 247,233 L 247,230 L 246,229 L 245,224 L 245,238 L 244,239 L 244,242 L 240,249 L 235,255 L 235,257 L 237,259 L 238,263 L 239,264 L 238,268 L 232,273 L 230,273 L 229,274 L 224,274 L 223,275 L 222,279 L 218,281 L 213,281 L 205,277 L 203,275 L 199,268 L 197,273 L 194,276 L 192,276 L 191,277 L 186,275 L 183,272 L 182,268 L 181,267 L 181,258 L 182,257 L 182,253 L 183,251 L 181,247 L 181,244 L 180,243 L 180,240 L 179,239 L 179,235 L 182,228 L 186,224 L 186,223 L 184,223 L 183,222 L 178,222 L 176,223 L 172,227 L 171,227 Z M 535,216 L 534,217 L 534,221 L 536,223 L 539,223 L 541,221 L 541,218 L 539,216 Z M 7,216 L 5,218 L 5,219 L 7,222 L 10,223 L 13,220 L 13,218 L 10,215 Z M 186,209 L 186,211 L 185,212 L 186,213 L 187,212 L 188,213 L 197,214 L 203,217 L 205,217 L 207,219 L 211,221 L 213,221 L 213,218 L 212,217 L 212,213 L 211,211 L 208,208 L 204,206 L 200,206 L 199,205 L 192,205 L 188,207 Z M 243,204 L 242,205 L 244,206 L 251,213 L 252,213 L 257,220 L 263,234 L 264,242 L 265,238 L 268,232 L 268,218 L 267,217 L 266,213 L 260,207 L 254,204 Z M 212,201 L 217,206 L 217,207 L 221,211 L 223,215 L 229,222 L 232,229 L 232,232 L 234,232 L 236,229 L 236,226 L 237,225 L 237,219 L 236,218 L 235,214 L 232,211 L 232,210 L 231,210 L 230,208 L 226,205 L 220,202 L 217,202 L 216,201 L 214,202 Z M 531,198 L 529,202 L 530,204 L 532,205 L 536,204 L 537,202 L 536,201 L 536,199 L 535,198 Z M 12,197 L 10,199 L 10,203 L 12,205 L 15,205 L 17,203 L 17,200 L 15,198 Z M 182,197 L 180,196 L 171,196 L 163,200 L 158,204 L 158,205 L 154,210 L 154,214 L 153,215 L 154,216 L 154,223 L 157,228 L 158,228 L 157,227 L 157,221 L 160,214 L 170,205 L 172,205 L 177,202 L 184,200 L 184,199 Z M 526,180 L 524,182 L 524,185 L 525,187 L 530,187 L 531,185 L 531,182 L 529,180 Z M 18,180 L 16,181 L 15,185 L 17,187 L 20,187 L 22,186 L 23,184 L 22,183 L 22,181 Z M 190,182 L 190,190 L 192,192 L 194,192 L 195,193 L 199,193 L 200,192 L 204,192 L 205,191 L 217,191 L 229,197 L 230,199 L 231,199 L 234,202 L 232,195 L 230,193 L 229,190 L 223,184 L 214,179 L 208,178 L 207,177 L 198,177 L 197,178 L 194,178 L 192,180 L 191,180 Z M 519,163 L 517,165 L 517,168 L 519,170 L 523,170 L 524,169 L 524,165 L 522,163 Z M 24,163 L 22,165 L 22,168 L 24,170 L 28,170 L 29,168 L 29,165 L 28,163 Z M 266,157 L 260,157 L 253,160 L 251,162 L 248,163 L 244,167 L 243,167 L 240,171 L 239,177 L 238,178 L 238,185 L 239,186 L 239,188 L 241,190 L 243,194 L 247,195 L 254,187 L 255,179 L 256,178 L 256,176 L 255,175 L 255,169 L 256,168 L 256,166 Z M 512,146 L 510,147 L 509,151 L 513,154 L 515,153 L 517,150 L 515,147 Z M 31,147 L 30,148 L 30,151 L 31,153 L 36,153 L 37,152 L 37,148 L 34,146 Z M 505,130 L 503,130 L 500,132 L 500,135 L 501,137 L 503,138 L 507,136 L 507,132 Z M 167,143 L 168,144 L 170,143 L 171,144 L 180,144 L 181,145 L 186,145 L 187,146 L 190,146 L 194,148 L 197,148 L 205,152 L 213,158 L 213,159 L 223,169 L 223,170 L 228,176 L 225,165 L 218,151 L 217,151 L 213,147 L 207,144 L 205,144 L 201,142 L 198,142 L 197,141 L 200,139 L 204,139 L 205,140 L 212,141 L 218,144 L 227,154 L 227,159 L 228,160 L 228,164 L 229,165 L 229,170 L 230,171 L 230,175 L 231,176 L 231,178 L 231,176 L 233,172 L 233,169 L 234,168 L 234,164 L 235,163 L 235,151 L 234,150 L 234,147 L 231,141 L 221,132 L 215,131 L 214,130 L 201,130 L 200,131 L 196,131 L 195,132 L 181,136 L 179,138 L 177,138 Z M 41,130 L 39,132 L 39,136 L 43,138 L 45,136 L 46,136 L 46,132 L 44,130 Z M 492,115 L 490,117 L 490,120 L 492,122 L 495,122 L 497,120 L 497,117 L 496,115 Z M 49,117 L 49,120 L 51,122 L 54,122 L 56,121 L 56,116 L 55,115 L 51,115 Z M 283,114 L 269,142 L 269,146 L 272,152 L 272,155 L 274,158 L 275,164 L 277,166 L 277,169 L 278,170 L 279,175 L 281,178 L 284,189 L 286,192 L 289,203 L 291,206 L 291,208 L 294,214 L 295,219 L 297,222 L 298,227 L 300,230 L 300,232 L 302,235 L 302,237 L 304,240 L 305,245 L 307,248 L 307,250 L 309,253 L 309,255 L 311,259 L 311,262 L 310,263 L 288,263 L 289,271 L 290,272 L 315,272 L 318,277 L 318,279 L 320,282 L 320,284 L 323,289 L 323,291 L 325,293 L 326,299 L 329,304 L 329,306 L 333,314 L 334,319 L 339,329 L 339,331 L 341,335 L 341,338 L 343,342 L 343,346 L 344,347 L 344,356 L 340,361 L 336,362 L 335,363 L 331,363 L 330,364 L 315,365 L 314,366 L 314,371 L 322,371 L 323,370 L 338,370 L 339,369 L 417,369 L 418,370 L 420,369 L 420,365 L 419,364 L 416,364 L 415,363 L 408,363 L 407,362 L 401,361 L 396,358 L 394,358 L 384,348 L 376,332 L 376,330 L 372,322 L 371,317 L 368,312 L 367,307 L 365,305 L 364,300 L 362,297 L 360,290 L 357,285 L 356,280 L 352,273 L 352,271 L 350,268 L 349,263 L 346,258 L 346,256 L 344,253 L 344,251 L 342,248 L 340,241 L 338,239 L 338,236 L 336,233 L 335,228 L 332,223 L 332,221 L 328,213 L 327,208 L 323,201 L 323,199 L 321,196 L 321,194 L 319,191 L 317,184 L 314,179 L 314,176 L 312,174 L 312,172 L 309,167 L 309,165 L 307,162 L 307,160 L 303,152 L 301,144 L 296,135 L 296,132 L 291,122 L 291,120 L 288,114 Z M 481,100 L 479,102 L 479,106 L 480,107 L 485,107 L 486,105 L 486,102 L 484,100 Z M 61,101 L 60,105 L 62,107 L 66,107 L 68,104 L 67,102 L 65,100 Z M 469,86 L 467,87 L 467,89 L 466,90 L 469,94 L 471,94 L 473,92 L 474,92 L 474,88 L 472,86 Z M 75,86 L 72,89 L 72,91 L 75,94 L 77,94 L 80,90 L 77,86 Z M 460,74 L 458,73 L 455,74 L 454,75 L 454,79 L 455,80 L 459,80 L 461,78 Z M 86,74 L 85,77 L 87,80 L 91,80 L 93,78 L 92,74 L 90,73 Z M 442,61 L 440,63 L 440,66 L 441,68 L 446,68 L 447,66 L 447,63 L 444,61 Z M 101,61 L 99,63 L 99,66 L 101,68 L 105,68 L 106,67 L 106,62 L 104,61 Z M 427,50 L 425,53 L 425,55 L 429,58 L 432,56 L 432,51 L 430,50 Z M 116,50 L 114,52 L 114,56 L 115,57 L 120,57 L 121,55 L 121,52 L 119,50 Z M 411,40 L 410,42 L 410,45 L 411,47 L 415,47 L 417,45 L 417,42 L 415,40 Z M 131,40 L 129,42 L 129,45 L 131,47 L 135,47 L 137,44 L 136,41 L 135,40 Z M 395,31 L 393,35 L 395,37 L 395,38 L 399,38 L 401,36 L 401,33 L 399,31 Z M 147,31 L 145,34 L 146,35 L 146,37 L 147,38 L 150,38 L 152,37 L 153,35 L 152,32 L 151,31 Z M 379,23 L 377,26 L 377,28 L 379,30 L 382,30 L 384,29 L 384,24 L 382,23 Z M 163,23 L 162,25 L 162,28 L 164,30 L 167,30 L 169,29 L 169,24 L 167,23 Z M 366,16 L 362,16 L 362,17 L 360,18 L 360,22 L 361,23 L 364,24 L 367,22 L 367,18 Z M 181,16 L 179,18 L 179,21 L 182,24 L 183,24 L 186,22 L 186,18 L 184,16 Z M 346,10 L 344,11 L 342,14 L 343,17 L 345,18 L 349,17 L 350,15 L 349,12 Z M 200,10 L 197,12 L 197,16 L 199,18 L 202,18 L 204,16 L 204,13 L 203,11 Z M 327,6 L 324,9 L 324,11 L 327,14 L 329,14 L 332,11 L 332,9 L 331,7 Z M 217,6 L 215,8 L 215,12 L 217,14 L 219,14 L 221,13 L 222,9 L 221,7 Z M 311,3 L 307,4 L 306,6 L 306,8 L 310,11 L 314,8 L 314,6 Z M 235,3 L 233,5 L 233,9 L 234,10 L 238,10 L 240,8 L 240,6 L 238,3 Z M 293,1 L 291,1 L 288,3 L 288,7 L 291,9 L 294,8 L 295,6 L 295,3 Z M 256,1 L 252,2 L 251,3 L 251,7 L 255,9 L 258,7 L 258,3 Z M 272,0 L 272,1 L 270,2 L 270,7 L 272,8 L 275,8 L 277,5 L 277,3 L 274,0 Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+  </svg>
 
-  <!-- Nav option 1: sidebar -->
-  <aside class="side" aria-label="Site">
-    <a class="logo-box" href="#" aria-label="Artologie, home"><span class="logo-word">Artologie</span><span class="logo-sub">Cuckfield &middot; Sussex</span></a>
-    <nav class="side-nav" aria-label="Main">
-      <a href="#">Shop</a>
-      <a href="#" aria-current="page">Gallery</a>
-      <a class="sub" href="#">Paintings</a>
-      <a class="sub" href="#">Ceramics</a>
-      <a class="sub" href="#">Jewellery</a>
-      <a class="sub" href="#">Prints &amp; stationery</a>
-      <a href="#">Blog</a>
-      <a href="#">About us</a>
-      <a href="#">Contact</a>
-    </nav>
-    <div class="side-meta">
-      <div class="side-icons">
-        <button class="ib" type="button" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-        <a class="ib" href="#" aria-label="Basket, 0 items"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
+  <header class="menu">
+    <div class="menu-row">
+      <a class="mark" href="#" aria-label="Artologie, home"><svg><use href="#logo-a"/></svg></a>
+      <nav class="links cap" aria-label="Main">
+        <a href="#" data-roll>Shop</a>
+        <a href="#" data-roll aria-current="page">Gallery</a>
+        <a href="#" data-roll>Paintings</a>
+        <a href="#" data-roll>Ceramics</a>
+        <a href="#" data-roll>Jewellery</a>
+        <a href="#" data-roll>Prints &amp; stationery</a>
+        <a href="#" data-roll>Blog</a>
+        <a href="#" data-roll>About us</a>
+        <a href="#" data-roll>Contact</a>
+      </nav>
+      <div class="right cap">
+        <a class="hide-s" href="#" data-roll>Search</a>
+        <a href="#" data-roll>Basket (0)</a>
+        <button class="menu-btn cap" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
       </div>
-      <div><strong>Visit</strong>High St, Cuckfield<br>West Sussex RH17 5JU</div>
-      <div><strong>Opening hours</strong>Tue, Wed, Fri 10am&ndash;4pm<br>Thu 2&ndash;6pm &middot; Sat 10am&ndash;2pm<br>Mon by appointment</div>
-      <div><strong>Contact</strong>01444 708380<br>studio@artologie.co.uk</div>
-      <div>Facebook &middot; Instagram &middot; Pinterest</div>
     </div>
-  </aside>
-
-  <!-- Nav option 2: top bar (also the mobile header) -->
-  <header class="top">
-    <a class="logo-box" href="#" aria-label="Artologie, home"><span class="logo-word">Artologie</span><span class="logo-sub">Cuckfield &middot; Sussex</span></a>
-    <nav aria-label="Main"><a href="#">Shop</a><a href="#">Gallery</a><a href="#">Blog</a><a href="#">About us</a><a href="#">Contact</a></nav>
-    <div class="icons">
-      <button class="ib search" type="button" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-      <a class="ib" href="#" aria-label="Basket, 0 items"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
-      <button class="ib menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    <div class="brand-row">
+      <p class="wordmark">artologie</p>
+      <p class="page-name">gallery</p>
     </div>
   </header>
 
   <div class="drawer" id="drawer" hidden>
-    <button class="ib close" type="button" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <a href="#">Shop</a><a href="#">Gallery</a><a href="#">Blog</a><a href="#">About us</a><a href="#">Contact</a>
+    <button class="menu-btn cap close" type="button" style="display:inline-flex">Close</button>
+    <a href="#">Shop</a><a href="#">Gallery</a><a href="#">Paintings</a><a href="#">Ceramics</a><a href="#">Jewellery</a><a href="#">Prints &amp; stationery</a><a href="#">Blog</a><a href="#">About us</a><a href="#">Contact</a>
   </div>
 
   <main>
     <section class="hero" aria-label="Hero">
+      <div class="stamp" aria-hidden="true"><svg><use href="#logo-stamp"/></svg></div>
       <div class="stage">
 
-        <!-- A: one canvas, headline split around it -->
         <div class="h-variant ha">
           <h1 class="display l1">A great place</h1>
-          <p class="display l2" aria-hidden="false">to <em>visit</em> &amp; buy art</p>
-          <div class="cv" data-tilt="1" data-base="-6,10,0"><i class="f"><b>Featured painting</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <p class="display l2">to <em>visit</em> &amp; buy art</p>
+          <div class="cv" data-tilt data-base="-6,10,0"><i class="f"><b>Featured painting</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
           <a class="badge" href="#" aria-label="View this painting">
-            <svg viewBox="0 0 112 112" aria-hidden="true"><defs><path id="ring" d="M56,56 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text font-family="Instrument Sans, sans-serif" font-size="9" letter-spacing="2.1" fill="#1E1E1E"><textPath href="#ring">VIEW THIS PAINTING &#183; VIEW THIS PAINTING &#183;</textPath></text></svg>
+            <svg viewBox="0 0 108 108" aria-hidden="true"><defs><path id="ring" d="M54,54 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs><text font-family="Inter, sans-serif" font-weight="500" font-size="9" letter-spacing="2" fill="currentColor"><textPath href="#ring">VIEW THIS PAINTING &#183; VIEW THIS PAINTING &#183;</textPath></text></svg>
             <span aria-hidden="true">&#8599;</span>
           </a>
-          <div class="corner c-tr mono">Independent art gallery<br>Cuckfield, West Sussex</div>
-          <div class="corner c-bl">Paintings, ceramics, jewellery and prints, on Cuckfield High Street and online.
-            <div class="btns"><a class="btn fill" href="#">Shop online</a><a class="btn" href="#">Plan a visit</a></div>
-          </div>
-          <span class="vert mono">Scroll</span>
-          <div class="note" style="left:calc(50% + 130px);top:calc(50% + 150px)">3D canvas tilts with the mouse. Swap in a new featured painting each visit, or let the gallery pick.</div>
-          <div class="note" style="left:6%;top:calc(20% - 54px)">Headline split in two lines, both in front of the canvas. Text on the painting may need a light version once real art is in.</div>
+          <div class="c-tr cap">Independent art gallery<br>High St, Cuckfield</div>
+          <div class="c-bl"><p class="lede">Paintings, ceramics, jewellery and prints, in the gallery and online.</p><div class="btns"><a class="btn fill" href="#">Shop online</a><a class="btn" href="#">Plan a visit</a></div></div>
+          <div class="note" style="left:calc(52% + 130px);top:calc(50% + 160px)">Canvas tilts with the mouse. Stamp logo sits large and faint behind, bottom right.</div>
         </div>
 
-        <!-- B: three canvases in a row -->
         <div class="h-variant hb">
           <div class="row">
-            <div class="cv k1" data-tilt="1" data-base="6,28,-6"><i class="f"><b>Painting</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-            <div class="cv k2" data-tilt="1" data-base="-4,0,4"><i class="f"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-            <div class="cv k3" data-tilt="1" data-base="6,-28,6"><i class="f"><b>Prints</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+            <div class="cv k1" data-tilt data-base="6,28,-6"><i class="f"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+            <div class="cv k2" data-tilt data-base="-4,0,4"><i class="f"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+            <div class="cv k3" data-tilt data-base="6,-28,6"><i class="f"><b>Prints</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
           </div>
           <div class="under">
-            <div><p class="mono" style="margin:0 0 16px;color:var(--muted)">Independent art gallery &middot; Cuckfield</p><h1 class="display">A great place to <em>visit</em>,<br>view &amp; buy art</h1></div>
-            <div style="display:flex;gap:10px"><a class="btn fill" href="#">Shop online</a><a class="btn" href="#">Plan a visit</a></div>
+            <div><h1 class="display">A great place to <em>visit</em>,<br>view &amp; buy art</h1></div>
+            <div><p class="lede">Paintings, ceramics, jewellery and prints, in the gallery and online.</p><div class="btns"><a class="btn fill" href="#">Shop online</a><a class="btn" href="#">Plan a visit</a></div></div>
           </div>
-          <div class="note" style="left:8%;top:6%">Each canvas links to its category. Click to open, hover to bring it forward.</div>
+          <div class="note" style="left:8%;top:2%">Each canvas links to its category</div>
         </div>
 
-        <!-- C: centred title, canvases float around it -->
         <div class="h-variant hc">
-          <div class="cv m1" data-tilt="1" data-base="4,14,-4"><i class="f"><b>Painting</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-          <div class="cv m2" data-tilt="1" data-base="-6,-12,3"><i class="f"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-          <div class="cv m3" data-tilt="1" data-base="-8,18,3"><i class="f"><b>Jewellery</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-          <div class="cv m4" data-tilt="1" data-base="6,-16,-4"><i class="f"><b>Prints</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m1" data-tilt data-base="4,14,-4"><i class="f"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m2" data-tilt data-base="-6,-12,3"><i class="f"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m3" data-tilt data-base="-8,18,3"><i class="f"><b>Jewellery</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m4" data-tilt data-base="6,-16,-4"><i class="f"><b>Prints</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
           <div class="title">
-            <p class="mono" style="margin:0 0 20px;color:var(--muted)">Independent art gallery &middot; Cuckfield</p>
-            <h1 class="display">Visit, view<br><em>&amp;</em> buy art</h1>
-            <p>Paintings, ceramics, jewellery and prints, on Cuckfield High Street and online.</p>
+            <h1 class="display">Visit, view<br>&amp; <em>buy art</em></h1>
+            <p class="lede">Paintings, ceramics, jewellery and prints, in the gallery and online.</p>
             <div class="btns"><a class="btn fill" href="#">Shop online</a><a class="btn" href="#">Plan a visit</a></div>
           </div>
-          <div class="note" style="left:calc(5% + 15vw + 16px);top:8%">Canvases drift at different depths as the mouse moves</div>
         </div>
 
       </div>
     </section>
   </main>
 
-  <!-- Layout panel: sandbox only -->
   <button class="tp-toggle" type="button" aria-expanded="true" aria-controls="tp">Layout</button>
   <form class="tp" id="tp" onsubmit="return false">
     <h2>Low-fi layout</h2>
-    <p>Greys only. Styling comes once the layout is set.</p>
+    <p>Menu and type after con.creta. Pick a hero, then we style it.</p>
     <fieldset>
       <legend>Structure</legend>
-      <label>Navigation <select data-k="nav">
-        <option value="side">Sidebar, big text links (Indochine)</option>
-        <option value="top">Slim top bar</option>
-      </select></label>
       <label>Hero <select data-k="hero">
         <option value="a">A · One canvas, headline split around it</option>
         <option value="b">B · Three canvases in a row</option>
         <option value="c">C · Centred title, canvases around it</option>
       </select></label>
+      <label>Colours <select data-k="theme">
+        <option value="light">Lavender grey, dark text</option>
+        <option value="dark">Dark, lavender text (con.creta way round)</option>
+      </select></label>
+      <label>Heading font (Elgoc stand-ins) <select data-k="font">
+        <option value="fraunces-400">Fraunces</option>
+        <option value="fraunces-500">Fraunces Medium</option>
+        <option value="fraunces-300">Fraunces Light</option>
+        <option value="young">Young Serif</option>
+        <option value="gloock">Gloock</option>
+        <option value="dmserif">DM Serif Display</option>
+      </select></label>
+      <label class="row">Big wordmark under the menu <input type="checkbox" data-k="brand"></label>
       <label class="row">Show notes <input type="checkbox" data-k="notes"></label>
     </fieldset>
     <fieldset>
@@ -300,10 +278,18 @@
   <script>
   (function () {
     var root = document.documentElement;
-    var DEFAULTS = { nav: 'side', hero: 'a', notes: true, tilt: true, strength: 14, depth: 22 };
-    var KEY = 'art-lofi-v1', state = Object.assign({}, DEFAULTS);
+    var FONTS = { 'fraunces-400': ["'Fraunces'", 400], 'fraunces-500': ["'Fraunces'", 500], 'fraunces-300': ["'Fraunces'", 300], young: ["'Young Serif'", 400], gloock: ["'Gloock'", 400], dmserif: ["'DM Serif Display'", 400] };
+    var DEFAULTS = { hero: 'a', theme: 'light', font: 'fraunces-400', notes: true, brand: true, tilt: true, strength: 14, depth: 22 };
+    var KEY = 'art-lofi-v2', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
+
+    // Letter roll: split link text into characters
+    document.querySelectorAll('[data-roll]').forEach(function (a) {
+      var t = a.textContent, w = document.createElement('span'); w.className = 'roll'; w.setAttribute('aria-hidden', 'true');
+      t.split('').forEach(function (ch, i) { var s = document.createElement('span'); s.textContent = ch; s.style.setProperty('--i', i); w.appendChild(s); });
+      a.setAttribute('aria-label', t); a.textContent = ''; a.appendChild(w);
+    });
 
     function fill() {
       form.querySelectorAll('[data-k]').forEach(function (el) { var k = el.dataset.k; if (el.type === 'checkbox') el.checked = !!state[k]; else el.value = state[k]; });
@@ -311,13 +297,31 @@
       form.querySelector('[data-o="depth"]').textContent = state.depth + 'px';
     }
     function apply() {
-      root.setAttribute('data-nav', state.nav);
       root.setAttribute('data-hero', state.hero);
+      root.setAttribute('data-theme', state.theme);
       root.setAttribute('data-notes', state.notes ? 'on' : 'off');
+      root.setAttribute('data-brand', state.brand ? 'on' : 'off');
+      var f = FONTS[state.font] || FONTS['fraunces-400'];
+      root.style.setProperty('--head', f[0] + ', Georgia, serif');
+      root.style.setProperty('--head-w', f[1]);
       root.style.setProperty('--depth', state.depth + 'px');
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-      fill();
+      fill(); fitType();
     }
+
+    // Fit each headline to its space
+    var FIT = { a: 0.78, b: 0.56, c: 0.5 };
+    function fitType() {
+      ['a', 'b', 'c'].forEach(function (v) {
+        var wrap = document.querySelector('.h' + v); if (!wrap || !wrap.offsetParent) return;
+        var heads = wrap.querySelectorAll('.display'), small = matchMedia('(max-width: 1000px)').matches, widest = 0;
+        heads.forEach(function (h) { h.style.fontSize = '100px'; });
+        heads.forEach(function (h) { var r = document.createRange(); r.selectNodeContents(h); widest = Math.max(widest, r.getBoundingClientRect().width); });
+        var size = Math.max(34, Math.min(small ? 60 : 124, 100 * wrap.getBoundingClientRect().width * (small ? 0.9 : FIT[v]) / widest));
+        heads.forEach(function (h) { h.style.fontSize = size + 'px'; });
+      });
+    }
+
     form.addEventListener('input', function (e) {
       var k = e.target.dataset.k; if (!k) return;
       state[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'range' ? +e.target.value : e.target.value);
@@ -327,60 +331,32 @@
     var toggle = document.querySelector('.tp-toggle');
     toggle.addEventListener('click', function () { var open = form.hidden; form.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
     if (matchMedia('(max-width: 820px)').matches) { form.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
-    apply();
-
-
-    // Fit each headline to its space, so the real font never runs off the edge
-    var FIT = { a: 0.82, b: 0.6, c: 0.52 };
-    function fitType() {
-      ['a', 'b', 'c'].forEach(function (v) {
-        var wrap = document.querySelector('.h' + v); if (!wrap || !wrap.offsetParent) return;
-        var heads = wrap.querySelectorAll('.display'); if (!heads.length) return;
-        var small = matchMedia('(max-width: 1100px)').matches;
-        heads.forEach(function (h) { h.style.fontSize = '100px'; });
-        var widest = 0;
-        heads.forEach(function (h) { var r = document.createRange(); r.selectNodeContents(h); widest = Math.max(widest, r.getBoundingClientRect().width); });
-        var room = wrap.getBoundingClientRect().width * (small ? 0.88 : FIT[v]);
-        var size = Math.max(34, Math.min(small ? 56 : 128, 100 * room / widest));
-        heads.forEach(function (h) { h.style.setProperty('font-size', size + 'px', 'important'); });
-      });
-    }
-    var _apply = apply; apply = function () { _apply(); fitType(); };
     addEventListener('resize', fitType);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitType);
-    fitType();
+    apply();
 
-    // Mobile drawer
-    var drawer = document.getElementById('drawer'), menuBtn = document.querySelector('.menu-btn');
+    var drawer = document.getElementById('drawer'), menuBtn = document.querySelector('.menu-row .menu-btn');
     menuBtn.addEventListener('click', function () { drawer.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); drawer.querySelector('.close').focus(); });
     drawer.querySelector('.close').addEventListener('click', function () { drawer.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) drawer.querySelector('.close').click(); });
 
-    // 3D tilt: each canvas has a resting angle (data-base = x,y,z degrees) and leans towards the mouse.
-    // With no mouse (touch, or tilt off) it sways gently; reduced motion keeps it still.
+    // 3D tilt
     var cvs = [].slice.call(document.querySelectorAll('.cv[data-tilt]')).map(function (el, i) {
-      var b = el.dataset.base.split(',').map(Number);
-      return { el: el, bx: b[0], by: b[1], bz: b[2], k: 0.7 + (i % 3) * 0.2, ph: i * 1.7 };
+      var b = el.dataset.base.split(',').map(Number); return { el: el, bx: b[0], by: b[1], bz: b[2], k: 0.7 + (i % 3) * 0.2, ph: i * 1.7 };
     });
-    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var tx = 0, ty = 0, cx = 0, cy = 0, mouse = false;
-    addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      mouse = true; tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1;
-    }, { passive: true });
-    function frame(t) {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, tx = 0, ty = 0, cx = 0, cy = 0, mouse = false;
+    addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mouse = true; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+    (function frame(t) {
       var on = state.tilt && !reduce, s = state.strength;
-      var gx = on && mouse ? tx : (reduce ? 0 : Math.sin(t / 2600) * 0.35);
-      var gy = on && mouse ? ty : (reduce ? 0 : Math.cos(t / 3100) * 0.25);
+      var gx = on && mouse ? tx : (reduce ? 0 : Math.sin(t / 2600) * 0.35), gy = on && mouse ? ty : (reduce ? 0 : Math.cos(t / 3100) * 0.25);
       cx += (gx - cx) * 0.08; cy += (gy - cy) * 0.08;
       cvs.forEach(function (c) {
         if (!c.el.offsetParent) return;
-        var rx = c.bx - cy * s * c.k, ry = c.by + cx * s * c.k;
-        var lift = Math.sin(t / 2000 + c.ph) * (reduce ? 0 : 4);
-        c.el.style.transform = 'translate3d(' + (cx * -10 * c.k) + 'px,' + lift + 'px,0) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + c.bz + 'deg)';
+        var lift = reduce ? 0 : Math.sin(t / 2000 + c.ph) * 4;
+        c.el.style.transform = 'translate3d(' + (cx * -10 * c.k) + 'px,' + lift + 'px,0) rotateX(' + (c.bx - cy * s * c.k) + 'deg) rotateY(' + (c.by + cx * s * c.k) + 'deg) rotateZ(' + c.bz + 'deg)';
       });
       requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+    })(0);
   })();
   </script>
 </body>
