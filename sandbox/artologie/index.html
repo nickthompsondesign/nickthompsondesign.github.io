@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-lofi-v2')||'{}');d.setAttribute('data-hero',s.hero||'a');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-hero','a');d.setAttribute('data-theme','light');d.setAttribute('data-notes','on');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-lofi-v3')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','on');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,14 +13,15 @@
     /* Low-fi layout. Colours based on rgba(209,211,220,1); menu and type after con.creta (Elgoc + Inter).
        Fraunces stands in for Elgoc: a soft, wide serif with weight, so it reads at every size. */
     :root, html[data-theme="light"] {
-      --bg: rgb(209,211,220); --bg-2: #C4C6D1; --ink: #1D1C24; --muted: #474855; --rule: rgba(29,28,36,.28);
-      --face: #E3E4EB; --face-2: #D6D7E0; --edge: #A6A8B6; --edge-2: #8F91A0; --stamp: rgba(29,28,36,.09); --btn-ink: rgb(209,211,220);
+      --head-bg: #fff;
+      --bg: rgb(209,211,220); --bg-2: #C4C6D1; --ink: #262A4A; --muted: #4C5072; --rule: rgba(38,42,74,.22);
+      --face: #E3E4EB; --face-2: #D6D7E0; --edge: #A6A8B6; --edge-2: #8F91A0; --stamp: rgba(38,42,74,.09); --btn-ink: #fff;
     }
     html[data-theme="dark"] {
       --bg: #23222B; --bg-2: #2C2B35; --ink: rgb(209,211,220); --muted: #A4A6B4; --rule: rgba(209,211,220,.28);
-      --face: #3A3945; --face-2: #33323D; --edge: #4A4957; --edge-2: #403F4C; --stamp: rgba(209,211,220,.08); --btn-ink: #23222B;
+      --face: #3A3945; --face-2: #33323D; --edge: #4A4957; --edge-2: #403F4C; --stamp: rgba(209,211,220,.08); --btn-ink: #23222B; --head-bg: #1B1A22;
     }
-    :root { --head: 'Fraunces', Georgia, serif; --head-w: 400; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
+    :root { --head: 'Gloock', Georgia, serif; --head-w: 400; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--ui); transition: background-color .3s, color .3s; }
@@ -30,14 +31,12 @@
 
     .note { position: absolute; z-index: 30; max-width: 230px; padding: 6px 9px; border: 1px dashed var(--note); border-radius: 6px; background: rgba(255,255,255,.88); color: var(--note); font: 500 11px/1.35 var(--ui); pointer-events: none; }
     html[data-notes="off"] .note { display: none; }
-    html[data-brand="off"] .brand-row { display: none; }
-    html[data-brand="off"] .menu-row { border-bottom: 1px solid var(--rule); }
-    html[data-brand="off"] .hero { min-height: calc(100svh - 65px); }
 
     /* Menu, after con.creta: small caps links in one row, then a big wordmark with the page name on the right */
-    .menu { position: relative; z-index: 20; padding: 0 var(--pad); }
-    .menu-row { height: 64px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; }
-    .mark { display: block; width: 40px; height: 36px; color: var(--ink); }
+    .menu { position: sticky; top: 0; z-index: 20; padding: 0 var(--pad); background: var(--head-bg); border-bottom: 1px solid var(--rule); }
+    .menu-row { height: 104px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; }
+    .mark { display: block; width: 80px; height: 72px; color: var(--ink); justify-self: start; }
+    .right { justify-self: end; }
     .mark svg { width: 100%; height: 100%; display: block; }
     .links { display: flex; gap: 22px; }
     .right { display: flex; align-items: center; gap: 22px; }
@@ -54,7 +53,7 @@
     .page-name::before { content: "/ "; }
 
     /* Hero */
-    .hero { position: relative; overflow: hidden; min-height: calc(100svh - 64px - clamp(64px, 11.4vw, 176px) * .78 - 21px); }
+    .hero { position: relative; overflow: hidden; min-height: calc(100svh - 105px); }
     .stamp { position: absolute; right: -7vw; bottom: -12vw; width: min(52vw, 820px); aspect-ratio: 1; color: var(--stamp); pointer-events: none; z-index: 0; }
     .stamp svg { width: 100%; height: 100%; display: block; }
     .stage { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 45%; z-index: 1; }
@@ -111,6 +110,25 @@
     .hc .cv.m3 { --w: 16vw; --h: 19vw; left: 3%; bottom: 7%; }
     .hc .cv.m4 { --w: 12vw; --h: 16vw; right: 22%; bottom: 8%; }
 
+
+    /* Hero D: text left; work rises bottom to top on the right, like the artemis "sneak peek" strip turned upright.
+       Flat cards in different sizes, each column lined up on the centre line, steady speed, hover pauses. */
+    .hd { display: none; }
+    html[data-hero="d"] .hd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4vw; padding: 0 0 0 var(--pad); }
+    .d-copy { align-self: center; display: flex; flex-direction: column; gap: 22px; max-width: 580px; position: relative; z-index: 4; padding: 48px 0; }
+    .hd .display { font-size: clamp(48px, 5.4vw, 92px); text-wrap: balance; }
+    .d-copy .btns { margin-top: 4px; }
+    .d-art { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 var(--pad) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+    .track { display: flex; flex-direction: column; gap: 20px; animation: rise var(--dur, 70s) linear infinite; }
+    .track.t1 { align-items: flex-end; }
+    .track.t2 { align-items: flex-start; --dur: 56s; margin-top: 22vh; }
+    .d-art:hover .track { animation-play-state: paused; }
+    @keyframes rise { to { transform: translateY(calc(-50% - 10px)); } }
+    .piece { position: relative; display: block; flex: none; width: var(--wd); aspect-ratio: var(--ar); border-radius: 6px; overflow: hidden; background: var(--face); transition: transform .5s var(--ease); }
+    .piece img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+    .piece .tag { position: absolute; left: 10px; bottom: 10px; padding: 5px 8px; border-radius: 4px; background: #fff; color: var(--ink); opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s var(--ease); }
+    .piece:hover img { transform: scale(1.04); }
+    .piece:hover .tag, .piece:focus-visible .tag { opacity: 1; transform: none; }
     .drawer { position: fixed; inset: 0; z-index: 60; padding: 20px var(--pad); background: var(--bg); display: flex; flex-direction: column; gap: 6px; }
     .drawer[hidden] { display: none; }
     .drawer .close { align-self: flex-end; margin-bottom: 20px; }
@@ -120,7 +138,7 @@
       :root { --pad: 20px; }
       .links, .right .hide-s { display: none; }
       .menu-btn { display: inline-flex; }
-      .menu-row { grid-template-columns: auto 1fr auto; }
+      .menu-row { grid-template-columns: auto 1fr auto; height: 80px; } .mark { width: 60px; height: 54px; }
       .hero { min-height: 0; }
       .stamp { width: 90vw; right: -24vw; bottom: -20vw; }
       .stage { position: relative; inset: auto; }
@@ -136,8 +154,12 @@
       .hc .cv { display: none; }
       .hc .title .lede { margin-left: 0; } .hc .title .btns { justify-content: flex-start; }
       .note { display: none; }
+      html[data-hero="d"] .hd { display: flex; flex-direction: column; gap: 8px; padding: 0; }
+      .d-copy { padding: 36px var(--pad) 8px; }
+      .d-art { height: 130vw; padding: 0 var(--pad); }
+      .hd .display { font-size: 44px; }
     }
-    @media (prefers-reduced-motion: reduce) { .badge svg { animation: none; } .roll > span { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .badge svg, .track { animation: none; } .roll > span { transition: none; } }
 
     /* Layout panel (sandbox tool, not part of the design) */
     .tp-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 70; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #1D1C24; color: #fff; font: 500 14px var(--ui); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
@@ -182,10 +204,6 @@
         <button class="menu-btn cap" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
       </div>
     </div>
-    <div class="brand-row">
-      <p class="wordmark">artologie</p>
-      <p class="page-name">gallery</p>
-    </div>
   </header>
 
   <div class="drawer" id="drawer" hidden>
@@ -197,6 +215,20 @@
     <section class="hero" aria-label="Hero">
       <div class="stamp" aria-hidden="true"><svg><use href="#logo-stamp"/></svg></div>
       <div class="stage">
+
+        <div class="h-variant hd">
+          <div class="d-copy">
+            <p class="cap" style="margin:0;color:var(--muted)">Independent art gallery &middot; High St, Cuckfield</p>
+            <h1 class="display">A great place to <em>visit</em>, view &amp; buy art</h1>
+            <p class="lede">Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online. Open Tuesday to Saturday.</p>
+            <div class="btns"><a class="btn fill" href="#">Shop online</a><a class="btn" href="#">Plan a visit</a></div>
+          </div>
+          <div class="d-art" aria-label="Recent work">
+            <div class="track t1"><a class="piece" href="#" style="--wd:100%;--ar:1500/1334"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Painting</span></a><a class="piece" href="#" style="--wd:72%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Ceramics</span></a><a class="piece" href="#" style="--wd:84%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Jewellery</span></a><a class="piece" href="#" style="--wd:94%;--ar:1500/1471"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807312435/5507438986.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Painting</span></a><a class="piece" href="#" style="--wd:70%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/EE684010-5F2F-40D6-B100-138973881A1A-bbd33f2b-1920w.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Jewellery</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:100%;--ar:1500/1334"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Painting</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:72%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Ceramics</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:84%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Jewellery</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:94%;--ar:1500/1471"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807312435/5507438986.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Painting</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:70%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/EE684010-5F2F-40D6-B100-138973881A1A-bbd33f2b-1920w.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Jewellery</span></a></div>
+            <div class="track t2"><a class="piece" href="#" style="--wd:78%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5876.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Ceramics</span></a><a class="piece" href="#" style="--wd:96%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Jewellery</span></a><a class="piece" href="#" style="--wd:100%;--ar:1920/1910"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Painting</span></a><a class="piece" href="#" style="--wd:70%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5873.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Ceramics</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:78%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5876.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Ceramics</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:96%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Jewellery</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:100%;--ar:1920/1910"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Painting</span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:70%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5873.jpeg" alt="" referrerpolicy="no-referrer"><span class="tag cap">Ceramics</span></a></div>
+          </div>
+          <div class="note" style="right:var(--pad);top:24px">Work rises bottom to top at a steady pace, like the artemis strip. Two speeds, hover pauses, each piece links to its page.</div>
+        </div>
 
         <div class="h-variant ha">
           <h1 class="display l1">A great place</h1>
@@ -247,6 +279,7 @@
     <fieldset>
       <legend>Structure</legend>
       <label>Hero <select data-k="hero">
+        <option value="d">D · Text left, work drifting up on the right</option>
         <option value="a">A · One canvas, headline split around it</option>
         <option value="b">B · Three canvases in a row</option>
         <option value="c">C · Centred title, canvases around it</option>
@@ -256,14 +289,13 @@
         <option value="dark">Dark, lavender text (con.creta way round)</option>
       </select></label>
       <label>Heading font (Elgoc stand-ins) <select data-k="font">
+        <option value="gloock">Gloock</option>
         <option value="fraunces-400">Fraunces</option>
         <option value="fraunces-500">Fraunces Medium</option>
         <option value="fraunces-300">Fraunces Light</option>
         <option value="young">Young Serif</option>
-        <option value="gloock">Gloock</option>
         <option value="dmserif">DM Serif Display</option>
       </select></label>
-      <label class="row">Big wordmark under the menu <input type="checkbox" data-k="brand"></label>
       <label class="row">Show notes <input type="checkbox" data-k="notes"></label>
     </fieldset>
     <fieldset>
@@ -281,8 +313,8 @@
   (function () {
     var root = document.documentElement;
     var FONTS = { 'fraunces-400': ["'Fraunces'", 400], 'fraunces-500': ["'Fraunces'", 500], 'fraunces-300': ["'Fraunces'", 300], young: ["'Young Serif'", 400], gloock: ["'Gloock'", 400], dmserif: ["'DM Serif Display'", 400] };
-    var DEFAULTS = { hero: 'a', theme: 'light', font: 'fraunces-400', notes: true, brand: true, tilt: true, strength: 14, depth: 22 };
-    var KEY = 'art-lofi-v2', state = Object.assign({}, DEFAULTS);
+    var DEFAULTS = { hero: 'd', theme: 'light', font: 'gloock', notes: true, brand: true, tilt: true, strength: 14, depth: 22 };
+    var KEY = 'art-lofi-v3', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
 
@@ -303,7 +335,7 @@
       root.setAttribute('data-theme', state.theme);
       root.setAttribute('data-notes', state.notes ? 'on' : 'off');
       root.setAttribute('data-brand', state.brand ? 'on' : 'off');
-      var f = FONTS[state.font] || FONTS['fraunces-400'];
+      var f = FONTS[state.font] || FONTS.gloock;
       root.style.setProperty('--head', f[0] + ', Georgia, serif');
       root.style.setProperty('--head-w', f[1]);
       root.style.setProperty('--depth', state.depth + 'px');
