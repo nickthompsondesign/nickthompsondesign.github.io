@@ -73,6 +73,8 @@
     .cv > i { position: absolute; display: block; }
     .cv .f { inset: 0; background: var(--face) repeating-linear-gradient(135deg, transparent 0 14px, rgba(0,0,0,.04) 14px 15px); display: flex; align-items: flex-end; padding: 12px; }
     .cv .f b { font: 500 11px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .cv .f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cv .f b { position: relative; padding: 4px 7px; background: rgba(255,255,255,.78); color: #1D1C24; }
     .cv .l { top: 0; left: 0; width: var(--depth); height: 100%; transform-origin: left center; transform: rotateY(90deg); background: var(--edge); }
     .cv .r { top: 0; right: 0; width: var(--depth); height: 100%; transform-origin: right center; transform: rotateY(-90deg); background: var(--edge-2); }
     .cv .t { top: 0; left: 0; width: 100%; height: var(--depth); transform-origin: center top; transform: rotateX(-90deg); background: var(--face-2); }
@@ -199,7 +201,7 @@
         <div class="h-variant ha">
           <h1 class="display l1">A great place</h1>
           <p class="display l2">to <em>visit</em> &amp; buy art</p>
-          <div class="cv" data-tilt data-base="-6,10,0"><i class="f"><b>Featured painting</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv" data-tilt data-base="-6,10,0"><i class="f"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Featured painting</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
           <a class="badge" href="#" aria-label="View this painting">
             <svg viewBox="0 0 108 108" aria-hidden="true"><defs><path id="ring" d="M54,54 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs><text font-family="Inter, sans-serif" font-weight="500" font-size="9" letter-spacing="2" fill="currentColor"><textPath href="#ring">VIEW THIS PAINTING &#183; VIEW THIS PAINTING &#183;</textPath></text></svg>
             <span aria-hidden="true">&#8599;</span>
@@ -211,9 +213,9 @@
 
         <div class="h-variant hb">
           <div class="row">
-            <div class="cv k1" data-tilt data-base="6,28,-6"><i class="f"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-            <div class="cv k2" data-tilt data-base="-4,0,4"><i class="f"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-            <div class="cv k3" data-tilt data-base="6,-28,6"><i class="f"><b>Prints</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+            <div class="cv k1" data-tilt data-base="6,28,-6"><i class="f"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+            <div class="cv k2" data-tilt data-base="-4,0,4"><i class="f"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+            <div class="cv k3" data-tilt data-base="6,-28,6"><i class="f"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Jewellery</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
           </div>
           <div class="under">
             <div><h1 class="display">A great place to <em>visit</em>,<br>view &amp; buy art</h1></div>
@@ -223,10 +225,10 @@
         </div>
 
         <div class="h-variant hc">
-          <div class="cv m1" data-tilt data-base="4,14,-4"><i class="f"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-          <div class="cv m2" data-tilt data-base="-6,-12,3"><i class="f"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-          <div class="cv m3" data-tilt data-base="-8,18,3"><i class="f"><b>Jewellery</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
-          <div class="cv m4" data-tilt data-base="6,-16,-4"><i class="f"><b>Prints</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m1" data-tilt data-base="4,14,-4"><i class="f"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Ceramics</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m2" data-tilt data-base="-6,-12,3"><i class="f"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m3" data-tilt data-base="-8,18,3"><i class="f"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807312435/5507438986.jpg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Paintings</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
+          <div class="cv m4" data-tilt data-base="6,-16,-4"><i class="f"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" loading="eager" referrerpolicy="no-referrer"><b>Jewellery</b></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="bo"></i></div>
           <div class="title">
             <h1 class="display">Visit, view<br>&amp; <em>buy art</em></h1>
             <p class="lede">Paintings, ceramics, jewellery and prints, in the gallery and online.</p>
