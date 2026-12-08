@@ -19,6 +19,7 @@
       --slate: color-mix(in srgb, var(--blue) 86%, var(--paper));
       --faded: color-mix(in srgb, var(--blue) 22%, var(--white));
       --logo: 1.3;
+      --body: clamp(16px, 1.15vw, 18px); /* one size for all paragraph text */
       --white: #FFFFFF;  /* Blank Page */
       --line: color-mix(in srgb, var(--blue) 18%, transparent);
       --shadow: color-mix(in srgb, var(--blue) 45%, transparent);
@@ -38,9 +39,9 @@
     .chip { display: inline-block; padding: 2px 5px 1px; background: var(--blue); color: var(--white); font: 500 12px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
     .just { text-align: justify; hyphens: auto; }
     .indent { text-indent: 4.5em; }
-    .lead { font: 400 clamp(16px, 1.15vw, 18px)/1.55 var(--sans); }
+    .lead { font: 400 var(--body)/1.55 var(--sans); }
     .lead.just { text-align: left; hyphens: manual; }
-    .small { font-size: 14px; line-height: 1.55; max-width: 40ch; }
+    .small { font-size: var(--body); line-height: 1.55; max-width: 44ch; }
     .small.just { text-align: left; hyphens: manual; }
     .h-big { font: 400 clamp(52px, 6.6vw, 104px)/1.02 var(--serif); letter-spacing: -.025em; }
     .ring { display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none; border: 1px dashed currentColor; border-radius: 50%; transition: transform .2s var(--ease), background-color .15s ease, color .15s ease; }
@@ -92,7 +93,7 @@
     html[data-word="mark"] .hero-word { display: none; }
     .hero-copy { position: absolute; z-index: 4; left: calc(25% + var(--pad) / 2); top: calc(var(--hl-top, 104px) + (100% - var(--hl-top, 104px)) / 2); translate: -50% -50%; width: fit-content; max-width: min(740px, calc(42vw + 60px)); display: grid; gap: 36px; }
     .hero-copy h1 { font: 400 clamp(56px, 7vw, 124px)/.94 var(--serif); letter-spacing: -.025em; }
-    .hero-copy p { font: 400 clamp(16px, 1.15vw, 18px)/1.6 var(--sans); max-width: calc(40ch + 60px); }
+    .hero-copy p { font: 400 var(--body)/1.55 var(--sans); max-width: calc(40ch + 60px); }
     .hero-copy .intro-p { text-indent: 0; }
     /* Intro and Discover step in a little from the heading, so the block isn't one hard left edge */
     .hero-copy .intro-p, .hero-copy .acts, .hero-copy .hero-open { margin-left: 20px; }
@@ -205,7 +206,7 @@
     .mmenu p { font-size: 15px; line-height: 1.6; }
     .mmenu a[href^="tel"], .mmenu a[href^="mailto"] { text-decoration: underline; text-underline-offset: 3px; }
     html.menu-open .top { position: fixed; z-index: 75; }
-    .v-facts { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 16px; max-width: 46ch; font-size: 14px; line-height: 1.55; }
+    .v-facts { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 16px; max-width: 46ch; font-size: var(--body); line-height: 1.55; }
     .v-facts b { display: block; margin-bottom: 2px; font: 400 19px/1.2 var(--serif); }
     .v-map { display: block; width: 100%; height: 200px; margin-bottom: 14px; border: 0; filter: grayscale(1) contrast(1.05); }
     .v-mail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -213,7 +214,7 @@
     .quote { text-align: left; }
     .signup { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
     .su-h { font: 400 clamp(40px, 4.6vw, 76px)/1.02 var(--serif); letter-spacing: -.02em; }
-    .quote .su-p { font: 400 15px/1.55 var(--sans); letter-spacing: 0; max-width: 48ch; }
+    .quote .su-p { font: 400 var(--body)/1.55 var(--sans); letter-spacing: 0; max-width: 48ch; }
     .su-form label { display: block; margin-bottom: 8px; font-size: 15px; }
     .su-row { display: flex; gap: 10px; max-width: 560px; }
     .su-row input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--white) 55%, transparent); background: color-mix(in srgb, var(--white) 8%, transparent); color: var(--white); font: 400 16px/1 var(--sans); }
@@ -301,9 +302,9 @@
     .w-fig figcaption { margin-top: 12px; font-size: 13px; color: var(--slate); }
     .w-copy { position: relative; z-index: 1; display: grid; gap: 28px; align-content: center; justify-items: start; max-width: 560px; }
     .w-chip { background: var(--white); color: var(--blue); }
-    .w-lead { font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--sans); }
+    .w-lead { font: 400 var(--body)/1.55 var(--sans); }
     .w-lead .tag { display: inline-block; width: 6.4em; font: 500 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .75; vertical-align: .4em; }
-    .w-body { font-size: 14px; line-height: 1.6; max-width: 46ch; opacity: .92; }
+    .w-body { font-size: var(--body); line-height: 1.6; max-width: 46ch; opacity: .92; }
     .w-links { display: flex; flex-wrap: wrap; gap: 14px 34px; }
     .w-links a { display: inline-flex; align-items: center; gap: 12px; font: 400 clamp(20px, 1.5vw, 24px)/1 var(--serif); }
     .w-links a:hover .ring { background: var(--white); color: var(--blue); transform: translateX(3px); }
@@ -366,7 +367,7 @@
 
     /* About */
     .about .left { display: grid; gap: 30px; align-content: start; }
-    .about .left .small { max-width: 50ch; font-size: 14px; }
+    .about .left .small { max-width: 50ch; font-size: var(--body); }
     .about .left .lead { max-width: 30ch; }
     .about .left .lead .cap { font-size: 12px; color: var(--slate); margin-right: 3em; letter-spacing: .02em; text-transform: none; }
     .about .right { display: grid; grid-template-columns: 1fr 1.65fr; gap: 0 24px; align-content: start; padding-top: clamp(0px, 4vw, 60px); }
@@ -377,7 +378,7 @@
 
     /* Visit */
     .visit .left { display: grid; gap: 26px; align-content: start; }
-    .visit .left .small { max-width: 48ch; font-size: 14px; }
+    .visit .left .small { max-width: 48ch; font-size: var(--body); }
     .visit .cards { display: grid; gap: 14px; align-content: start; }
     .vcard { background: var(--white); padding: 14px 16px 18px; }
     .vcard .meta { display: flex; justify-content: space-between; margin-bottom: 14px; }
@@ -394,7 +395,7 @@
 
     /* Journal */
     .journal .left { display: grid; gap: 36px; align-content: start; }
-    .journal .left .small { max-width: 50ch; font-size: 14px; }
+    .journal .left .small { max-width: 50ch; font-size: var(--body); }
     .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
     .posts a { display: grid; gap: 14px; padding: 14px 16px 16px; background: var(--white); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
     .posts a:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -18px var(--shadow); }
