@@ -90,7 +90,9 @@
     .hero-copy { position: absolute; z-index: 4; left: 25%; top: 50%; translate: -50% -50%; width: fit-content; max-width: min(680px, 42vw); display: grid; gap: 36px; }
     .hero-copy h1 { font: 400 clamp(56px, 7vw, 124px)/.94 var(--serif); letter-spacing: -.025em; }
     .hero-copy p { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.6; max-width: 42ch; }
-    .hero-copy .disc { display: inline-flex; align-items: center; gap: 14px; margin-top: 10px; font: 400 22px/1 var(--serif); width: fit-content; }
+    .hero-copy .disc { display: inline-flex; align-items: center; gap: 16px; margin-top: 10px; font: 400 clamp(26px, 2vw, 32px)/1 var(--serif); width: fit-content; }
+    .hero-copy .disc .ring { width: 44px; height: 44px; }
+    .hero-copy .disc .ring svg { width: 18px; height: 18px; }
     .hero-copy .disc:hover .ring { transform: translateY(3px); background: var(--white); color: var(--blue); }
     .hero-copy .open { display: flex; gap: 8px; align-items: center; font-size: 13px; opacity: .85; }
     .hero-copy .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
@@ -115,6 +117,22 @@
     .hc .who { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 10.5px; color: var(--slate); }
     .hc .who b { font: 400 13px/1 var(--serif); color: var(--blue); }
 
+
+
+    /* Crop marks round the hero text, after the printer's marks on the stamp (as on the main sandbox) */
+    .hero-copy { padding: 44px 50px; --cm-l: 38px; --cm-c: color-mix(in srgb, var(--white) 62%, transparent); }
+    .hero-copy::after { content: ""; position: absolute; inset: 0; pointer-events: none; --o: var(--cm-l);
+      background:
+        linear-gradient(var(--cm-c), var(--cm-c)) left 0 top 0 / var(--cm-l) 1px no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) left 0 top 0 / 1px var(--cm-l) no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) right 0 top 0 / var(--cm-l) 1px no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) right 0 top 0 / 1px var(--cm-l) no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) left 0 bottom 0 / var(--cm-l) 1px no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) left 0 bottom 0 / 1px var(--cm-l) no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) right 0 bottom 0 / var(--cm-l) 1px no-repeat,
+        linear-gradient(var(--cm-c), var(--cm-c)) right 0 bottom 0 / 1px var(--cm-l) no-repeat;
+      animation: marks 1.2s var(--ease) .2s both; }
+    @keyframes marks { from { opacity: 0; inset: 18px; } }
 
     /* New in */
     .intro { display: grid; gap: 22px; align-content: start; }
@@ -253,7 +271,9 @@
       .hero-car { position: relative; left: auto; right: auto; top: auto; bottom: auto; order: 2; height: 120vw; flex: none; margin-top: 30px; padding: 0 var(--pad); gap: 14px; -webkit-mask-image: none; mask-image: none; }
       .hc-track { gap: 14px; } .hc-track.t2 { margin-top: 30vw; }
       .hero-copy { order: 1; }
-      .hero-copy { position: relative; left: auto; top: auto; translate: none; width: auto; max-width: 460px; padding: 120px var(--pad) 0; }
+      .hero-copy { position: relative; left: auto; top: auto; translate: none; width: auto; max-width: 460px; padding: 34px 26px; margin: 110px var(--pad) 0; --cm-l: 26px; }
+      .logo { font-size: 15px; }
+      .top .bag { white-space: nowrap; }
       .hero-copy h1 { font-size: 46px; }
       .grid, .kinds, .foot { grid-template-columns: 1fr; padding-left: var(--pad); padding-right: var(--pad); row-gap: 36px; }
       .grid::before { inset: 0 calc(var(--pad) / 2); background: none; }
