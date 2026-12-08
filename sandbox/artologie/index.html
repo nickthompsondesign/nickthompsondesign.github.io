@@ -968,13 +968,13 @@
     function hugText() {
       var box = document.querySelector('.hd .d-copy'); if (!box || !box.offsetParent) return;
       box.style.width = '';
-      if (!root.getAttribute('data-crop') || root.getAttribute('data-crop').indexOf('text') < 0 || matchMedia('(max-width: 1000px)').matches) return;
+      if (matchMedia('(max-width: 1000px)').matches) return;
       var left = box.getBoundingClientRect().left, cs = getComputedStyle(box), max = 0;
       [].forEach.call(box.children, function (el) {
         var rg = document.createRange(); rg.selectNodeContents(el);
         [].forEach.call(rg.getClientRects(), function (rc) { max = Math.max(max, rc.right - left); });
       });
-      if (max) box.style.width = Math.ceil(max + parseFloat(cs.paddingRight)) + 'px';
+      if (max) box.style.width = Math.ceil(max + parseFloat(cs.paddingRight) + 1) + 'px';
     }
     addEventListener('resize', hugText);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(hugText, 50); });
