@@ -162,6 +162,67 @@
     html[data-texture="hatch"][data-theme="dark"] :is(.hero, .sec, .foot)::before { filter: none; }
 
 
+    /* ---------- Heroes E, F, G ---------- */
+    html[data-hero="e"] .he, html[data-hero="f"] .hf, html[data-hero="g"] .hg { display: grid; }
+    html:is([data-hero="e"], [data-hero="f"], [data-hero="g"]) .stage { perspective: none; }
+    :is(.he, .hf, .hg) .display { font-size: calc(clamp(46px, 5vw, 86px) * var(--hsize, 1)); text-wrap: balance; }
+    html:is([data-header="centred"], [data-header="overlay"], [data-header="pill"], [data-header="labels"]) :is(.he, .hf, .hg) { padding-top: var(--hdr-cut, 92px) !important; }
+
+    /* E: one featured work in its mount with a gallery wall label. Changes every 6s, hover pauses. */
+    html[data-hero="e"] .stamp { right: auto; left: -9vw; bottom: -16vw; width: min(46vw, 760px); color: rgba(38,42,74,.075); }
+    .he { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    .he .d-copy { padding: 40px 0; }
+    .e-show { display: flex; align-items: flex-end; gap: 30px; padding: 40px var(--pad) 56px 0; justify-self: center; }
+    .e-frame { --fh: min(60vh, 560px); position: relative; display: block; height: var(--fh); width: calc(var(--fh) * var(--ar, .8)); transition: width .7s var(--ease); flex: none; }
+    .e-frame .e-img { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .e-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03); transition: opacity .8s ease, transform 1.4s var(--ease); }
+    .e-frame img.on { opacity: 1; transform: none; }
+    .e-label { width: 210px; flex: none; display: grid; gap: 6px; padding: 16px 16px 14px; background: var(--head-bg); box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 8px 20px -8px rgba(38,42,74,.2); font: var(--body-w) 13px/1.4 var(--body); color: var(--muted); }
+    .e-label .e-n { font: 400 10px/1 var(--nav); letter-spacing: .1em; }
+    .e-label .e-t { font: var(--head-w) 24px/1.08 var(--head); font-style: italic; color: var(--ink); margin: 4px 0 0; }
+    .e-label .e-a { font: var(--nav-w) 11px/1.2 var(--nav); letter-spacing: .08em; text-transform: uppercase; }
+    .e-label .e-p { font: var(--head-w) 20px/1 var(--head); color: var(--ink); margin-top: 8px; }
+    .e-label .e-buy { display: flex; gap: 14px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--rule); }
+    .e-label .e-buy a { font: var(--nav-w) 11px/1 var(--nav); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+    .e-label .e-buy a:first-child { color: var(--accent); }
+    .e-dots { display: flex; gap: 6px; margin-top: 14px; }
+    .e-dots button { flex: 1; height: 14px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+    .e-dots button::before, .e-dots button::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--rule); }
+    .e-dots button::after { background: var(--ink); transform: scaleX(0); transform-origin: left; }
+    .e-dots button.on::after { animation: e-prog var(--e-dur, 6s) linear forwards; }
+    .he.paused .e-dots button.on::after { animation-play-state: paused; }
+    @keyframes e-prog { to { transform: scaleX(1); } }
+
+    /* F: salon hang. Mounted works cover the wall around a paper card; they drift a little with the mouse. */
+    html[data-hero="f"] .stamp { display: none; }
+    .hf { place-items: center; }
+    .f-wall { position: absolute; inset: 0; }
+    html:is([data-header="centred"], [data-header="overlay"], [data-header="pill"], [data-header="labels"]) .f-wall { top: calc(var(--hdr-cut, 92px) + 10px); bottom: 10px; }
+    .f-item { position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: var(--ar); display: block; transition: translate .9s cubic-bezier(.2,.7,.2,1), box-shadow .45s var(--ease); opacity: 0; animation: f-in .9s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms + 150ms); }
+    .f-item.mount { padding: clamp(7px, .8vw, 12px); }
+    .f-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .f-item:hover { box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 20px 36px -10px rgba(38,42,74,.32); }
+    @keyframes f-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .f-card { position: relative; z-index: 4; display: grid; justify-items: center; gap: 20px; text-align: center; width: min(600px, 44vw); padding: 46px 48px 44px; background: var(--head-bg); box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 24px 50px -18px rgba(38,42,74,.3); }
+    .f-card .display { font-size: calc(clamp(40px, 3.9vw, 66px) * var(--hsize, 1)); }
+    .f-card .lede { max-width: 40ch; }
+    .f-card .btns { justify-content: center; margin-top: 2px; }
+
+    /* G: big type with small mounted works set into the line, opening up on load */
+    .hg { grid-template-rows: 1fr auto; padding: 0 var(--pad) 40px; }
+    .hg .display { align-self: center; font-size: calc(clamp(56px, 8.4vw, 150px) * var(--hsize, 1)); line-height: 1; max-width: 17ch; }
+    .inl { display: inline-block; vertical-align: -.04em; height: .72em; width: 0; margin: 0 .06em; padding: .07em !important; overflow: hidden; transition: width .9s var(--ease); }
+    .inl img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hg.ready .inl { width: 1.45em; }
+    .hg.ready .inl:nth-of-type(2) { transition-delay: .18s; }
+    .hg .inl:hover { width: 2.2em; }
+    .g-foot { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); align-items: end; gap: 40px; padding-top: 22px; border-top: 1px solid var(--rule); position: relative; z-index: 3; }
+    .g-foot .lede { max-width: 46ch; }
+    .g-foot .btns { margin: 0; }
+    .g-foot .g-where { justify-self: end; text-align: right; color: var(--muted); font: var(--body-w) 14px/1.5 var(--body); }
+    .g-foot .g-where b { display: block; font: var(--nav-w) 11px/1.6 var(--nav); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+
+
     /* Full-screen menu (minimal header, and mobile) */
     .drawer { position: fixed; inset: 0; z-index: 60; padding: 0 var(--pad) 32px; background: var(--bg); display: flex; flex-direction: column; overflow: auto; }
     .drawer[hidden] { display: none; }
@@ -202,7 +263,7 @@
 
     /* Crop marks, after the printer's marks on the stamp artwork. Lines sit just outside each corner. */
     :root { --cm-l: 12px; --cm-g: 6px; --cm-lt: 34px; --cm-gt: 0px; --cm-c: color-mix(in srgb, var(--ink) 45%, transparent); }
-    html[data-crop~="photos"] .piece::after,
+    html[data-crop~="photos"] :is(.piece, .e-frame)::after,
     html[data-crop~="text"] .d-copy::after,
     html[data-crop~="frame"] .stage::after {
       content: ""; position: absolute; inset: calc((var(--cm-l) + var(--cm-g)) * -1); pointer-events: none; z-index: 3;
@@ -616,6 +677,23 @@
       .d-copy { padding: 36px var(--pad) 8px; }
       .d-art { height: 130vw; padding: 0 var(--pad); }
       .hd .display { font-size: calc(44px * var(--hsize, 1)); }
+
+      html[data-hero="e"] .he, html[data-hero="f"] .hf, html[data-hero="g"] .hg { display: flex; flex-direction: column; padding-top: 73px !important; }
+      html:is([data-hero="f"], [data-hero="g"]) :is(.hf, .hg) { padding-top: 105px !important; }
+      .he { align-items: stretch; }
+      .he .d-copy { padding: 36px var(--pad) 8px; align-self: stretch; width: auto !important; max-width: none; }
+      .e-show { flex-direction: column; align-items: stretch; padding: 16px var(--pad) 48px; justify-self: auto; }
+      .e-frame { --fh: auto; width: 100%; height: auto; aspect-ratio: var(--ar, .8); }
+      .e-label { width: auto; }
+      .hf { padding: 28px var(--pad) 48px; gap: 26px; }
+      .f-wall { position: relative; inset: auto !important; order: 2; align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+      .f-item { position: relative; left: auto; top: auto; width: auto; translate: none !important; }
+      .f-item:nth-child(n+7) { display: none; }
+      .f-card { width: auto; padding: 32px 22px; }
+      .hg { padding: 36px var(--pad) 40px; gap: 32px; }
+      .hg .display { font-size: calc(46px * var(--hsize, 1)); }
+      .g-foot { grid-template-columns: 1fr; gap: 18px; }
+      .g-foot .g-where { justify-self: start; text-align: left; }
     }
     @media (prefers-reduced-motion: reduce) { .badge svg, .track, .tk-track { animation: none; } .roll > span { transition: none; } }
 
@@ -744,6 +822,48 @@
             <div class="track t2"><a class="piece" href="#" style="--wd:78%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5876.jpeg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Ceramics</span><span class="caption"><b>01</b><span><i>Ceramics</i><small class="cap">Maker name &middot; stoneware</small></span></span></a><a class="piece" href="#" style="--wd:96%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Jewellery</span><span class="caption"><b>02</b><span><i>Jewellery</i><small class="cap">Maker name &middot; silver</small></span></span></a><a class="piece" href="#" style="--wd:100%;--ar:1920/1910"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Painting</span><span class="caption"><b>03</b><span><i>Painting</i><small class="cap">Artist name &middot; oil on board</small></span></span></a><a class="piece" href="#" style="--wd:70%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5873.jpeg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Ceramics</span><span class="caption"><b>04</b><span><i>Ceramics</i><small class="cap">Maker name &middot; stoneware</small></span></span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:78%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5876.jpeg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Ceramics</span><span class="caption"><b>01</b><span><i>Ceramics</i><small class="cap">Maker name &middot; stoneware</small></span></span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:96%;--ar:1"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Jewellery</span><span class="caption"><b>02</b><span><i>Jewellery</i><small class="cap">Maker name &middot; silver</small></span></span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:100%;--ar:1920/1910"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Painting</span><span class="caption"><b>03</b><span><i>Painting</i><small class="cap">Artist name &middot; oil on board</small></span></span></a><a class="piece" href="#" aria-hidden="true" tabindex="-1" style="--wd:70%;--ar:3/4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5873.jpeg" alt="" referrerpolicy="no-referrer"><span class="open cap" aria-hidden="true">View</span><span class="tag cap">Ceramics</span><span class="caption"><b>04</b><span><i>Ceramics</i><small class="cap">Maker name &middot; stoneware</small></span></span></a></div>
           </div>
           <div class="note" style="right:var(--pad);top:24px">Work rises bottom to top at a steady pace, like the artemis strip. Two speeds, hover pauses, each piece links to its page.</div>
+        </div>
+
+        <div class="h-variant he">
+          <div class="d-copy">
+            <p class="eyebrow cap"><span class="rule" aria-hidden="true"></span><span data-txt="eyebrow"></span></p>
+            <h1 class="display" data-txt="headline">A great place to <em>visit</em>, view &amp; buy art</h1>
+            <p class="lede" data-txt="intro"></p>
+            <div class="btns"><a class="btn fill" href="#" data-txt="btn1">Shop online</a><a class="btn" href="#" data-txt="btn2">Plan a visit</a></div>
+          </div>
+          <div class="e-show">
+            <a class="e-frame mount" href="#" aria-label="View this work"><span class="e-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="Blood Oranges by Laura Darling" referrerpolicy="no-referrer" class="on"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="A Walk to the Beacon by Grant Dejonge" referrerpolicy="no-referrer"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="Return of the Flower Moon by Nichola Campbell" referrerpolicy="no-referrer"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" referrerpolicy="no-referrer"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="Hastings by Ruth Waters" referrerpolicy="no-referrer"></span></a>
+            <div class="e-label" aria-live="polite">
+              <span class="e-n">01 / 05 &middot; New in</span>
+              <p class="e-t">Blood Oranges</p>
+              <span class="e-a">Laura Darling</span>
+              <span class="e-p">£380</span>
+              <span class="e-buy"><a href="#">Buy online</a><a href="#">Details</a></span>
+              <div class="e-dots"><button type="button" aria-label="Show work 1" class="on"></button><button type="button" aria-label="Show work 2"></button><button type="button" aria-label="Show work 3"></button><button type="button" aria-label="Show work 4"></button><button type="button" aria-label="Show work 5"></button></div>
+            </div>
+          </div>
+          <div class="note" style="right:var(--pad);top:110px">One featured work at a time with a gallery wall label: title, artist, price, buy. Changes every 6 seconds, hover pauses, bars jump.</div>
+        </div>
+
+        <div class="h-variant hf">
+          <div class="f-wall" aria-hidden="true"><a class="f-item mount" href="#" tabindex="-1" style="--i:0;--x:3%;--y:8%;--w:11vw;--ar:3/4" data-depth="0.4"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:1;--x:16%;--y:4%;--w:8vw;--ar:1" data-depth="0.9"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:2;--x:2%;--y:50%;--w:10vw;--ar:1500/1334" data-depth="1.4"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:3;--x:15%;--y:33%;--w:9vw;--ar:1" data-depth="0.7"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:4;--x:11%;--y:68%;--w:12vw;--ar:5/4" data-depth="1.1"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:5;--x:36%;--y:3%;--w:7vw;--ar:1" data-depth="0.4"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:6;--x:57%;--y:80%;--w:6vw;--ar:3/4" data-depth="0.9"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5876.jpeg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:7;--x:74%;--y:5%;--w:10vw;--ar:1" data-depth="1.4"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:8;--x:88%;--y:12%;--w:9vw;--ar:3/4" data-depth="0.7"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:9;--x:77%;--y:38%;--w:9vw;--ar:1920/1910" data-depth="1.1"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/807330275/5507516304.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:10;--x:89%;--y:50%;--w:8vw;--ar:3/4" data-depth="0.4"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5873.jpeg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:11;--x:74%;--y:68%;--w:12vw;--ar:5/4" data-depth="0.9"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="" referrerpolicy="no-referrer"></a><a class="f-item mount" href="#" tabindex="-1" style="--i:12;--x:33%;--y:80%;--w:8vw;--ar:1" data-depth="1.4"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="" referrerpolicy="no-referrer"></a></div>
+          <div class="f-card">
+            <p class="eyebrow cap"><span class="rule" aria-hidden="true"></span><span data-txt="eyebrow"></span></p>
+            <h1 class="display" data-txt="headline">A great place to <em>visit</em>, view &amp; buy art</h1>
+            <p class="lede" data-txt="intro"></p>
+            <div class="btns"><a class="btn fill" href="#" data-txt="btn1">Shop online</a><a class="btn" href="#" data-txt="btn2">Plan a visit</a></div>
+          </div>
+          <div class="note" style="left:var(--pad);top:110px">A salon hang: the wall of the gallery, works at mixed sizes around a paper card. Works drift slightly with the mouse.</div>
+        </div>
+
+        <div class="h-variant hg">
+          <h1 class="display" data-txt="headline" data-inline>A great place to <em>visit</em>, view &amp; buy art</h1>
+          <div class="g-foot">
+            <p class="lede" data-txt="intro"></p>
+            <div class="btns"><a class="btn fill" href="#" data-txt="btn1">Shop online</a><a class="btn" href="#" data-txt="btn2">Plan a visit</a></div>
+            <p class="g-where"><b>Gallery &amp; studio</b>No. 18 High St, Cuckfield</p>
+          </div>
+          <div class="note" style="right:var(--pad);top:110px">Type-led. Two small mounted works sit inside the headline and open up on load; hover widens them.</div>
         </div>
 
         <div class="h-variant ha">
@@ -897,6 +1017,9 @@
         <option value="a">A · One canvas, headline split around it</option>
         <option value="b">B · Three canvases in a row</option>
         <option value="c">C · Centred title, canvases around it</option>
+        <option value="e">E · Featured work with a gallery label (shop-led)</option>
+        <option value="f">F · Salon wall around a paper card (visit-led)</option>
+        <option value="g">G · Big type with artwork set into the words</option>
       </select></label>
       <label>Header <select data-k="header">
         <option value="masthead">F · Masthead: menu on top, wordmark full width (Kombu)</option>
@@ -1212,6 +1335,7 @@
       });
       form.querySelectorAll('[data-t]').forEach(function (f) { if (document.activeElement !== f) f.value = txt[f.dataset.t]; });
       try { localStorage.setItem(TXT_KEY, JSON.stringify(txt)); } catch (e) {}
+      gInline();
       requestAnimationFrame(hugText);
     }
     form.addEventListener('input', function (e) { var k = e.target.dataset.t; if (!k) return; txt[k] = e.target.value; applyText(); });
@@ -1222,6 +1346,60 @@
       var b = this; b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy text'; }, 1500);
     });
     applyText();
+
+    // Hero G: set two small mounted works into the headline
+    function gInline() {
+      var h = document.querySelector('.hg [data-inline]'); if (!h) return;
+      var A = '<span class="inl mount" aria-hidden="true"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="" referrerpolicy="no-referrer"></span>';
+      var B = '<span class="inl mount" aria-hidden="true"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"></span>';
+      var html = h.innerHTML;
+      if (/<\/em>/.test(html)) html = html.replace(/<\/em>([,.;:]?)/, '</em>$1 ' + A);
+      else html = html.replace(/^(\S+\s+\S+)/, '$1 ' + A);
+      var i = html.lastIndexOf(' ');
+      if (i > html.lastIndexOf('</span>')) html = html.slice(0, i) + ' ' + B + html.slice(i);
+      h.innerHTML = html;
+      var wrap = h.closest('.hg'); wrap.classList.remove('ready');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('ready'); }); });
+    }
+
+    // Hero E: featured work + wall label, every 6s, hover pauses
+    (function () {
+      var root = document.querySelector('.he'); if (!root) return;
+      var W = [["Blood Oranges", "Laura Darling", "£380"], ["A Walk to the Beacon", "Grant Dejonge", "£375"], ["Return of the Flower Moon", "Nichola Campbell", "£475"], ["This Sporting Life", "Holly Bazett", "£650"], ["Hastings", "Ruth Waters", "£295"]];
+      var imgs = root.querySelectorAll('.e-frame img'), dots = root.querySelectorAll('.e-dots button'), frame = root.querySelector('.e-frame');
+      var n = 0, timer, left = 6000, started;
+      function ratio(img) { if (img.naturalWidth) frame.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(3)); }
+      imgs.forEach(function (img, i) { img.addEventListener('load', function () { if (i === n) ratio(img); }); });
+      function show(i) {
+        n = (i + W.length) % W.length;
+        imgs.forEach(function (im, k) { im.classList.toggle('on', k === n); });
+        dots.forEach(function (d, k) { d.classList.remove('on'); if (k === n) { void d.offsetWidth; d.classList.add('on'); } });
+        ratio(imgs[n]);
+        root.querySelector('.e-n').innerHTML = ('0' + (n + 1)).slice(-2) + ' / 0' + W.length + ' &middot; New in';
+        root.querySelector('.e-t').textContent = W[n][0];
+        root.querySelector('.e-a').textContent = W[n][1];
+        root.querySelector('.e-p').textContent = W[n][2];
+        left = 6000; run();
+      }
+      function run() { clearTimeout(timer); started = Date.now(); timer = setTimeout(function () { show(n + 1); }, left); }
+      dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); }); });
+      var showEl = root.querySelector('.e-show');
+      showEl.addEventListener('mouseenter', function () { clearTimeout(timer); left = Math.max(400, left - (Date.now() - started)); root.classList.add('paused'); });
+      showEl.addEventListener('mouseleave', function () { root.classList.remove('paused'); run(); });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) run();
+      ratio(imgs[0]);
+    })();
+
+    // Hero F: salon wall drifts a little with the mouse
+    (function () {
+      var hf = document.querySelector('.hf'); if (!hf || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var items = hf.querySelectorAll('.f-item');
+      document.querySelector('.hero').addEventListener('mousemove', function (e) {
+        if (!hf.offsetParent || matchMedia('(max-width: 1000px)').matches) return;
+        var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+        items.forEach(function (it) { var d = +it.dataset.depth * 18; it.style.translate = (-x * d).toFixed(1) + 'px ' + (-y * d).toFixed(1) + 'px'; });
+      });
+    })();
 
     // Shrink the hero text box to its longest line, so the crop marks sit close to the text
     function hugText() {
