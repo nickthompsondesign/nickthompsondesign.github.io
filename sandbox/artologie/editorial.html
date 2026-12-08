@@ -66,13 +66,13 @@
     .logo .wm { display: none; height: .66em; aspect-ratio: 4040 / 388; margin: .12em 0 .06em; background: currentColor; -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; }
     html[data-logoname="mark"] .logo .nm { display: none; }
     html[data-logoname="mark"] .logo .wm { display: block; }
-    .logo b small { margin-top: .3em; font: 400 .295em/1 var(--sans); letter-spacing: var(--tag-ls, .02em); white-space: nowrap; opacity: .92; }
+    .logo b small { margin-top: .4em; font: 400 calc(.415em * var(--tag-fit, 1))/1 var(--sans); letter-spacing: var(--tag-ls, .02em); margin-right: calc(var(--tag-ls, .02em) * -1); white-space: nowrap; }
     .nav { display: flex; gap: clamp(22px, 2.4vw, 40px); font: 400 clamp(15px, 1.05vw, 17px)/1 var(--sans); }
     .nav a, .top .bag { opacity: .82; transition: opacity .2s; }
     .nav a:hover, .top .bag:hover { opacity: 1; }
     .top .right { justify-self: end; display: flex; align-items: center; gap: clamp(20px, 2.2vw, 36px); }
     .top .bag { font: 400 clamp(15px, 1.05vw, 17px)/1 var(--sans); }
-    .top .open { display: flex; gap: 8px; align-items: center; font: 400 13px/1 var(--sans); opacity: .82; }
+    .top .open { display: flex; gap: 8px; align-items: center; font: 400 clamp(15px, 1.05vw, 17px)/1 var(--sans); opacity: .82; }
     .top .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
     .top .open.shut::before { background: var(--faded); }
     .bar { position: fixed; z-index: 50; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px calc(var(--pad) + 16px); background: var(--white); color: var(--blue); border-bottom: 1px solid var(--line); transform: translateY(-101%); transition: transform .5s var(--ease); }
@@ -326,7 +326,7 @@
 
   <header class="hero tex" id="top">
     <div class="top">
-      <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span><small>independent gallery &amp; studio</small></b></a>
+      <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span><small>Independent Gallery &amp; Studio</small></b></a>
       <nav class="nav" aria-label="Main"><a href="#new">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
       <span class="right"><span class="open" data-open>Open today</span><a class="bag" href="#">Basket (0).</a></span>
     </div>
@@ -500,10 +500,18 @@
       function fitLogo() {
         document.querySelectorAll('.logo b').forEach(function (b) {
           var sm = b.querySelector('small'); if (!sm) return;
-          sm.style.setProperty('--tag-ls', '0px');
+          // The tagline spans the name exactly. Spacing stays between 0 and .12em so it reads as words;
+          // if it still doesn't fit, the tagline size is nudged instead of squeezing the letters.
+          sm.style.setProperty('--tag-ls', '0px'); sm.style.setProperty('--tag-fit', '1');
           var nm = b.querySelector(root.dataset.logoname === 'mark' ? '.wm' : '.nm'), r = document.createRange(); r.selectNodeContents(nm);
-          var nameW = root.dataset.logoname === 'mark' ? nm.getBoundingClientRect().width : r.getBoundingClientRect().width, tagW = sm.getBoundingClientRect().width, n = sm.textContent.length;
-          if (nameW && tagW && n > 1) sm.style.setProperty('--tag-ls', ((nameW - tagW) / (n - 1)).toFixed(2) + 'px');
+          var nameW = root.dataset.logoname === 'mark' ? nm.getBoundingClientRect().width : r.getBoundingClientRect().width;
+          var rt = document.createRange(); rt.selectNodeContents(sm);
+          var tagW = rt.getBoundingClientRect().width, n = sm.textContent.length, fs = parseFloat(getComputedStyle(sm).fontSize);
+          if (!nameW || !tagW || n < 2) return;
+          var ls = (nameW - tagW) / (n - 1), fit = 1;
+          if (ls < 0 || ls > fs * .12) { var cap = ls < 0 ? 0 : fs * .12; fit = nameW / (tagW + cap * (n - 1)); ls = cap * fit; }
+          sm.style.setProperty('--tag-fit', fit.toFixed(4));
+          sm.style.setProperty('--tag-ls', ls.toFixed(2) + 'px');
         });
       }
       function apply() {
