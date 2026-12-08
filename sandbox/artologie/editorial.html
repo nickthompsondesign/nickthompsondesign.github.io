@@ -106,7 +106,7 @@
     .hc-track.t2 { align-items: flex-start; --dur: 52s; margin-top: 26vh; }
     .hero-car:hover .hc-track { animation-play-state: paused; }
     @keyframes up { to { transform: translateY(calc(-50% - 14px)); } }
-    .hc { flex: none; position: relative; width: var(--wd, 90%); display: block; padding: 10px 10px 12px; background: var(--white); color: var(--blue); box-shadow: 0 14px 30px -16px rgba(0,0,0,.45); transition: transform .45s var(--ease); }
+    .hc { flex: none; position: relative; width: calc(var(--wd, 90%) * var(--img, .72)); display: block; padding: 10px 10px 12px; background: var(--white); color: var(--blue); box-shadow: 0 14px 30px -16px rgba(0,0,0,.45); transition: transform .45s var(--ease); }
     .hc:hover { transform: translateY(-6px); }
     .hc .meta { position: absolute; z-index: 2; left: 18px; top: 18px; }
 
@@ -122,7 +122,7 @@
 
     /* Option: photos in one row moving right to left */
     .hc-track.t3 { display: none; }
-    html[data-car="row"] .hero-car { top: 50%; bottom: auto; height: clamp(320px, 54vh, 540px); translate: 0 -46%; display: block; padding: 0; -webkit-mask-image: none; mask-image: none; }
+    html[data-car="row"] .hero-car { top: 50%; bottom: auto; height: clamp(240px, 40vh, 400px); translate: 0 -46%; display: block; padding: 0; -webkit-mask-image: none; mask-image: none; }
     html[data-car="row"] .hc-track.t1, html[data-car="row"] .hc-track.t2 { display: none; }
     html[data-car="row"] .hc-track.t3 { display: flex; flex-direction: row; height: 100%; width: max-content; gap: 24px; animation: left 80s linear infinite; }
     html[data-car="row"] .t3 .hc { width: auto; height: 100%; aspect-ratio: 4 / 5.4; display: flex; flex-direction: column; }
@@ -135,7 +135,7 @@
     html[data-car="rows"] .hc-track.t1, html[data-car="rows"] .hc-track.t2 { flex-direction: row; height: 100%; min-height: 0; width: max-content; gap: 26px; margin: 0; animation: left var(--dur, 70s) linear infinite; }
     html[data-car="rows"] .hc-track.t1 { align-items: flex-end; }
     html[data-car="rows"] .hc-track.t2 { align-items: flex-start; --dur: 56s; margin-left: -18%; }
-    html[data-car="rows"] .hc-track .hc { width: auto; height: var(--wd, 90%); display: flex; flex-direction: column; aspect-ratio: calc(var(--ar) * .82); }
+    html[data-car="rows"] .hc-track .hc { width: auto; height: calc(var(--wd, 90%) * var(--img, .72) * 1.1); display: flex; flex-direction: column; aspect-ratio: calc(var(--ar) * .82); }
     html[data-car="rows"] .hc-track .hc .art { flex: 1; min-height: 0; aspect-ratio: auto; }
 
     /* Crop marks round the hero text, after the printer's marks on the stamp (as on the main sandbox) */
