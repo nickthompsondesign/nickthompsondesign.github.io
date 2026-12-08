@@ -141,8 +141,9 @@
 
 
     /* Option: two rows on a curved reel, after the Arc Carousel Gallery. Placed by script each frame. */
-    .hero-arc { display: none; position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: var(--hl-top, 104px); bottom: 0; overflow: hidden; perspective: 1100px;
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent); mask-image: linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent); }
+    .hero-arc { display: none; position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: var(--hl-top, 104px); bottom: 0; overflow: hidden; perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .hero-arc.dragging { cursor: grabbing; }
+    .hero-arc img { -webkit-user-drag: none; pointer-events: none; }
     html[data-car="arc"] .hero-arc { display: block; }
     html[data-car="arc"] .hero-car { display: none; }
     .arc-row { position: absolute; left: 0; right: 0; height: 50%; transform-style: preserve-3d; }
@@ -571,7 +572,7 @@
         for (var rep = 0; rep < 2; rep++) orders[ri].forEach(function (i) { var c = src[i].cloneNode(true); if (rep || ri) { c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; c.querySelector('img').alt = ''; } row.appendChild(c); cards.push(c); });
         return { el: row, cards: cards, speed: ri ? 15 : 11, off: ri * 140, pos: [], len: 0 };
       });
-      var GAP = 30, live = 1, target = 1, last = 0;
+      var GAP = 30, live = 1, target = 1, last = 0, drag = null, fling = 0;
       function measure() {
         rows.forEach(function (rw) {
           var x = 0; rw.pos = rw.cards.map(function (c) { var w = c.offsetWidth, p = x + w / 2; x += w + GAP; return p; }); rw.len = x;
@@ -579,12 +580,13 @@
       }
       function frame(t) {
         var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
-        live += (target - live) * Math.min(1, dt * 4);
+        live += ((drag ? 0 : target) - live) * Math.min(1, dt * 4);
+        fling *= Math.pow(.06, dt); if (Math.abs(fling) < 2) fling = 0;
         if (box.offsetParent) {
           var W = box.clientWidth, R = Math.max(W * .8, 320), k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--curve')) || 0;
           rows.forEach(function (rw) {
             if (!rw.len) return;
-            rw.off = (rw.off + rw.speed * dt * live) % rw.len;
+            rw.off = (rw.off + rw.speed * dt * live + (drag ? 0 : fling * dt) * (rw.speed / 13)) % rw.len;
             rw.cards.forEach(function (c, i) {
               var x = ((rw.pos[i] - rw.off) % rw.len + rw.len) % rw.len - rw.len / 2;
               var th = x / R, cl = Math.max(-1.45, Math.min(1.45, th));
@@ -596,6 +598,22 @@
         }
         requestAnimationFrame(frame);
       }
+      // Drag to spin, with a little momentum when you let go
+      box.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        drag = { x: e.clientX, lx: e.clientX, lt: performance.now(), v: 0, moved: 0 }; fling = 0;
+        box.setPointerCapture(e.pointerId); box.classList.add('dragging');
+      });
+      box.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.lx, now = performance.now();
+        drag.moved += Math.abs(dx);
+        rows.forEach(function (rw) { if (rw.len) rw.off = ((rw.off - dx * (rw.speed / 13)) % rw.len + rw.len) % rw.len; });
+        drag.v = -dx / Math.max(1, now - drag.lt) * 1000; drag.lx = e.clientX; drag.lt = now;
+      });
+      function end() { if (!drag) return; if (performance.now() - drag.lt < 80) fling = Math.max(-1800, Math.min(1800, drag.v)); box.classList.remove('dragging'); var moved = drag.moved; setTimeout(function () { drag = null; }, 0); box.dataset.moved = moved > 6 ? '1' : ''; }
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      box.addEventListener('click', function (e) { if (box.dataset.moved) { e.preventDefault(); box.dataset.moved = ''; } }, true);
       box.addEventListener('mouseenter', function () { target = 0; });
       box.addEventListener('mouseleave', function () { target = 1; });
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { target = 0; live = 0; }
