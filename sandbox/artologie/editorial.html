@@ -82,15 +82,15 @@
 
     /* Hero */
     .hero { position: relative; height: max(640px, 100svh); background: var(--blue); color: var(--white); overflow: hidden; }
-    .hero::after { content: ""; position: absolute; z-index: 1; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--hl); border-right: 1px solid var(--hl); background: linear-gradient(var(--hl), var(--hl)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--hl), var(--hl)) 0 var(--hl-top, 104px) / 100% 1px no-repeat; --hl: color-mix(in srgb, var(--paper) 16%, transparent); }
+    .hero::after { content: ""; position: absolute; z-index: 1; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--hl); border-right: 1px solid var(--hl); background: linear-gradient(var(--hl), var(--hl)) 50% var(--hl-top, 104px) / 1px 100% no-repeat, linear-gradient(var(--hl), var(--hl)) 0 var(--hl-top, 104px) / 100% 1px no-repeat; --hl: color-mix(in srgb, var(--paper) 16%, transparent); }
     .hero-word { position: absolute; left: -.075em; right: auto; bottom: -.2em; margin: 0; font: 400 var(--word-size, 22vw)/1 var(--serif); letter-spacing: -.012em; color: var(--paper); opacity: var(--word-op, .07); white-space: nowrap; pointer-events: none; user-select: none; }
     .hero-mark { position: absolute; left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); bottom: 0; aspect-ratio: 4040 / 388; translate: 0 var(--mark-crop, 14%); background: var(--paper); -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; pointer-events: none; animation: rise 1.4s var(--ease) both; display: none; }
     html[data-word="mark"] .hero-mark { display: block; }
     html[data-word="mark"] .hero-word { display: none; }
-    .hero-copy { position: absolute; z-index: 4; left: 25%; top: 50%; translate: -50% -50%; width: fit-content; max-width: min(600px, 42vw); display: grid; gap: 22px; }
-    .hero-copy h1 { font: 400 clamp(48px, 5.8vw, 100px)/.95 var(--serif); letter-spacing: -.025em; }
-    .hero-copy p { font-size: clamp(15px, 1.1vw, 17px); line-height: 1.55; max-width: 42ch; }
-    .hero-copy .disc { display: inline-flex; align-items: center; gap: 12px; margin-top: 4px; font: 400 20px/1 var(--serif); width: fit-content; }
+    .hero-copy { position: absolute; z-index: 4; left: 25%; top: 50%; translate: -50% -50%; width: fit-content; max-width: min(680px, 42vw); display: grid; gap: 36px; }
+    .hero-copy h1 { font: 400 clamp(56px, 7vw, 124px)/.94 var(--serif); letter-spacing: -.025em; }
+    .hero-copy p { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.6; max-width: 42ch; }
+    .hero-copy .disc { display: inline-flex; align-items: center; gap: 14px; margin-top: 10px; font: 400 22px/1 var(--serif); width: fit-content; }
     .hero-copy .disc:hover .ring { transform: translateY(3px); background: var(--white); color: var(--blue); }
     .hero-copy .open { display: flex; gap: 8px; align-items: center; font-size: 13px; opacity: .85; }
     .hero-copy .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
@@ -98,7 +98,7 @@
 
 
     /* Hero carousel: white cards drifting left to right across the blue, in front of the big word */
-    .hero-car { position: absolute; z-index: 3; left: 50%; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 calc(var(--pad) * 1.5) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent 13%, #000 30%, #000 70%, transparent 90%); mask-image: linear-gradient(transparent 0, transparent 13%, #000 30%, #000 70%, transparent 90%); }
+    .hero-car { position: absolute; z-index: 3; left: 50%; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 calc(var(--pad) * 1.5) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); }
     .hc-track { display: flex; flex-direction: column; gap: 28px; animation: up var(--dur, 64s) linear infinite; }
     .hc-track.t1 { align-items: flex-end; }
     .hc-track.t2 { align-items: flex-start; --dur: 52s; margin-top: 26vh; }
