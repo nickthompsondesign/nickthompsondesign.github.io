@@ -171,6 +171,24 @@
     @keyframes marks { from { opacity: 0; inset: 18px; } }
     .hero-copy::after { display: none; } /* corner marks switched off */
 
+
+    /* Shop by kind of work */
+    .kind { row-gap: clamp(40px, 4vw, 64px); }
+    .k-intro { display: grid; gap: 26px; align-content: end; justify-items: start; max-width: 44ch; justify-self: end; }
+    .k-all { display: inline-flex; align-items: center; gap: 12px; font: 400 clamp(19px, 1.4vw, 22px)/1 var(--serif); }
+    .k-all:hover .ring { background: var(--blue); color: var(--white); transform: translateX(3px); }
+    .k-grid { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+    .ktile { display: grid; padding: 12px 12px 18px; background: var(--white); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .ktile:hover { transform: translateY(-6px); box-shadow: 0 18px 36px -18px var(--shadow); }
+    .k-art { display: block; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 16px; background: var(--paper); }
+    .k-art img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+    .ktile:hover .k-art img { transform: scale(1.04); }
+    .k-empty { display: grid; place-items: center; color: var(--slate); font-size: 12px; background: var(--paper) repeating-linear-gradient(135deg, transparent 0 14px, var(--line) 14px 15px); }
+    .k-n { font-size: 10px; letter-spacing: .06em; color: var(--slate); }
+    .k-name { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; font: 400 clamp(24px, 2vw, 32px)/1.05 var(--serif); letter-spacing: -.01em; }
+    .ktile:hover .k-name .ring { background: var(--blue); color: var(--white); }
+    .k-note { margin-top: 8px; font-size: 13px; color: var(--slate); }
+
     /* New in */
     .intro { display: grid; gap: 22px; align-content: start; }
     .intro .small { margin-top: 4px; }
@@ -328,6 +346,11 @@
       .kinds .cols { grid-column: 1; grid-template-columns: 1fr; order: 1; }
       .kinds .sign { position: relative; left: auto; bottom: auto; order: 3; margin-top: 30px; }
       .about .right { padding-top: 0; }
+      .k-intro { justify-self: start; }
+      .k-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .k-name { font-size: 21px; }
+      .k-name .ring { display: none; }
+      .k-note { font-size: 12px; }
       .foot nav ul, .foot .else ul { grid-template-columns: repeat(2, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { .hc-track { animation: none !important; }  *, *::before, *::after { animation: none !important; transition: none !important; } .rv { opacity: 1; translate: none; } }
@@ -345,7 +368,7 @@
   <header class="hero tex" id="top">
     <div class="top">
       <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span><small>Independent Gallery &amp; Studio</small></b></a>
-      <nav class="nav" aria-label="Main"><a href="#new">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
+      <nav class="nav" aria-label="Main"><a href="#shop">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
       <span class="right"><span class="open" data-open>Open today</span><a class="bag" href="#">Basket (0).</a></span>
     </div>
     <p class="hero-word" aria-hidden="true">Artologie</p>
@@ -360,6 +383,15 @@
   </header>
 
   <main id="main">
+
+    <section class="grid kind" id="shop" aria-labelledby="h-kind">
+      <h2 class="h-big rv" id="h-kind">Shop by<br>kind of work.</h2>
+      <div class="k-intro rv">
+        <p class="lead indent just">Paintings, ceramics, jewellery and prints by local and British makers. Everything you see in the gallery on the High Street, you can also buy here.</p>
+        <a class="k-all" href="#">Shop everything <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+      <ul class="k-grid rv"><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">01</span><span class="k-name">Paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Original paintings by local and British artists</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">02</span><span class="k-name">Ceramics &amp; glass <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade pots, vases and glass</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">03</span><span class="k-name">Jewellery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade by independent makers</span></a></li><li><a class="ktile" href="#"><span class="k-art k-empty"><span>Photo to come</span></span><span class="k-n">04</span><span class="k-name">Prints &amp; stationery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Prints, cards and Wendy&rsquo;s own designs</span></a></li></ul>
+    </section>
 
     <section class="grid" id="new" aria-labelledby="h-new">
       <div class="intro rv">
@@ -388,25 +420,6 @@
         <a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Paul Allen</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Jax Art</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
         <div class="peek" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"><span></span></div>
       </div>
-    </section>
-
-    <section class="kinds tex" aria-labelledby="h-kinds">
-      <h2 class="skip" id="h-kinds">Shop by kind of work</h2>
-      <div class="fan">
-        <a href="#" style="--x:7%;--y:30%;--r:-90deg">Paintings <sup>/01</sup></a>
-        <a href="#" style="--x:15%;--y:30%;--r:-78deg">Original prints <sup>/02</sup></a>
-        <a href="#" style="--x:22%;--y:36%;--r:-64deg">Ceramics <sup>/03</sup></a>
-        <a href="#" style="--x:29%;--y:44%;--r:-52deg">Jewellery <sup>/04</sup></a>
-        <a href="#" style="--x:37%;--y:53%;--r:-40deg">Cards &amp; stationery <sup>/05</sup></a>
-        <a href="#" style="--x:46%;--y:62%;--r:-28deg">Local artists <sup>/06</sup></a>
-        <a href="#" style="--x:56%;--y:71%;--r:-17deg">Gifts <sup>/07</sup></a>
-        <a href="#" style="--x:68%;--y:79%;--r:-6deg">New in <sup>/08</sup></a>
-      </div>
-      <div class="cols">
-        <p class="just indent">Artologie shows work across many kinds of making rather than one: oil and watercolour, printmaking, stoneware, silver, cards and more. Everything is chosen by the gallery, from local and British makers.</p>
-        <div><p class="just indent">These kinds are a way into the collection, not a set of rules. What connects every piece is a maker we know, a careful hand, and a reason to live with it.</p><p class="just indent">Come in to buy, or just to browse. There's no white-space hush here.</p></div>
-      </div>
-      <div class="sign"><span class="a" aria-hidden="true"></span><p>An independent gallery for art you'll want to keep, on Cuckfield High Street.</p></div>
     </section>
 
     <section class="grid about" aria-labelledby="h-about">
