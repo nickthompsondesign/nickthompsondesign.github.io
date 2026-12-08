@@ -300,7 +300,7 @@
 
     /* H. centred (Kombu): wordmark centred, today's hours left, basket + Menu right; transparent until you scroll */
     :root[data-header="centred"] { --head-h: 0px; }
-    html[data-header="centred"] .menu { position: fixed; left: 0; right: 0; background: transparent; border-color: transparent; transition: background-color .35s, border-color .35s; }
+    html[data-header="centred"] .menu { position: fixed; left: 0; right: 0; background: var(--head-bg); border-color: transparent; transition: background-color .35s, border-color .35s; }
     html[data-header="centred"] .menu.scrolled { background: var(--head-bg); }
     html[data-header="centred"] .menu, html[data-header="centred"] .menu.scrolled { border-bottom-color: transparent; }
     html[data-header="centred"] .menu::after { content: ""; position: absolute; left: var(--pad); right: var(--pad); bottom: 0; height: 1px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
@@ -900,7 +900,7 @@
         <option value="tab">B · Slim bar, stamp hangs over the hero</option>
         <option value="rail">C · Side rail, menu runs vertically</option>
         <option value="labels">D · No bar: gallery wall labels</option>
-        <option value="centred">H · Centred logo, Menu button, transparent until you scroll (Kombu)</option>
+        <option value="centred">H · Centred logo, Menu button, white bar (Kombu)</option>
         <option value="slim">G · Slim bar (no ticker)</option>
         <option value="ticker">E · Slim bar with a moving ticker</option>
         </optgroup>
