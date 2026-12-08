@@ -4,11 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-lofi-v3')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','on');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v4')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','on');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Young+Serif&family=Gloock&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Young+Serif&family=Gloock&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Manrope:wght@400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Adobe Fonts: Nick's existing web projects, loaded for trying fonts out. Make one Artologie project with the final picks before launch. -->
+  <link rel="stylesheet" href="https://use.typekit.net/oqe4hjz.css">
+  <link rel="stylesheet" href="https://use.typekit.net/yln8gsw.css">
+  <link rel="stylesheet" href="https://use.typekit.net/aic7inv.css">
+  <link rel="stylesheet" href="https://use.typekit.net/wwf3qts.css">
+  <link rel="stylesheet" href="https://use.typekit.net/qll0nys.css">
+  <link rel="stylesheet" href="https://use.typekit.net/glv3zur.css">
+  <link rel="stylesheet" href="https://use.typekit.net/jfh1zqy.css">
+  <link rel="stylesheet" href="https://use.typekit.net/xux4yar.css">
+  <link rel="stylesheet" href="https://use.typekit.net/cll4cos.css">
   <style>
     /* Low-fi layout. Colours based on rgba(209,211,220,1); menu and type after con.creta (Elgoc + Inter).
        Fraunces stands in for Elgoc: a soft, wide serif with weight, so it reads at every size. */
@@ -21,13 +31,13 @@
       --bg: #23222B; --bg-2: #2C2B35; --ink: rgb(209,211,220); --muted: #A4A6B4; --rule: rgba(209,211,220,.28);
       --face: #3A3945; --face-2: #33323D; --edge: #4A4957; --edge-2: #403F4C; --stamp: rgba(209,211,220,.08); --btn-ink: #23222B; --head-bg: #1B1A22;
     }
-    :root { --head: 'Gloock', Georgia, serif; --head-w: 400; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
+    :root { --head: 'Gloock', Georgia, serif; --head-w: 400; --head-track: -0.03em; --em: 'Gloock', Georgia, serif; --em-w: 400; --em-style: italic; --body: 'Inter', system-ui, sans-serif; --body-w: 400; --nav: 'Inter', system-ui, sans-serif; --nav-w: 500; --nav-case: uppercase; --nav-size: 12px; --nav-track: .02em; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--ui); transition: background-color .3s, color .3s; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-w) 16px/1.5 var(--body); transition: background-color .3s, color .3s; }
     a { color: inherit; text-decoration: none; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-    .cap { font: 500 12px/1.2 var(--ui); letter-spacing: .02em; text-transform: uppercase; }
+    .cap { font: var(--nav-w) var(--nav-size)/1.2 var(--nav); letter-spacing: var(--nav-track); text-transform: var(--nav-case); }
 
     .note { position: absolute; z-index: 30; max-width: 230px; padding: 6px 9px; border: 1px dashed var(--note); border-radius: 6px; background: rgba(255,255,255,.88); color: var(--note); font: 500 11px/1.35 var(--ui); pointer-events: none; }
     html[data-notes="off"] .note { display: none; }
@@ -37,6 +47,17 @@
     .menu-row { height: 104px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; }
     .mark { display: block; width: 80px; height: 72px; color: var(--ink); justify-self: start; }
     .right { justify-self: end; }
+    .links { align-items: center; gap: 30px; }
+    .has-sub { position: relative; }
+    .sub-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .sub-btn svg { transition: transform .25s var(--ease); }
+    .has-sub[data-open] .sub-btn svg { transform: rotate(180deg); }
+    .sub { position: absolute; top: calc(100% + 22px); left: 50%; translate: -50% 0; min-width: 220px; padding: 10px; display: grid; background: var(--head-bg); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 18px 40px rgba(38,42,74,.12); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .2s, transform .25s var(--ease); }
+    .sub::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; }
+    .has-sub[data-open] .sub { opacity: 1; transform: none; pointer-events: auto; }
+    .sub a { padding: 9px 12px; border-radius: 6px; font: var(--body-w) 15px/1.2 var(--body); text-transform: none; letter-spacing: 0; }
+    .sub a:hover { background: var(--bg); }
+
     .mark svg { width: 100%; height: 100%; display: block; }
     .links { display: flex; gap: 22px; }
     .right { display: flex; align-items: center; gap: 22px; }
@@ -59,11 +80,11 @@
     .stage { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 45%; z-index: 1; }
     .h-variant { display: none; position: absolute; inset: 0; }
     html[data-hero="a"] .ha, html[data-hero="b"] .hb, html[data-hero="c"] .hc { display: block; }
-    .display { margin: 0; font: var(--head-w) 96px/.98 var(--head); letter-spacing: -0.03em; }
-    .display em { font-style: italic; }
-    .lede { font: 400 17px/1.5 var(--ui); color: var(--muted); max-width: 34ch; margin: 0; }
+    .display { margin: 0; font: var(--head-w) 96px/.98 var(--head); letter-spacing: var(--head-track); }
+    .display em { font-family: var(--em); font-weight: var(--em-w); font-style: var(--em-style); }
+    .lede { font: var(--body-w) 17px/1.55 var(--body); color: var(--muted); max-width: 34ch; margin: 0; }
     .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-    .btn { white-space: nowrap; display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 999px; font: 500 12px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; transition: background-color .25s, color .25s; }
+    .btn { white-space: nowrap; display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 999px; font: var(--nav-w) var(--nav-size)/1 var(--nav); letter-spacing: calc(var(--nav-track) + .02em); text-transform: var(--nav-case); transition: background-color .25s, color .25s; }
     .btn.fill { background: var(--ink); color: var(--btn-ink); }
     .btn:not(.fill):hover { background: var(--ink); color: var(--btn-ink); }
 
@@ -116,7 +137,7 @@
     .hd { display: none; }
     html[data-hero="d"] .hd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4vw; padding: 0 0 0 var(--pad); }
     .d-copy { align-self: center; display: flex; flex-direction: column; gap: 22px; max-width: 580px; position: relative; z-index: 4; padding: 48px 0; }
-    .hd .display { font-size: clamp(48px, 5.4vw, 92px); text-wrap: balance; }
+    .hd .display { font-size: calc(clamp(48px, 5.4vw, 92px) * var(--hsize, 1)); text-wrap: balance; }
     .d-copy .btns { margin-top: 4px; }
     .d-art { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 var(--pad) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
     .track { display: flex; flex-direction: column; gap: 20px; animation: rise var(--dur, 70s) linear infinite; }
@@ -164,7 +185,7 @@
       html[data-hero="d"] .hd { display: flex; flex-direction: column; gap: 8px; padding: 0; }
       .d-copy { padding: 36px var(--pad) 8px; }
       .d-art { height: 130vw; padding: 0 var(--pad); }
-      .hd .display { font-size: 44px; }
+      .hd .display { font-size: calc(44px * var(--hsize, 1)); }
     }
     @media (prefers-reduced-motion: reduce) { .badge svg, .track { animation: none; } .roll > span { transition: none; } }
 
@@ -182,6 +203,9 @@
     .tp input[type=range] { width: 100%; }
     .tp output { color: #6b6b6b; font-variant-numeric: tabular-nums; }
     .tp .actions { margin-top: 16px; }
+    .tp .tp-status { font-size: 12px; }
+    .tp pre { margin: 8px 0 0; padding: 10px; background: #F3F3F7; border-radius: 8px; white-space: pre-wrap; font-size: 11px; }
+    .tp select optgroup { font-style: normal; font-weight: 600; }
     .tp .actions button { width: 100%; height: 36px; border: 1px solid #DCDCE4; border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
   </style>
 </head>
@@ -196,11 +220,13 @@
       <a class="mark" href="#" aria-label="Artologie, home"><svg><use href="#logo-a"/></svg></a>
       <nav class="links cap" aria-label="Main">
         <a href="#" data-roll>Shop</a>
-        <a href="#" data-roll aria-current="page">Gallery</a>
-        <a href="#" data-roll>Paintings</a>
-        <a href="#" data-roll>Ceramics</a>
-        <a href="#" data-roll>Jewellery</a>
-        <a href="#" data-roll>Prints &amp; stationery</a>
+        <div class="has-sub">
+          <button type="button" class="sub-btn" aria-label="Gallery" aria-expanded="false" aria-controls="sub-gallery"><span data-roll>Gallery</span><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <div class="sub" id="sub-gallery">
+            <a href="#">All artwork</a><a href="#">Paintings</a><a href="#">Ceramics</a><a href="#">Jewellery</a><a href="#">Prints &amp; stationery</a>
+          </div>
+        </div>
+        <a href="#" data-roll>Visit</a>
         <a href="#" data-roll>Blog</a>
         <a href="#" data-roll>About us</a>
         <a href="#" data-roll>Contact</a>
@@ -215,7 +241,7 @@
 
   <div class="drawer" id="drawer" hidden>
     <button class="menu-btn cap close" type="button" style="display:inline-flex">Close</button>
-    <a href="#">Shop</a><a href="#">Gallery</a><a href="#">Paintings</a><a href="#">Ceramics</a><a href="#">Jewellery</a><a href="#">Prints &amp; stationery</a><a href="#">Blog</a><a href="#">About us</a><a href="#">Contact</a>
+    <a href="#">Shop</a><a href="#">Visit</a><a href="#">Gallery</a><a href="#">Paintings</a><a href="#">Ceramics</a><a href="#">Jewellery</a><a href="#">Prints &amp; stationery</a><a href="#">Blog</a><a href="#">About us</a><a href="#">Contact</a>
   </div>
 
   <main>
@@ -281,8 +307,8 @@
 
   <button class="tp-toggle" type="button" aria-expanded="true" aria-controls="tp">Layout</button>
   <form class="tp" id="tp" onsubmit="return false">
-    <h2>Low-fi layout</h2>
-    <p>Menu and type after con.creta. Pick a hero, then we style it.</p>
+    <h2>Design panel</h2>
+    <p>Saved in this browser. Copy the type CSS when you're happy.</p>
     <fieldset>
       <legend>Structure</legend>
       <label>Hero <select data-k="hero">
@@ -295,14 +321,6 @@
         <option value="light">Lavender grey, dark text</option>
         <option value="dark">Dark, lavender text (con.creta way round)</option>
       </select></label>
-      <label>Heading font (Elgoc stand-ins) <select data-k="font">
-        <option value="gloock">Gloock</option>
-        <option value="fraunces-400">Fraunces</option>
-        <option value="fraunces-500">Fraunces Medium</option>
-        <option value="fraunces-300">Fraunces Light</option>
-        <option value="young">Young Serif</option>
-        <option value="dmserif">DM Serif Display</option>
-      </select></label>
       <label>Background texture <select data-k="texture">
         <option value="paper">Paper grain (Kalem)</option>
         <option value="dots">Paper grain + dot grid</option>
@@ -311,6 +329,22 @@
       <label class="row">Texture strength <output data-o="tex"></output></label>
       <input type="range" data-k="tex" min="0" max="0.6" step="0.02">
       <label class="row">Show notes <input type="checkbox" data-k="notes"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Type</legend>
+      <label>Pairing <select data-k="pair" id="tp-pair"></select></label>
+      <label>Headline <select data-k="head" data-fonts="head"></select></label>
+      <label>Accent word (<em>visit</em>) <select data-k="em" data-fonts="em"></select></label>
+      <label>Body text <select data-k="body" data-fonts="body"></select></label>
+      <label>Menu and buttons <select data-k="nav" data-fonts="body"></select></label>
+      <label class="row">Menu in capitals <input type="checkbox" data-k="caps"></label>
+      <label class="row">Headline size <output data-o="hsize"></output></label>
+      <input type="range" data-k="hsize" min="0.7" max="1.3" step="0.02">
+      <label class="row">Headline spacing <output data-o="htrack"></output></label>
+      <input type="range" data-k="htrack" min="-0.06" max="0.04" step="0.005">
+      <p class="tp-status" id="tp-status"></p>
+      <div class="actions" style="margin-top:4px"><button type="button" id="tp-copy">Copy type CSS</button></div>
+      <pre id="tp-css" hidden></pre>
     </fieldset>
     <fieldset>
       <legend>3D</legend>
@@ -326,9 +360,80 @@
   <script>
   (function () {
     var root = document.documentElement;
-    var FONTS = { 'fraunces-400': ["'Fraunces'", 400], 'fraunces-500': ["'Fraunces'", 500], 'fraunces-300': ["'Fraunces'", 300], young: ["'Young Serif'", 400], gloock: ["'Gloock'", 400], dmserif: ["'DM Serif Display'", 400] };
-    var DEFAULTS = { hero: 'd', theme: 'light', font: 'gloock', notes: true, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
-    var KEY = 'art-lofi-v3', state = Object.assign({}, DEFAULTS);
+    // Font library. a = Adobe (your web projects), g = Google. it = has a real italic.
+    var SERIF = ", Georgia, serif", SANS = ", system-ui, sans-serif";
+    var FONTS = {
+      // Headlines
+      'ogg':        { n: 'Ogg', f: "'ogg'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'ogg-300':    { n: 'Ogg Light', f: "'ogg'" + SERIF, w: 300, it: 1, src: 'a', role: 'head' },
+      'ogg-text':   { n: 'Ogg Text', f: "'ogg-text'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'freight-big': { n: 'Freight Big Pro', f: "'freight-big-pro'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'freight-big-700': { n: 'Freight Big Pro Bold', f: "'freight-big-pro'" + SERIF, w: 700, it: 1, src: 'a', role: 'head' },
+      'freight-disp': { n: 'Freight Display Pro', f: "'freight-display-pro'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'freight-cmp': { n: 'Freight Big Compressed', f: "'freightbigcmp-pro'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'seasons':    { n: 'The Seasons', f: "'the-seasons'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'seasons-300': { n: 'The Seasons Light', f: "'the-seasons'" + SERIF, w: 300, it: 1, src: 'a', role: 'head' },
+      'quincy':     { n: 'Quincy CF', f: "'quincy-cf'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'quincy-300': { n: 'Quincy CF Light', f: "'quincy-cf'" + SERIF, w: 300, it: 1, src: 'a', role: 'head' },
+      'quincy-600': { n: 'Quincy CF Semibold', f: "'quincy-cf'" + SERIF, w: 600, it: 1, src: 'a', role: 'head' },
+      'kepler':     { n: 'Kepler 3 Display', f: "'kepler-3-display'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'kepler-cond': { n: 'Kepler 3 Display Condensed', f: "'kepler-3-display-cond'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'questa':     { n: 'Questa Grande', f: "'questa-grande'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'cofo':       { n: 'CoFo Raffine', f: "'cofo-raffine'" + SERIF, w: 400, it: 0, src: 'a', role: 'head' },
+      'daith-display': { n: 'Daith Display', f: "'daith-display'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'daith-big':  { n: 'Daith Big', f: "'daith-big'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
+      'posh':       { n: 'Posh (decorative)', f: "'posh'" + SERIF, w: 900, it: 1, src: 'a', role: 'head' },
+      'gloock':     { n: 'Gloock', f: "'Gloock'" + SERIF, w: 400, it: 0, src: 'g', role: 'head' },
+      'fraunces':   { n: 'Fraunces', f: "'Fraunces'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
+      'young':      { n: 'Young Serif', f: "'Young Serif'" + SERIF, w: 400, it: 0, src: 'g', role: 'head' },
+      'dmserif':    { n: 'DM Serif Display', f: "'DM Serif Display'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
+      'instrument': { n: 'Instrument Serif', f: "'Instrument Serif'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
+      'playfair':   { n: 'Playfair Display', f: "'Playfair Display'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
+      'cormorant':  { n: 'Cormorant Garamond', f: "'Cormorant Garamond'" + SERIF, w: 500, it: 1, src: 'g', role: 'head' },
+      'eb-garamond': { n: 'EB Garamond (Tinsmiths style)', f: "'EB Garamond'" + SERIF, w: 500, it: 1, src: 'g', role: 'head' },
+      // Accent only
+      'ivybodoni':  { n: 'IvyBodoni Italic', f: "'ivybodoni'" + SERIF, w: 400, it: 1, src: 'a', role: 'em' },
+      'ivybodoni-300': { n: 'IvyBodoni Light Italic', f: "'ivybodoni'" + SERIF, w: 300, it: 1, src: 'a', role: 'em' },
+      // Body and menu
+      'unica':      { n: 'Neue Haas Unica', f: "'neue-haas-unica'" + SANS, w: 400, src: 'a', role: 'body' },
+      'unica-500':  { n: 'Neue Haas Unica Medium', f: "'neue-haas-unica'" + SANS, w: 500, src: 'a', role: 'body' },
+      'aktiv':      { n: 'Aktiv Grotesk', f: "'aktiv-grotesk'" + SANS, w: 400, src: 'a', role: 'body' },
+      'halyard':    { n: 'Halyard Display Light', f: "'halyard-display'" + SANS, w: 300, src: 'a', role: 'body' },
+      'proxima':    { n: 'Proxima Nova', f: "'proxima-nova'" + SANS, w: 400, src: 'a', role: 'body' },
+      'proxima-500': { n: 'Proxima Nova Medium', f: "'proxima-nova'" + SANS, w: 500, src: 'a', role: 'body' },
+      'sofia':      { n: 'Sofia Pro Light', f: "'sofia-pro'" + SANS, w: 300, src: 'a', role: 'body' },
+      'sofia-soft': { n: 'Sofia Pro Soft Light', f: "'sofia-pro-soft'" + SANS, w: 300, src: 'a', role: 'body' },
+      'brandon':    { n: 'Brandon Grotesque', f: "'brandon-grotesque'" + SANS, w: 400, src: 'a', role: 'body' },
+      'brandon-500': { n: 'Brandon Grotesque Medium', f: "'brandon-grotesque'" + SANS, w: 500, src: 'a', role: 'body' },
+      'gibson':     { n: 'Gibson', f: "'canada-type-gibson'" + SANS, w: 400, src: 'a', role: 'body' },
+      'stolzl':     { n: 'Stolzl', f: "'stolzl'" + SANS, w: 400, src: 'a', role: 'body' },
+      'futura':     { n: 'Futura PT', f: "'futura-pt'" + SANS, w: 400, src: 'a', role: 'body' },
+      'avenir':     { n: 'Avenir LT Pro', f: "'avenir-lt-pro'" + SANS, w: 400, src: 'a', role: 'body' },
+      'freight-macro': { n: 'Freight Macro Pro (serif)', f: "'freight-macro-pro'" + SERIF, w: 400, src: 'a', role: 'body' },
+      'freight-micro': { n: 'Freight Micro Pro (serif)', f: "'freight-micro-pro'" + SERIF, w: 400, src: 'a', role: 'body' },
+      'daith-text': { n: 'Daith Text (serif)', f: "'daith-text'" + SERIF, w: 400, src: 'a', role: 'body' },
+      'baskerville': { n: 'Baskerville URW (serif)', f: "'baskerville-urw'" + SERIF, w: 400, src: 'a', role: 'body' },
+      'inter':      { n: 'Inter', f: "'Inter'" + SANS, w: 400, src: 'g', role: 'body' },
+      'inter-500':  { n: 'Inter Medium', f: "'Inter'" + SANS, w: 500, src: 'g', role: 'body' },
+      'dmsans':     { n: 'DM Sans', f: "'DM Sans'" + SANS, w: 400, src: 'g', role: 'body' },
+      'manrope':    { n: 'Manrope', f: "'Manrope'" + SANS, w: 400, src: 'g', role: 'body' },
+      'jost':       { n: 'Jost', f: "'Jost'" + SANS, w: 400, src: 'g', role: 'body' },
+      'eb-garamond-body': { n: 'EB Garamond (serif)', f: "'EB Garamond'" + SERIF, w: 400, src: 'g', role: 'body' }
+    };
+    // Ready-made pairings: headline, accent word, body, menu, menu in capitals, headline spacing
+    var PAIRS = {
+      'gallery':  { n: 'Gallery editorial: Ogg + Neue Haas Unica', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica-500', caps: true, htrack: -0.025 },
+      'craft':    { n: 'Warm craft (Tinsmiths, done better): The Seasons + Brandon', head: 'seasons', em: 'seasons', body: 'proxima', nav: 'brandon-500', caps: true, htrack: -0.015 },
+      'classic':  { n: 'Classic print: Kepler Display + IvyBodoni + Baskerville', head: 'kepler', em: 'ivybodoni', body: 'baskerville', nav: 'aktiv', caps: true, htrack: -0.02 },
+      'modern':   { n: 'Modern gallery: Freight Big + IvyBodoni + Halyard', head: 'freight-big', em: 'ivybodoni', body: 'halyard', nav: 'halyard', caps: true, htrack: -0.025 },
+      'friendly': { n: 'Soft and friendly: Quincy + Sofia Pro Soft', head: 'quincy', em: 'quincy', body: 'sofia-soft', nav: 'sofia', caps: false, htrack: -0.02 },
+      'raffine':  { n: 'Raffine + Stolzl', head: 'cofo', em: 'ogg', body: 'stolzl', nav: 'stolzl', caps: true, htrack: -0.03 },
+      'daith':    { n: 'Daith Display + Daith Text', head: 'daith-display', em: 'daith-display', body: 'daith-text', nav: 'unica-500', caps: true, htrack: -0.02 },
+      'concreta': { n: 'Current: Gloock + Inter (con.creta)', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
+      'custom':   { n: 'Custom (your own mix)' }
+    };
+    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'gallery', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica-500', caps: true, hsize: 1, htrack: -0.025, notes: true, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var KEY = 'art-design-v4', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
 
@@ -339,11 +444,30 @@
       a.setAttribute('aria-label', t); a.textContent = ''; a.appendChild(w);
     });
 
+    // Build the font menus
+    function opt(sel, id, f) { var o = document.createElement('option'); o.value = id; o.textContent = f.n; sel.appendChild(o); }
+    form.querySelectorAll('select[data-fonts]').forEach(function (sel) {
+      var role = sel.dataset.fonts;
+      [['a', 'Adobe Fonts (your projects)'], ['g', 'Google Fonts']].forEach(function (grp) {
+        var og = document.createElement('optgroup'); og.label = grp[1];
+        Object.keys(FONTS).forEach(function (id) {
+          var f = FONTS[id];
+          var ok = role === 'body' ? f.role === 'body' : role === 'head' ? f.role === 'head' : (f.role === 'em' || (f.role === 'head' && f.it));
+          if (ok && f.src === grp[0]) opt(og, id, f);
+        });
+        if (og.children.length) sel.appendChild(og);
+      });
+    });
+    var pairSel = document.getElementById('tp-pair');
+    Object.keys(PAIRS).forEach(function (id) { opt(pairSel, id, PAIRS[id]); });
+
     function fill() {
       form.querySelectorAll('[data-k]').forEach(function (el) { var k = el.dataset.k; if (el.type === 'checkbox') el.checked = !!state[k]; else el.value = state[k]; });
       form.querySelector('[data-o="strength"]').textContent = state.strength + '°';
       form.querySelector('[data-o="depth"]').textContent = state.depth + 'px';
       form.querySelector('[data-o="tex"]').textContent = Math.round(state.tex * 100) + '%';
+      form.querySelector('[data-o="hsize"]').textContent = Math.round(state.hsize * 100) + '%';
+      form.querySelector('[data-o="htrack"]').textContent = state.htrack.toFixed(3) + 'em';
     }
     function apply() {
       root.setAttribute('data-hero', state.hero);
@@ -352,13 +476,51 @@
       root.setAttribute('data-texture', state.texture);
       root.style.setProperty('--tex', state.tex);
       root.setAttribute('data-brand', state.brand ? 'on' : 'off');
-      var f = FONTS[state.font] || FONTS.gloock;
-      root.style.setProperty('--head', f[0] + ', Georgia, serif');
-      root.style.setProperty('--head-w', f[1]);
+      var h = FONTS[state.head] || FONTS.ogg, e = FONTS[state.em] || h, b = FONTS[state.body] || FONTS.unica, n = FONTS[state.nav] || b;
+      root.style.setProperty('--head', h.f); root.style.setProperty('--head-w', h.w); root.style.setProperty('--head-track', state.htrack + 'em');
+      root.style.setProperty('--em', e.f); root.style.setProperty('--em-w', e.w); root.style.setProperty('--em-style', e.it ? 'italic' : 'normal');
+      root.style.setProperty('--body', b.f); root.style.setProperty('--body-w', b.w);
+      root.style.setProperty('--nav', n.f); root.style.setProperty('--nav-w', n.w);
+      root.style.setProperty('--nav-case', state.caps ? 'uppercase' : 'none');
+      root.style.setProperty('--nav-size', state.caps ? '12px' : '15px');
+      root.style.setProperty('--nav-track', state.caps ? '.06em' : '0em');
+      root.style.setProperty('--hsize', state.hsize);
+      checkFonts([h, e, b, n]);
       root.style.setProperty('--depth', state.depth + 'px');
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
       fill(); fitType();
     }
+
+    // Say whether the chosen fonts actually loaded
+    function checkFonts(list) {
+      var st = document.getElementById('tp-status'); if (!document.fonts || !st) return;
+      Promise.all(list.map(function (f) { return document.fonts.load(f.w + ' 40px ' + f.f.split(',')[0]).catch(function () {}); })).then(function () {
+        var miss = list.filter(function (f) { return !document.fonts.check(f.w + ' 40px ' + f.f.split(',')[0]); }).map(function (f) { return f.n; });
+        st.textContent = miss.length ? 'Not loading: ' + miss.filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') : 'All fonts loaded.';
+        st.style.color = miss.length ? '#B3261E' : '#2E7D32';
+        fitType();
+      });
+    }
+    document.getElementById('tp-copy').addEventListener('click', function () {
+      var h = FONTS[state.head], e = FONTS[state.em], b = FONTS[state.body], n = FONTS[state.nav];
+      var css = '/* Artologie type: ' + (PAIRS[state.pair] || {}).n + ' */\n' +
+        'h1, .display { font-family: ' + h.f + '; font-weight: ' + h.w + '; letter-spacing: ' + state.htrack + 'em; }\n' +
+        '.display em { font-family: ' + e.f + '; font-weight: ' + e.w + '; font-style: ' + (e.it ? 'italic' : 'normal') + '; }\n' +
+        'body { font-family: ' + b.f + '; font-weight: ' + b.w + '; }\n' +
+        'nav, .btn { font-family: ' + n.f + '; font-weight: ' + n.w + '; text-transform: ' + (state.caps ? 'uppercase' : 'none') + '; }\n' +
+        '/* Adobe fonts used: ' + [h, e, b, n].filter(function (f) { return f.src === 'a'; }).map(function (f) { return f.n; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + ' */';
+      var pre = document.getElementById('tp-css'); pre.hidden = false; pre.textContent = css;
+      if (navigator.clipboard) navigator.clipboard.writeText(css).catch(function () {});
+      var btn = this; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy type CSS'; }, 1500);
+    });
+
+    // Gallery dropdown
+    var sub = document.querySelector('.has-sub'), subBtn = sub.querySelector('.sub-btn');
+    function setSub(open) { if (open) sub.setAttribute('data-open', ''); else sub.removeAttribute('data-open'); subBtn.setAttribute('aria-expanded', String(open)); }
+    subBtn.addEventListener('click', function () { setSub(!sub.hasAttribute('data-open')); });
+    if (matchMedia('(hover: hover)').matches) { sub.addEventListener('mouseenter', function () { setSub(true); }); sub.addEventListener('mouseleave', function () { setSub(false); }); }
+    document.addEventListener('click', function (ev) { if (!sub.contains(ev.target)) setSub(false); });
+    addEventListener('keydown', function (ev) { if (ev.key === 'Escape') setSub(false); });
 
     // Fit each headline to its space
     var FIT = { a: 0.78, b: 0.56, c: 0.5 };
@@ -376,6 +538,8 @@
     form.addEventListener('input', function (e) {
       var k = e.target.dataset.k; if (!k) return;
       state[k] = e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'range' ? +e.target.value : e.target.value);
+      if (k === 'pair' && PAIRS[state.pair].head) { var P = PAIRS[state.pair]; ['head', 'em', 'body', 'nav', 'caps', 'htrack'].forEach(function (x) { state[x] = P[x]; }); }
+      else if (['head', 'em', 'body', 'nav', 'caps', 'htrack'].indexOf(k) > -1) state.pair = 'custom';
       apply();
     });
     document.getElementById('tp-reset').addEventListener('click', function () { state = Object.assign({}, DEFAULTS); apply(); });
