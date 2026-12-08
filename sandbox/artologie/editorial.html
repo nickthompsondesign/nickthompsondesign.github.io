@@ -139,6 +139,19 @@
     html[data-car="rows"] .hc-track .hc { width: auto; height: calc(var(--wd, 90%) * var(--img, .72) * 1.1); display: flex; flex-direction: column; aspect-ratio: calc(var(--ar) * .82); }
     html[data-car="rows"] .hc-track .hc .art { flex: 1; min-height: 0; aspect-ratio: auto; }
 
+
+    /* Option: two rows on a curved reel, after the Arc Carousel Gallery. Placed by script each frame. */
+    .hero-arc { display: none; position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: var(--hl-top, 104px); bottom: 0; overflow: hidden; perspective: 1100px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent); mask-image: linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent); }
+    html[data-car="arc"] .hero-arc { display: block; }
+    html[data-car="arc"] .hero-car { display: none; }
+    .arc-row { position: absolute; left: 0; right: 0; height: 50%; transform-style: preserve-3d; }
+    .arc-row.r1 { top: 0; } .arc-row.r2 { top: 50%; }
+    .hero-arc .hc { position: absolute; left: 50%; width: auto; height: calc(var(--wd, 90%) * .8); aspect-ratio: calc(var(--ar) * .82); display: flex; flex-direction: column; transition: box-shadow .4s; will-change: transform; backface-visibility: hidden; }
+    .hero-arc .r1 .hc { bottom: 13px; } .hero-arc .r2 .hc { top: 13px; }
+    .hero-arc .hc:hover { transform: none; }
+    .hero-arc .hc .art { flex: 1; min-height: 0; aspect-ratio: auto; }
+
     /* Crop marks round the hero text, after the printer's marks on the stamp (as on the main sandbox) */
     .hero-copy { padding: 44px 50px; --cm-l: 38px; --cm-c: color-mix(in srgb, var(--white) 62%, transparent); }
     .hero-copy::after { content: ""; position: absolute; inset: 0; pointer-events: none; --o: var(--cm-l);
@@ -293,6 +306,7 @@
       .hc-track { gap: 14px; } .hc-track.t2 { margin-top: 30vw; }
       html[data-car="row"] .hero-car { top: auto; translate: none; height: 100vw; }
       html[data-car="rows"] .hero-car { top: auto; height: 120vw; padding: 0; gap: 14px; }
+      .hero-arc { position: relative; left: auto; right: auto; top: auto; bottom: auto; order: 2; height: 118vw; flex: none; margin: 30px calc(var(--pad) + 1px) 0; perspective: 700px; }
       .hero-copy { order: 1; }
       .hero-copy { position: relative; left: auto; top: auto; translate: none; width: auto; max-width: 460px; padding: 34px 26px; margin: 110px var(--pad) 0; --cm-l: 26px; }
       .logo { font-size: 15px; }
@@ -333,6 +347,7 @@
     </div>
     <p class="hero-word" aria-hidden="true">Artologie</p>
     <div class="hero-mark" aria-hidden="true"></div>
+    <div class="hero-arc" aria-label="Inside Artologie"><div class="arc-row r1"></div><div class="arc-row r2"></div></div>
     <div class="hero-car" aria-label="Inside Artologie"><div class="hc-track t1"><a class="hc" href="#" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a></div><div class="hc-track t2"><a class="hc" href="#" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a></div><div class="hc-track t3"><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a></div></div>
     <div class="hero-copy">
       <h1 style="--d:0">Art worth<br>living with.</h1>
@@ -459,7 +474,8 @@
     <div class="pick"><input type="color" data-k="paper" aria-label="Paper colour"> Paper <code data-code="paper"></code></div>
     <label>Logo size <span><input type="range" min="0.7" max="2.2" step="0.05" data-k="logo"></span></label>
     <label>Name in the logo <select data-k="logoname"><option value="mark">ARTOLOGIE logo image</option><option value="text">Typed in Loretta</option></select></label>
-    <label>Photos in the hero <select data-k="car"><option value="up">Two columns rising (bottom to top)</option><option value="rows">Two rows moving right to left</option><option value="row">One row moving right to left</option></select></label>
+    <label>Photos in the hero <select data-k="car"><option value="arc">Two rows on a curved reel</option><option value="up">Two columns rising (bottom to top)</option><option value="rows">Two rows moving right to left</option><option value="row">One row moving right to left</option></select></label>
+    <label>Reel curve (curved reel only) <span><input type="range" min="-1" max="1" step="0.05" data-k="curve"></span></label>
     <label>Big word in the hero <select data-k="word"><option value="text">Typed in Loretta</option><option value="mark">ARTOLOGIE logo wordmark</option></select></label>
     <label>Word <input type="text" data-k="text" maxlength="14"></label>
     <div class="row2"><button type="button" class="primary" data-act="copy">Copy settings</button><button type="button" data-act="reset">Reset</button></div>
@@ -479,10 +495,11 @@
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', car: 'up', word: 'mark', text: 'Artologie' };
+      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', car: 'arc', curve: -0.8, word: 'mark', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
       if (!st.v2) { st.word = 'mark'; st.v2 = 1; }
+      if (!st.v3) { st.car = 'arc'; st.curve = -0.8; st.v3 = 1; }
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
       PRESETS.forEach(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.title = p[0]; b.setAttribute('aria-label', p[0]);
@@ -518,7 +535,7 @@
       function apply() {
         root.style.setProperty('--blue', st.main); root.style.setProperty('--paper', st.paper);
         root.style.setProperty('--logo', st.logo); root.style.setProperty('--logo-n', st.logo);
-        root.dataset.word = st.word; root.dataset.car = st.car || 'up'; root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
+        root.dataset.word = st.word; root.dataset.car = st.car || 'arc'; root.style.setProperty('--curve', st.curve); root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
         form.querySelectorAll('[data-k]').forEach(function (f) { if (document.activeElement !== f) f.value = st[f.dataset.k]; });
         form.querySelectorAll('[data-code]').forEach(function (c) { c.textContent = st[c.dataset.code].toUpperCase(); });
         sw.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(PRESETS[i][1].toLowerCase() === st.main.toLowerCase() && PRESETS[i][2].toLowerCase() === st.paper.toLowerCase())); });
@@ -541,6 +558,51 @@
 
     // Line under the header sits at the header's real height
     (function () { var t = document.querySelector('.top'), h = document.querySelector('.hero'); function set() { h.style.setProperty('--hl-top', t.offsetHeight + 'px'); } set(); addEventListener('resize', set); if (document.fonts) document.fonts.ready.then(set); })();
+
+
+    // Hero curved reel: two rows of photos moving right to left round an arc, slowly.
+    // curve < 0 bends away like the outside of a drum; curve > 0 wraps towards you.
+    (function () {
+      var box = document.querySelector('.hero-arc'); if (!box) return;
+      var src = [].slice.call(document.querySelectorAll('.hero-car .t1 .hc:not([aria-hidden]), .hero-car .t2 .hc:not([aria-hidden])'));
+      var orders = [[0, 4, 1, 5, 2, 6, 3, 7], [6, 2, 7, 3, 4, 0, 5, 1]];
+      var rows = [].slice.call(box.querySelectorAll('.arc-row')).map(function (row, ri) {
+        var cards = [];
+        for (var rep = 0; rep < 2; rep++) orders[ri].forEach(function (i) { var c = src[i].cloneNode(true); if (rep || ri) { c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; c.querySelector('img').alt = ''; } row.appendChild(c); cards.push(c); });
+        return { el: row, cards: cards, speed: ri ? 15 : 11, off: ri * 140, pos: [], len: 0 };
+      });
+      var GAP = 30, live = 1, target = 1, last = 0;
+      function measure() {
+        rows.forEach(function (rw) {
+          var x = 0; rw.pos = rw.cards.map(function (c) { var w = c.offsetWidth, p = x + w / 2; x += w + GAP; return p; }); rw.len = x;
+        });
+      }
+      function frame(t) {
+        var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+        live += (target - live) * Math.min(1, dt * 4);
+        if (box.offsetParent) {
+          var W = box.clientWidth, R = Math.max(W * .8, 320), k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--curve')) || 0;
+          rows.forEach(function (rw) {
+            if (!rw.len) return;
+            rw.off = (rw.off + rw.speed * dt * live) % rw.len;
+            rw.cards.forEach(function (c, i) {
+              var x = ((rw.pos[i] - rw.off) % rw.len + rw.len) % rw.len - rw.len / 2;
+              var th = x / R, cl = Math.max(-1.45, Math.min(1.45, th));
+              var X = R * Math.sin(cl) + (x - R * cl), Z = k * R * (1 - Math.cos(cl));
+              c.style.transform = 'translateX(-50%) translate3d(' + X.toFixed(1) + 'px,0,' + Z.toFixed(1) + 'px) rotateY(' + (-k * cl * 57.2958).toFixed(2) + 'deg)';
+              c.style.visibility = Math.abs(x) > W * .85 ? 'hidden' : '';
+            });
+          });
+        }
+        requestAnimationFrame(frame);
+      }
+      box.addEventListener('mouseenter', function () { target = 0; });
+      box.addEventListener('mouseleave', function () { target = 1; });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { target = 0; live = 0; }
+      measure(); addEventListener('resize', measure);
+      box.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', measure); });
+      requestAnimationFrame(frame);
+    })();
 
     // Slim white bar once the hero has gone
     (function () {
