@@ -190,6 +190,55 @@
     .ktile:hover .k-name .ring { background: var(--blue); color: var(--white); }
     .k-note { margin-top: 8px; font-size: 13px; color: var(--slate); }
 
+
+    /* New in: one featured work, four more, and a reassurance strip */
+    .newin { row-gap: clamp(40px, 4vw, 64px); }
+    .n-grid { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: auto auto; gap: 22px; }
+    .nfeat { grid-row: 1 / 3; display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; background: var(--white); padding: 14px; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .nfeat .n-art { aspect-ratio: auto; height: 100%; min-height: 420px; }
+    .nf-body { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 18px 10px 8px 28px; }
+    .nf-body .chip { align-self: flex-start; margin-bottom: auto; }
+    .nf-t { font: 400 clamp(30px, 2.6vw, 44px)/1.02 var(--serif); letter-spacing: -.015em; }
+    .nf-by { font-size: 14px; color: var(--slate); }
+    .nf-pr { margin-top: 10px; font: 400 clamp(24px, 1.9vw, 30px)/1 var(--serif); }
+    .nf-go { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font: 400 20px/1 var(--serif); }
+    .ncard { display: grid; grid-template-rows: auto auto auto 1fr; padding: 12px 12px 16px; background: var(--white); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .n-art { display: grid; place-items: center; aspect-ratio: 5 / 4; padding: 12px; margin-bottom: 14px; background: var(--paper); overflow: hidden; }
+    .n-art img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 10px 18px -10px rgba(0,0,0,.35); transition: transform 1s var(--ease); }
+    .nfeat .n-art img { max-height: 520px; }
+    .n-t { font: 400 clamp(20px, 1.5vw, 24px)/1.15 var(--serif); }
+    .n-by { margin-top: 4px; font-size: 13px; color: var(--slate); }
+    .n-pr { display: flex; align-items: center; justify-content: space-between; align-self: end; margin-top: 12px; font: 400 21px/1 var(--serif); }
+    :is(.nfeat, .ncard):hover { transform: translateY(-6px); box-shadow: 0 18px 36px -18px var(--shadow); }
+    :is(.nfeat, .ncard):hover .ring { background: var(--blue); color: var(--white); }
+    :is(.nfeat, .ncard):hover .n-art img { transform: scale(1.03); }
+    .assure { grid-column: 1 / -1; list-style: none; margin: 0; padding: 26px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; font-size: 14px; line-height: 1.5; }
+    .assure b { display: block; margin-bottom: 6px; font: 400 20px/1.2 var(--serif); }
+    .assure a { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Wendy: blue panel, photo and story */
+    .wendy { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--pad) * 2); align-items: center; padding: clamp(64px, 8vw, 120px) calc(var(--pad) * 1.5); background: var(--blue); color: var(--white); overflow: hidden; }
+    .wendy::after { content: ""; position: absolute; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--hl); border-right: 1px solid var(--hl); background: linear-gradient(var(--hl), var(--hl)) 50% 0 / 1px 100% no-repeat; --hl: color-mix(in srgb, var(--paper) 16%, transparent); }
+    .w-fig { position: relative; z-index: 1; margin: 0; padding: 12px 12px 16px; background: var(--white); color: var(--blue); }
+    .w-fig img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .w-fig figcaption { margin-top: 12px; font-size: 13px; color: var(--slate); }
+    .w-copy { position: relative; z-index: 1; display: grid; gap: 28px; align-content: center; justify-items: start; max-width: 560px; }
+    .w-chip { background: var(--white); color: var(--blue); }
+    .w-lead { font: 400 clamp(22px, 1.9vw, 30px)/1.28 var(--serif); }
+    .w-lead .tag { display: inline-block; width: 6.4em; font: 500 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .75; vertical-align: .4em; }
+    .w-body { font-size: 16px; line-height: 1.6; max-width: 46ch; opacity: .92; }
+    .w-links { display: flex; flex-wrap: wrap; gap: 14px 34px; }
+    .w-links a { display: inline-flex; align-items: center; gap: 12px; font: 400 clamp(20px, 1.5vw, 24px)/1 var(--serif); }
+    .w-links a:hover .ring { background: var(--white); color: var(--blue); transform: translateX(3px); }
+
+    /* Quote band */
+    .quote { position: relative; padding: clamp(80px, 10vw, 160px) calc(var(--pad) * 1.5); border-top: 1px solid var(--line); text-align: center; }
+    .quote::before { content: ""; position: absolute; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .quote blockquote { margin: 0 auto; }
+    .quote blockquote p { max-width: 13ch; margin: 0 auto; text-wrap: balance; }
+    .quote p { font: 400 clamp(44px, 6vw, 96px)/1.02 var(--serif); letter-spacing: -.02em; }
+    .quote footer { margin-top: 26px; font: 500 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--slate); }
+
     /* New in */
     .intro { display: grid; gap: 22px; align-content: start; }
     .intro .small { margin-top: 4px; }
@@ -215,7 +264,7 @@
     .artists { grid-template-rows: auto auto; row-gap: 36px; padding-bottom: 0; }
     .artists .right { align-self: start; padding-top: 10px; max-width: 40ch; justify-self: end; }
     .names { grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; align-items: flex-end; height: clamp(340px, 34vw, 500px); margin: 0 calc(var(--pad) * -.6); padding-bottom: 28px; }
-    .names a { position: relative; z-index: 2; writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(22px, 2.35vw, 36px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; transition: color .25s, font-style .25s; }
+    .names a { position: relative; z-index: 2; writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(20px, 2vw, 32px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; transition: color .25s, font-style .25s; }
     .names a.has::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: currentColor; opacity: .5; }
     .names a:hover, .names a.on { color: var(--blue); font-style: italic; font-synthesis: style; }
     .names:has(a.on) a:not(.on) { color: var(--slate); }
@@ -348,6 +397,14 @@
       .kinds .cols { grid-column: 1; grid-template-columns: 1fr; order: 1; }
       .kinds .sign { position: relative; left: auto; bottom: auto; order: 3; margin-top: 30px; }
       .about .right { padding-top: 0; }
+      .n-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .nfeat { grid-column: 1 / -1; grid-row: auto; grid-template-columns: 1fr; }
+      .nfeat .n-art { min-height: 0; aspect-ratio: 5 / 4; }
+      .nf-body { padding: 16px 4px 4px; }
+      .assure { grid-template-columns: 1fr; gap: 18px; }
+      .wendy { grid-template-columns: 1fr; row-gap: 36px; padding-left: var(--pad); padding-right: var(--pad); }
+      .wendy::after { background: none; inset: 0 calc(var(--pad) / 2); }
+      .quote p { font-size: 40px; }
       .k-intro { justify-self: start; }
       .k-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
       .k-name { font-size: 21px; }
@@ -395,52 +452,47 @@
       <ul class="k-grid rv"><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">01</span><span class="k-name">Paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Original paintings by local and British artists</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">02</span><span class="k-name">Ceramics &amp; glass <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade pots, vases and glass</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">03</span><span class="k-name">Jewellery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade by independent makers</span></a></li><li><a class="ktile" href="#"><span class="k-art k-empty"><span>Photo to come</span></span><span class="k-n">04</span><span class="k-name">Prints &amp; stationery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Prints, cards and Wendy&rsquo;s own designs</span></a></li></ul>
     </section>
 
-    <section class="grid" id="new" aria-labelledby="h-new">
-      <div class="intro rv">
-        <h2 class="h-big" id="h-new">New in.</h2>
-        <p class="small">A changing selection of new paintings, prints, ceramics and jewellery.</p>
-        <p class="lead indent just" style="max-width: 23ch">Six works new to the gallery this month. Each one is in the shop on the High Street, and can be bought online and posted to you.</p>
-        <p class="small just">Every piece is chosen by the gallery, from local and British makers. If you'd like to see something before you buy, come in and see it on the wall.</p>
-        <div class="row-ctrl"><button type="button" data-dir="-1" aria-label="Previous works"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button><button type="button" data-dir="1" aria-label="Next works"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+    <section class="grid newin" id="new" aria-labelledby="h-new">
+      <h2 class="h-big rv" id="h-new">New in.</h2>
+      <div class="k-intro rv">
+        <p class="lead indent just">New paintings, prints, ceramics and jewellery, chosen by the gallery from local and British makers. Buy online, or come and see it on the wall first.</p>
+        <a class="k-all" href="#">All new work <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
-      <div class="row-wrap rv">
-        <div class="row" tabindex="0" aria-label="New works, scroll sideways">
-          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>852238507</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="Blood Oranges by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Blood Oranges</span><span class="who">Laura Darling</span><span class="price">£380 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>853114501</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="A Walk to the Beacon by Grant Dejonge" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">A Walk to the Beacon</span><span class="who">Grant Dejonge</span><span class="price">£375 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>842763023</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="Return of the Flower Moon by Nichola Campbell" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Return of the Flower Moon</span><span class="who">Nichola Campbell</span><span class="price">£475 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>840609029</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">This Sporting Life</span><span class="who">Holly Bazett</span><span class="price">£650 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>848825317</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="Hastings by Ruth Waters" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Hastings</span><span class="who">Ruth Waters</span><span class="price">£295 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>852230534</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="Magnolias by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Magnolias</span><span class="who">Laura Darling</span><span class="price">£180 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-        </div>
+      <div class="n-grid rv">
+        <a class="nfeat" href="#">
+          <span class="n-art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" loading="lazy" referrerpolicy="no-referrer"></span>
+          <span class="nf-body">
+            <span class="chip">Featured</span>
+            <span class="nf-t">This Sporting Life</span>
+            <span class="nf-by">Holly Bazett &middot; impasto oil</span>
+            <span class="nf-pr">£650</span>
+            <span class="nf-go">Buy online <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </span>
+        </a>
+        <a class="ncard" href="#"><span class="n-art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="Blood Oranges by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span><span class="n-t">Blood Oranges</span><span class="n-by">Laura Darling</span><span class="n-pr">£380 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="ncard" href="#"><span class="n-art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="A Walk to the Beacon by Grant Dejonge" loading="lazy" referrerpolicy="no-referrer"></span><span class="n-t">A Walk to the Beacon</span><span class="n-by">Grant Dejonge</span><span class="n-pr">£375 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="ncard" href="#"><span class="n-art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="Return of the Flower Moon by Nichola Campbell" loading="lazy" referrerpolicy="no-referrer"></span><span class="n-t">Return of the Flower Moon</span><span class="n-by">Nichola Campbell</span><span class="n-pr">£475 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a><a class="ncard" href="#"><span class="n-art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="Hastings by Ruth Waters" loading="lazy" referrerpolicy="no-referrer"></span><span class="n-t">Hastings</span><span class="n-by">Ruth Waters</span><span class="n-pr">£295 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
       </div>
+      <ul class="assure rv">
+        <li><b>Chosen by the gallery</b>Every piece is picked by the gallery, from local and British makers.</li>
+        <li><b>See it first</b>Come and look at work on the wall at No.&nbsp;18 High Street before you buy.</li>
+        <li><b>Questions about a piece?</b><a href="tel:01444708380">Call 01444 708380</a> or <a href="mailto:studio@artologie.co.uk">email the studio</a>.</li>
+      </ul>
     </section>
 
-    <section class="grid artists" id="artists" aria-labelledby="h-artists">
-      <h2 class="h-big rv" id="h-artists">Artists.</h2>
-      <p class="right lead indent just rv">We show artists and makers whose work you won't find on the high street chains. Many live and work nearby, and all of them make things worth keeping.</p>
-      <div class="names rv" aria-label="Artists">
-        <a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Paul Allen</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Jax Art</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
-        <div class="peek" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"><span></span></div>
-      </div>
-    </section>
-
-    <section class="grid about" aria-labelledby="h-about">
-      <div class="left rv">
-        <h2 class="h-big" id="h-about">A small Gallery,<br>a Working Studio.</h2>
-        <p class="small just">Artologie is an independent gallery and studio dedicated to local and British makers. Opened in 2017, it shows paintings, prints, ceramics and jewellery, and keeps the list small, shaped by close relationships with the artists and a belief that every piece should be something lasting.</p>
-        <p class="lead just"><span class="cap">Artologie</span>We show fewer pieces so each one gets the wall space, light and attention it deserves, from the first visit to the day it goes home with you.</p>
-      </div>
-      <div class="right rv">
-        <figure><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases in the gallery" loading="lazy" referrerpolicy="no-referrer"></figure>
-        <p class="fig">FIG. 02 &mdash; Speckled stoneware<br>vases in the gallery</p>
-        <p class="lead indent just">Artologie was opened in 2017 by artist and curator Wendy Rowark. From the mid 1800s, No.&nbsp;18 High Street was a Victorian butcher's shop, and its original tiles and rails are still here, a lovely backdrop for the art.</p>
+    <section class="wendy tex" id="wendy" aria-labelledby="h-wendy">
+      <figure class="w-fig rv"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery at No. 18" loading="lazy" referrerpolicy="no-referrer"><figcaption>FIG. 01 &mdash; Flower paintings on the wall at No.&nbsp;18</figcaption></figure>
+      <div class="w-copy rv">
+        <span class="chip w-chip">Only at No.&nbsp;18</span>
+        <h2 class="h-big" id="h-wendy">Wendy Rowark.</h2>
+        <p class="w-lead"><span class="tag">Founder</span>A textile designer before she became a full-time artist, Wendy opened Artologie in 2017 and paints in the studio here.</p>
+        <p class="w-body">Her oil and watercolour flower paintings often have a vintage feel. They sit alongside her prints, card designs and hand-painted bookmarks, made to order with initials and tiny landscapes. You&rsquo;ll only find them in the shop.</p>
+        <div class="w-links"><a href="#visit">Plan a visit <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a href="#">Wendy&rsquo;s paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
       </div>
     </section>
 
     <section class="grid visit" id="visit" aria-labelledby="h-visit">
       <div class="left rv">
         <h2 class="h-big" id="h-visit">Visit No.&nbsp;18.</h2>
-        <p class="small just">Broad Street car park is a two-minute walk, with one-hour parking on the street outside. We're dog friendly, with country walks nearby, so make a morning of it.</p>
+        <p class="small just">Broad Street car park is a two-minute walk, with one-hour parking on the street outside. We're dog friendly, with country walks nearby. If you're travelling, call or email before you set off. We're happy to arrange a visit outside opening hours.</p>
         <p class="lead indent just" style="max-width: 26ch">The best way to see the work is in the room. Paint has a surface, glazes catch the light, silver has weight.</p>
       </div>
       <div class="cards rv">
@@ -462,16 +514,25 @@
       </div>
     </section>
 
+    <section class="quote" aria-label="Quote">
+      <blockquote class="rv"><p>&ldquo;Art is too important not to share.&rdquo;</p><footer>Romero Britto</footer></blockquote>
+    </section>
+
+    <section class="grid artists" id="artists" aria-labelledby="h-artists">
+      <h2 class="h-big rv" id="h-artists">Artists.</h2>
+      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over a name with a dot to see a piece of their work.</p>
+      <div class="names rv" aria-label="Artists">
+        <a href="#">Paul Allen</a><a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Jessica Ford</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Carol Lawson</a><a href="#">Jax Martin-Betts</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Zed Talijan</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
+        <div class="peek" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"><span></span></div>
+      </div>
+    </section>
+
     <section class="grid journal" id="journal" aria-labelledby="h-journal">
       <div class="left rv">
         <h2 class="h-big" id="h-journal">The<br>Journal.</h2>
         <p class="small just">News from the gallery: shows, pop-up exhibitions, studio visits and the artists' own words about their work. It carries the life of the collection beyond the walls, and connects the people who make the work with the people who keep it.</p>
       </div>
-      <ol class="posts rv">
-        <li><a href="#"><span class="meta"><span class="chip">No. 03</span><time datetime="2024-06-03">June 2024</time></span><span class="t">RA Summer Show success for Rebecca Herrington. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li>
-        <li><a href="#"><span class="meta"><span class="chip">No. 02</span><time datetime="2022-02-02">February 2022</time></span><span class="t">Modern Love, a pop-up exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li>
-        <li><a href="#"><span class="meta"><span class="chip">No. 01</span><time datetime="2021-08-24">August 2021</time></span><span class="t">Grant Dejonge and the glorious summery charms of Sussex. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li>
-      </ol>
+      <ol class="posts rv"><li><a href="#"><span class="meta"><span class="chip">No. 08</span><time datetime="2024-06-03">June 2024</time></span><span class="t">Rebecca Herrington&rsquo;s painting is accepted for the RA Summer Exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li><li><a href="#"><span class="meta"><span class="chip">No. 07</span><time datetime="2022-02-02">February 2022</time></span><span class="t">Modern Love, a Valentine&rsquo;s pop-up exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li><li><a href="#"><span class="meta"><span class="chip">No. 06</span><time datetime="2021-06-14">June 2021</time></span><span class="t">Bold is definitely beautiful, with Naomi Munuo. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li></ol>
     </section>
   </main>
 
