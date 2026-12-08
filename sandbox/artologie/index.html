@@ -317,7 +317,8 @@
     html[data-logo="seal"][data-header="centred"] { --seal: 84px; }
     html[data-logo="seal"][data-header="centred"] .menu.scrolled .mark { --seal: 54px; }
     html[data-header="centred"] .hd .d-copy { margin-top: 70px; }
-    html:is([data-header="centred"], [data-header="overlay"], [data-header="pill"], [data-header="labels"]) .d-art { -webkit-mask-image: linear-gradient(transparent 0, transparent 70px, #000 200px, #000 90%, transparent); mask-image: linear-gradient(transparent 0, transparent 70px, #000 200px, #000 90%, transparent); }
+    html:is([data-header="centred"], [data-header="overlay"], [data-header="pill"], [data-header="labels"]) .d-art { -webkit-mask-image: linear-gradient(transparent 0, transparent var(--hdr-cut, 92px), #000 var(--hdr-cut, 92px), #000 90%, transparent); mask-image: linear-gradient(transparent 0, transparent var(--hdr-cut, 92px), #000 var(--hdr-cut, 92px), #000 90%, transparent); }
+    html[data-header="pill"] { --hdr-cut: 78px; } html[data-header="labels"] { --hdr-cut: 120px; } html[data-header="overlay"] { --hdr-cut: 105px; }
 
     /* Artwork mount (passe-partout), after the S.T. portfolio: wide off-white border, square corners, soft shadow */
     :root { --mount-bg: #F6F5F1; --mount: clamp(12px, 1.5vw, 22px); }
