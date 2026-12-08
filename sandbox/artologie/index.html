@@ -4,21 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v4')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v5')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Young+Serif&family=Gloock&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Manrope:wght@400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-  <!-- Adobe Fonts: Nick's existing web projects, loaded for trying fonts out. Make one Artologie project with the final picks before launch. -->
-  <link rel="stylesheet" href="https://use.typekit.net/oqe4hjz.css">
-  <link rel="stylesheet" href="https://use.typekit.net/yln8gsw.css">
-  <link rel="stylesheet" href="https://use.typekit.net/aic7inv.css">
-  <link rel="stylesheet" href="https://use.typekit.net/wwf3qts.css">
-  <link rel="stylesheet" href="https://use.typekit.net/qll0nys.css">
-  <link rel="stylesheet" href="https://use.typekit.net/glv3zur.css">
-  <link rel="stylesheet" href="https://use.typekit.net/jfh1zqy.css">
-  <link rel="stylesheet" href="https://use.typekit.net/xux4yar.css">
-  <link rel="stylesheet" href="https://use.typekit.net/cll4cos.css">
+  <!-- Adobe Fonts: the Artologie web project (gqr0fkt). Trim it to the final picks before launch. -->
+  <link rel="stylesheet" href="https://use.typekit.net/gqr0fkt.css">
   <style>
     /* Low-fi layout. Colours based on rgba(209,211,220,1); menu and type after con.creta (Elgoc + Inter).
        Fraunces stands in for Elgoc: a soft, wide serif with weight, so it reads at every size. */
@@ -135,6 +127,9 @@
     /* Hero D: text left; work rises bottom to top on the right, like the artemis "sneak peek" strip turned upright.
        Flat cards in different sizes, each column lined up on the centre line, steady speed, hover pauses. */
     .hd { display: none; }
+    /* Hero D: the stamp moves under the text column so the photos don't cover it */
+    html[data-hero="d"] .stamp { right: auto; left: -9vw; bottom: -16vw; width: min(46vw, 760px); color: var(--stamp-d, rgba(38,42,74,.11)); }
+    html[data-theme="dark"][data-hero="d"] .stamp { --stamp-d: rgba(209,211,220,.09); }
     html[data-hero="d"] .hd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4vw; padding: 0 0 0 var(--pad); }
     .d-copy { align-self: center; display: flex; flex-direction: column; gap: 22px; max-width: 580px; position: relative; z-index: 4; padding: 48px 0; }
     .hd .display { font-size: calc(clamp(48px, 5.4vw, 92px) * var(--hsize, 1)); text-wrap: balance; }
@@ -182,6 +177,7 @@
       .hc .cv { display: none; }
       .hc .title .lede { margin-left: 0; } .hc .title .btns { justify-content: flex-start; }
       .note { display: none; }
+      html[data-hero="d"] .stamp { left: auto; right: -28vw; top: 10px; bottom: auto; width: 86vw; }
       html[data-hero="d"] .hd { display: flex; flex-direction: column; gap: 8px; padding: 0; }
       .d-copy { padding: 36px var(--pad) 8px; }
       .d-art { height: 130vw; padding: 0 var(--pad); }
@@ -334,7 +330,7 @@
       <legend>Type</legend>
       <label>Pairing <select data-k="pair" id="tp-pair"></select></label>
       <label>Headline <select data-k="head" data-fonts="head"></select></label>
-      <label>Accent word (<em>visit</em>) <select data-k="em" data-fonts="em"></select></label>
+      <label>Accent word ("visit") <select data-k="em" data-fonts="em"></select></label>
       <label>Body text <select data-k="body" data-fonts="body"></select></label>
       <label>Menu and buttons <select data-k="nav" data-fonts="body"></select></label>
       <label class="row">Menu in capitals <input type="checkbox" data-k="caps"></label>
@@ -360,80 +356,89 @@
   <script>
   (function () {
     var root = document.documentElement;
-    // Font library. a = Adobe (your web projects), g = Google. it = has a real italic.
+    // Font library. src: d = Adobe distinctive, p = Adobe widely used, g = Google. it = has a real italic.
     var SERIF = ", Georgia, serif", SANS = ", system-ui, sans-serif";
+    function F(n, fam, w, it, src, role, stack) { return { n: n, f: "'" + fam + "'" + (stack || (role === 'body-sans' ? SANS : SERIF)), w: w, it: it, src: src, role: role === 'body-sans' ? 'body' : role }; }
     var FONTS = {
-      // Headlines
-      'ogg':        { n: 'Ogg', f: "'ogg'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'ogg-300':    { n: 'Ogg Light', f: "'ogg'" + SERIF, w: 300, it: 1, src: 'a', role: 'head' },
-      'ogg-text':   { n: 'Ogg Text', f: "'ogg-text'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'freight-big': { n: 'Freight Big Pro', f: "'freight-big-pro'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'freight-big-700': { n: 'Freight Big Pro Bold', f: "'freight-big-pro'" + SERIF, w: 700, it: 1, src: 'a', role: 'head' },
-      'freight-disp': { n: 'Freight Display Pro', f: "'freight-display-pro'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'freight-cmp': { n: 'Freight Big Compressed', f: "'freightbigcmp-pro'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'seasons':    { n: 'The Seasons', f: "'the-seasons'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'seasons-300': { n: 'The Seasons Light', f: "'the-seasons'" + SERIF, w: 300, it: 1, src: 'a', role: 'head' },
-      'quincy':     { n: 'Quincy CF', f: "'quincy-cf'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'quincy-300': { n: 'Quincy CF Light', f: "'quincy-cf'" + SERIF, w: 300, it: 1, src: 'a', role: 'head' },
-      'quincy-600': { n: 'Quincy CF Semibold', f: "'quincy-cf'" + SERIF, w: 600, it: 1, src: 'a', role: 'head' },
-      'kepler':     { n: 'Kepler 3 Display', f: "'kepler-3-display'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'kepler-cond': { n: 'Kepler 3 Display Condensed', f: "'kepler-3-display-cond'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'questa':     { n: 'Questa Grande', f: "'questa-grande'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'cofo':       { n: 'CoFo Raffine', f: "'cofo-raffine'" + SERIF, w: 400, it: 0, src: 'a', role: 'head' },
-      'daith-display': { n: 'Daith Display', f: "'daith-display'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'daith-big':  { n: 'Daith Big', f: "'daith-big'" + SERIF, w: 400, it: 1, src: 'a', role: 'head' },
-      'posh':       { n: 'Posh (decorative)', f: "'posh'" + SERIF, w: 900, it: 1, src: 'a', role: 'head' },
-      'gloock':     { n: 'Gloock', f: "'Gloock'" + SERIF, w: 400, it: 0, src: 'g', role: 'head' },
-      'fraunces':   { n: 'Fraunces', f: "'Fraunces'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
-      'young':      { n: 'Young Serif', f: "'Young Serif'" + SERIF, w: 400, it: 0, src: 'g', role: 'head' },
-      'dmserif':    { n: 'DM Serif Display', f: "'DM Serif Display'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
-      'instrument': { n: 'Instrument Serif', f: "'Instrument Serif'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
-      'playfair':   { n: 'Playfair Display', f: "'Playfair Display'" + SERIF, w: 400, it: 1, src: 'g', role: 'head' },
-      'cormorant':  { n: 'Cormorant Garamond', f: "'Cormorant Garamond'" + SERIF, w: 500, it: 1, src: 'g', role: 'head' },
-      'eb-garamond': { n: 'EB Garamond (Tinsmiths style)', f: "'EB Garamond'" + SERIF, w: 500, it: 1, src: 'g', role: 'head' },
+      // Headlines: distinctive
+      'mackinac':   F('P22 Mackinac (Arts & Crafts warmth)', 'p22-mackinac-pro', 400, 1, 'd', 'head'),
+      'mackinac-700': F('P22 Mackinac Bold', 'p22-mackinac-pro', 700, 1, 'd', 'head'),
+      'kumlien':    F('Kumlien (Swedish, 1940s)', 'kumlien-pro', 400, 1, 'd', 'head'),
+      'kumlien-cond': F('Kumlien Condensed', 'kumlien-pro-condensed', 400, 0, 'd', 'head'),
+      'orpheus':    F('Orpheus (1920s, elegant)', 'orpheuspro', 400, 1, 'd', 'head'),
+      'orpheus-cond': F('Orpheus Condensed', 'orpheus-pro-condensed', 400, 0, 'd', 'head'),
+      'lemonde':    F('Le Monde Livre Classic (bookish)', 'le-monde-livre-classic-byol', 400, 0, 'd', 'head'),
+      'mrs-eaves':  F('Mrs Eaves XL Serif', 'mrs-eaves-xl-serif', 400, 1, 'd', 'head'),
+      'mrs-eaves-narrow': F('Mrs Eaves XL Serif Narrow', 'mrs-eaves-xl-serif-narrow', 400, 1, 'd', 'head'),
+      'loretta':    F('Loretta Display', 'loretta-display', 400, 1, 'd', 'head'),
+      'kudryashev': F('Kudryashev Display Contrast', 'kudryashev-d-contrast', 400, 0, 'd', 'head'),
+      'kudryashev-x': F('Kudryashev Extra Contrast', 'kudryashev-d-excontrast', 300, 0, 'd', 'head'),
+      'mixta':      F('Mixta Pro', 'mixta-pro', 400, 1, 'd', 'head'),
+      'mixta-didone': F('Mixta Didone', 'mixta-didone', 400, 0, 'd', 'head'),
+      'mixta-sharp': F('Mixta Sharp', 'mixta-sharp', 400, 0, 'd', 'head'),
+      'bodoni175':  F('LTC Bodoni 175', 'ltc-bodoni-175', 400, 1, 'd', 'head'),
+      'big-caslon': F('Big Caslon', 'big-caslon-fb', 400, 1, 'd', 'head'),
+      'benton':     F('Benton Modern Display', 'benton-modern-display', 400, 1, 'd', 'head'),
+      'benton-cond': F('Benton Modern Display Condensed', 'benton-modern-display-conden', 400, 1, 'd', 'head'),
+      'ivyora':     F('IvyOra Display', 'ivyora-display', 400, 1, 'd', 'head'),
+      'kepler':     F('Kepler 3 Display', 'kepler-3-display', 400, 1, 'd', 'head'),
+      'kepler-cond': F('Kepler 3 Display Condensed', 'kepler-3-display-cond', 400, 1, 'd', 'head'),
+      // Headlines: widely used (good, but seen a lot)
+      'ogg':        F('Ogg', 'ogg', 400, 1, 'p', 'head'),
+      'ogg-300':    F('Ogg Light', 'ogg', 300, 1, 'p', 'head'),
+      'seasons':    F('The Seasons', 'the-seasons', 400, 1, 'p', 'head'),
+      'freight-big': F('Freight Big Pro', 'freight-big-pro', 400, 1, 'p', 'head'),
+      'freight-disp': F('Freight Display Pro', 'freight-display-pro', 400, 1, 'p', 'head'),
+      'freight-cmp': F('Freight Big Compressed', 'freightbigcmp-pro', 400, 1, 'p', 'head'),
+      'ivypresto':  F('IvyPresto Display', 'ivypresto-display', 400, 1, 'p', 'head'),
+      'moret':      F('Moret', 'moret', 400, 1, 'p', 'head'),
+      'quincy':     F('Quincy CF', 'quincy-cf', 400, 1, 'p', 'head'),
+      'ivybodoni-h': F('IvyBodoni', 'ivybodoni', 400, 1, 'p', 'head'),
+      // Google
+      'gloock':     F('Gloock', 'Gloock', 400, 0, 'g', 'head'),
+      'fraunces':   F('Fraunces', 'Fraunces', 400, 1, 'g', 'head'),
+      'young':      F('Young Serif', 'Young Serif', 400, 0, 'g', 'head'),
+      'instrument': F('Instrument Serif', 'Instrument Serif', 400, 1, 'g', 'head'),
+      'eb-garamond': F('EB Garamond (Tinsmiths)', 'EB Garamond', 500, 1, 'g', 'head'),
       // Accent only
-      'ivybodoni':  { n: 'IvyBodoni Italic', f: "'ivybodoni'" + SERIF, w: 400, it: 1, src: 'a', role: 'em' },
-      'ivybodoni-300': { n: 'IvyBodoni Light Italic', f: "'ivybodoni'" + SERIF, w: 300, it: 1, src: 'a', role: 'em' },
+      'ivybodoni':  F('IvyBodoni Italic', 'ivybodoni', 400, 1, 'p', 'em'),
+      'ivybodoni-cond': F('IvyBodoni Condensed Italic', 'ivybodoni-condensed', 400, 1, 'd', 'em'),
       // Body and menu
-      'unica':      { n: 'Neue Haas Unica', f: "'neue-haas-unica'" + SANS, w: 400, src: 'a', role: 'body' },
-      'unica-500':  { n: 'Neue Haas Unica Medium', f: "'neue-haas-unica'" + SANS, w: 500, src: 'a', role: 'body' },
-      'aktiv':      { n: 'Aktiv Grotesk', f: "'aktiv-grotesk'" + SANS, w: 400, src: 'a', role: 'body' },
-      'halyard':    { n: 'Halyard Display Light', f: "'halyard-display'" + SANS, w: 300, src: 'a', role: 'body' },
-      'proxima':    { n: 'Proxima Nova', f: "'proxima-nova'" + SANS, w: 400, src: 'a', role: 'body' },
-      'proxima-500': { n: 'Proxima Nova Medium', f: "'proxima-nova'" + SANS, w: 500, src: 'a', role: 'body' },
-      'sofia':      { n: 'Sofia Pro Light', f: "'sofia-pro'" + SANS, w: 300, src: 'a', role: 'body' },
-      'sofia-soft': { n: 'Sofia Pro Soft Light', f: "'sofia-pro-soft'" + SANS, w: 300, src: 'a', role: 'body' },
-      'brandon':    { n: 'Brandon Grotesque', f: "'brandon-grotesque'" + SANS, w: 400, src: 'a', role: 'body' },
-      'brandon-500': { n: 'Brandon Grotesque Medium', f: "'brandon-grotesque'" + SANS, w: 500, src: 'a', role: 'body' },
-      'gibson':     { n: 'Gibson', f: "'canada-type-gibson'" + SANS, w: 400, src: 'a', role: 'body' },
-      'stolzl':     { n: 'Stolzl', f: "'stolzl'" + SANS, w: 400, src: 'a', role: 'body' },
-      'futura':     { n: 'Futura PT', f: "'futura-pt'" + SANS, w: 400, src: 'a', role: 'body' },
-      'avenir':     { n: 'Avenir LT Pro', f: "'avenir-lt-pro'" + SANS, w: 400, src: 'a', role: 'body' },
-      'freight-macro': { n: 'Freight Macro Pro (serif)', f: "'freight-macro-pro'" + SERIF, w: 400, src: 'a', role: 'body' },
-      'freight-micro': { n: 'Freight Micro Pro (serif)', f: "'freight-micro-pro'" + SERIF, w: 400, src: 'a', role: 'body' },
-      'daith-text': { n: 'Daith Text (serif)', f: "'daith-text'" + SERIF, w: 400, src: 'a', role: 'body' },
-      'baskerville': { n: 'Baskerville URW (serif)', f: "'baskerville-urw'" + SERIF, w: 400, src: 'a', role: 'body' },
-      'inter':      { n: 'Inter', f: "'Inter'" + SANS, w: 400, src: 'g', role: 'body' },
-      'inter-500':  { n: 'Inter Medium', f: "'Inter'" + SANS, w: 500, src: 'g', role: 'body' },
-      'dmsans':     { n: 'DM Sans', f: "'DM Sans'" + SANS, w: 400, src: 'g', role: 'body' },
-      'manrope':    { n: 'Manrope', f: "'Manrope'" + SANS, w: 400, src: 'g', role: 'body' },
-      'jost':       { n: 'Jost', f: "'Jost'" + SANS, w: 400, src: 'g', role: 'body' },
-      'eb-garamond-body': { n: 'EB Garamond (serif)', f: "'EB Garamond'" + SERIF, w: 400, src: 'g', role: 'body' }
+      'mr-eaves':   F('Mr Eaves Sans', 'mr-eaves-sans', 400, 1, 'd', 'body-sans'),
+      'mr-eaves-modern': F('Mr Eaves Modern', 'mr-eaves-modern', 400, 1, 'd', 'body-sans'),
+      'halyard':    F('Halyard Text', 'halyard-text', 400, 1, 'd', 'body-sans'),
+      'halyard-micro': F('Halyard Micro (small caps-friendly)', 'halyard-micro', 400, 1, 'd', 'body-sans'),
+      'nhg':        F('Neue Haas Grotesk Text', 'neue-haas-grotesk-text', 400, 1, 'd', 'body-sans'),
+      'nhg-700':    F('Neue Haas Grotesk Text Bold', 'neue-haas-grotesk-text', 700, 1, 'd', 'body-sans'),
+      'futura':     F('Futura PT', 'futura-pt', 400, 1, 'd', 'body-sans'),
+      'futura-cond': F('Futura PT Condensed', 'futura-pt-condensed', 400, 1, 'd', 'body-sans'),
+      'mrs-eaves-body': F('Mrs Eaves XL Serif (serif text)', 'mrs-eaves-xl-serif', 400, 1, 'd', 'body'),
+      'freight-macro': F('Freight Macro Pro (serif text)', 'freight-macro-pro', 400, 1, 'd', 'body'),
+      'freight-micro': F('Freight Micro Pro (serif text)', 'freight-micro-pro', 400, 1, 'd', 'body'),
+      'ivyora-text': F('IvyOra Text (serif text)', 'ivyora-text', 400, 1, 'd', 'body'),
+      'unica':      F('Neue Haas Unica', 'neue-haas-unica', 400, 1, 'p', 'body-sans'),
+      'inter':      F('Inter', 'Inter', 400, 1, 'g', 'body-sans'),
+      'inter-500':  F('Inter Medium', 'Inter', 500, 1, 'g', 'body-sans'),
+      'dmsans':     F('DM Sans', 'DM Sans', 400, 1, 'g', 'body-sans'),
+      'jost':       F('Jost', 'Jost', 400, 1, 'g', 'body-sans')
     };
-    // Ready-made pairings: headline, accent word, body, menu, menu in capitals, headline spacing
+    // Pairings: headline, accent word, body, menu, menu in capitals, headline spacing
     var PAIRS = {
-      'gallery':  { n: 'Gallery editorial: Ogg + Neue Haas Unica', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica-500', caps: true, htrack: -0.025 },
-      'craft':    { n: 'Warm craft (Tinsmiths, done better): The Seasons + Brandon', head: 'seasons', em: 'seasons', body: 'proxima', nav: 'brandon-500', caps: true, htrack: -0.015 },
-      'classic':  { n: 'Classic print: Kepler Display + IvyBodoni + Baskerville', head: 'kepler', em: 'ivybodoni', body: 'baskerville', nav: 'aktiv', caps: true, htrack: -0.02 },
-      'modern':   { n: 'Modern gallery: Freight Big + IvyBodoni + Halyard', head: 'freight-big', em: 'ivybodoni', body: 'halyard', nav: 'halyard', caps: true, htrack: -0.025 },
-      'friendly': { n: 'Soft and friendly: Quincy + Sofia Pro Soft', head: 'quincy', em: 'quincy', body: 'sofia-soft', nav: 'sofia', caps: false, htrack: -0.02 },
-      'raffine':  { n: 'Raffine + Stolzl', head: 'cofo', em: 'ogg', body: 'stolzl', nav: 'stolzl', caps: true, htrack: -0.03 },
-      'daith':    { n: 'Daith Display + Daith Text', head: 'daith-display', em: 'daith-display', body: 'daith-text', nav: 'unica-500', caps: true, htrack: -0.02 },
-      'concreta': { n: 'Current: Gloock + Inter (con.creta)', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
+      'mackinac': { n: 'Arts & Crafts: P22 Mackinac + Mr Eaves', head: 'mackinac', em: 'mackinac', body: 'mr-eaves', nav: 'mr-eaves', caps: true, htrack: -0.02 },
+      'kumlien':  { n: 'Swedish modern: Kumlien + Neue Haas Grotesk', head: 'kumlien', em: 'kumlien', body: 'nhg', nav: 'nhg', caps: true, htrack: -0.015 },
+      'orpheus':  { n: 'Twenties gallery: Orpheus + Futura', head: 'orpheus', em: 'orpheus', body: 'futura', nav: 'futura', caps: true, htrack: -0.01 },
+      'eaves':    { n: 'Private press: Mrs Eaves + Mr Eaves', head: 'mrs-eaves', em: 'mrs-eaves', body: 'mr-eaves', nav: 'mr-eaves', caps: true, htrack: -0.02 },
+      'lemonde':  { n: 'Bookish: Le Monde Livre + IvyBodoni + Halyard', head: 'lemonde', em: 'ivybodoni', body: 'halyard', nav: 'halyard-micro', caps: true, htrack: -0.02 },
+      'loretta':  { n: 'Soft contrast: Loretta + Halyard', head: 'loretta', em: 'loretta', body: 'halyard', nav: 'halyard', caps: true, htrack: -0.02 },
+      'kudryashev': { n: 'Sharp: Kudryashev + IvyBodoni + Neue Haas Grotesk', head: 'kudryashev', em: 'ivybodoni', body: 'nhg', nav: 'nhg', caps: true, htrack: -0.02 },
+      'caslon':   { n: 'British classic: Big Caslon + Futura', head: 'big-caslon', em: 'big-caslon', body: 'futura', nav: 'futura', caps: true, htrack: -0.015 },
+      'gallery':  { n: 'Widely used: Ogg + Neue Haas Unica', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica', caps: true, htrack: -0.025 },
+      'craft':    { n: 'Widely used: The Seasons + Halyard', head: 'seasons', em: 'seasons', body: 'halyard', nav: 'halyard', caps: true, htrack: -0.015 },
+      'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'gallery', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica-500', caps: true, hsize: 1, htrack: -0.025, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
-    var KEY = 'art-design-v4', state = Object.assign({}, DEFAULTS);
+    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'mackinac', head: 'mackinac', em: 'mackinac', body: 'mr-eaves', nav: 'mr-eaves', caps: true, hsize: 1, htrack: -0.02, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var KEY = 'art-design-v5', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
 
@@ -448,7 +453,7 @@
     function opt(sel, id, f) { var o = document.createElement('option'); o.value = id; o.textContent = f.n; sel.appendChild(o); }
     form.querySelectorAll('select[data-fonts]').forEach(function (sel) {
       var role = sel.dataset.fonts;
-      [['a', 'Adobe Fonts (your projects)'], ['g', 'Google Fonts']].forEach(function (grp) {
+      [['d', 'Adobe: distinctive'], ['p', 'Adobe: widely used'], ['g', 'Google Fonts']].forEach(function (grp) {
         var og = document.createElement('optgroup'); og.label = grp[1];
         Object.keys(FONTS).forEach(function (id) {
           var f = FONTS[id];
@@ -476,7 +481,8 @@
       root.setAttribute('data-texture', state.texture);
       root.style.setProperty('--tex', state.tex);
       root.setAttribute('data-brand', state.brand ? 'on' : 'off');
-      var h = FONTS[state.head] || FONTS.ogg, e = FONTS[state.em] || h, b = FONTS[state.body] || FONTS.unica, n = FONTS[state.nav] || b;
+      if (!FONTS[state.head]) state.head = DEFAULTS.head; if (!FONTS[state.em]) state.em = state.head; if (!FONTS[state.body]) state.body = DEFAULTS.body; if (!FONTS[state.nav]) state.nav = state.body;
+      var h = FONTS[state.head], e = FONTS[state.em] || h, b = FONTS[state.body], n = FONTS[state.nav] || b;
       root.style.setProperty('--head', h.f); root.style.setProperty('--head-w', h.w); root.style.setProperty('--head-track', state.htrack + 'em');
       root.style.setProperty('--em', e.f); root.style.setProperty('--em-w', e.w); root.style.setProperty('--em-style', e.it ? 'italic' : 'normal');
       root.style.setProperty('--body', b.f); root.style.setProperty('--body-w', b.w);
@@ -508,7 +514,7 @@
         '.display em { font-family: ' + e.f + '; font-weight: ' + e.w + '; font-style: ' + (e.it ? 'italic' : 'normal') + '; }\n' +
         'body { font-family: ' + b.f + '; font-weight: ' + b.w + '; }\n' +
         'nav, .btn { font-family: ' + n.f + '; font-weight: ' + n.w + '; text-transform: ' + (state.caps ? 'uppercase' : 'none') + '; }\n' +
-        '/* Adobe fonts used: ' + [h, e, b, n].filter(function (f) { return f.src === 'a'; }).map(function (f) { return f.n; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + ' */';
+        '/* Adobe fonts used: ' + [h, e, b, n].filter(function (f) { return f.src !== 'g'; }).map(function (f) { return f.n; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + ' */';
       var pre = document.getElementById('tp-css'); pre.hidden = false; pre.textContent = css;
       if (navigator.clipboard) navigator.clipboard.writeText(css).catch(function () {});
       var btn = this; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy type CSS'; }, 1500);
