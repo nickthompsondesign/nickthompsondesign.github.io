@@ -23,7 +23,7 @@
       --bg: #23222B; --bg-2: #2C2B35; --ink: rgb(209,211,220); --muted: #A4A6B4; --rule: rgba(209,211,220,.28);
       --face: #3A3945; --face-2: #33323D; --edge: #4A4957; --edge-2: #403F4C; --stamp: rgba(209,211,220,.08); --btn-ink: #23222B; --head-bg: #1B1A22;
     }
-    :root { --head: 'loretta-display', Georgia, serif; --head-w: 400; --head-track: -0.01em; --em: 'loretta-display', Georgia, serif; --em-w: 400; --em-style: italic; --body: 'ivyora-text', Georgia, serif; --body-w: 400; --nav: 'ivyora-text', Georgia, serif; --nav-w: 400; --nav-case: uppercase; --nav-size: 12px; --nav-track: .02em; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
+    :root { --head: 'ivyora-display', Georgia, serif; --head-w: 400; --head-track: -0.01em; --em: 'ivyora-display', Georgia, serif; --em-w: 400; --em-style: italic; --body: 'mr-eaves-sans', system-ui, sans-serif; --body-w: 400; --nav: 'ivyora-text', Georgia, serif; --nav-w: 400; --nav-case: uppercase; --nav-size: 12px; --nav-track: .02em; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-w) 16px/1.5 var(--body); transition: background-color .3s, color .3s; }
@@ -226,7 +226,7 @@
     .eyebrow .rule { width: 44px; height: 1px; background: currentColor; opacity: .7; }
     .ghost, .caption, .open { display: none; }
     html[data-type="editorial"] .hd .display em { color: var(--accent); font-size: 1.18em; line-height: .8; margin: 0 -.02em 0 -.04em; display: inline-block; transform: translateY(.06em); }
-    html[data-type="editorial"] .hd .lede { font-family: var(--em); font-style: var(--em-style); font-weight: var(--em-w); font-size: 21px; line-height: 1.4; color: var(--ink); max-width: 30ch; }
+    html[data-type="editorial"] .hd .lede { font-family: var(--body); font-style: normal; font-weight: var(--body-w); font-size: 20px; line-height: 1.45; color: var(--ink); max-width: 32ch; }
     html[data-type="editorial"] .hd .d-copy, html[data-type="editorial"] .hd .d-art { z-index: 1; }
     html[data-type="editorial"] .hd::after { content: ""; position: absolute; left: var(--pad); right: var(--pad); bottom: 28px; height: 1px; background: var(--rule); z-index: 2; }
     /* captions under each artwork */
@@ -235,7 +235,7 @@
     html[data-type="editorial"] .track.t1 .caption { left: auto; right: 0; }
     html[data-type="editorial"] .caption b { font: 400 10px/1 var(--nav); letter-spacing: .08em; color: var(--muted); }
     html[data-type="editorial"] .caption > span { display: grid; gap: 3px; }
-    html[data-type="editorial"] .caption i { font: var(--em-w) 19px/1.1 var(--em); font-style: var(--em-style); color: var(--ink); }
+    html[data-type="editorial"] .caption i { font: var(--head-w) 19px/1.1 var(--head); font-style: italic; color: var(--ink); }
     html[data-type="editorial"] .caption small { font-size: 9.5px; letter-spacing: .1em; color: var(--muted); }
     html[data-type="editorial"] .track { gap: 92px; padding-bottom: 40px; --tg: 46px; }
     /* round View button, like their ОТКРЫТЬ */
@@ -710,7 +710,7 @@
       <label>Pairing <select data-k="pair" id="tp-pair"></select></label>
       <label>Headline <select data-k="head" data-fonts="head"></select></label>
       <label>Accent word ("visit") <select data-k="em" data-fonts="em"></select></label>
-      <label>Body text <select data-k="body" data-fonts="body"></select></label>
+      <label>Body and intro text <select data-k="body" data-fonts="body"></select></label>
       <label>Menu and buttons <select data-k="nav" data-fonts="body"></select></label>
       <label class="row">Menu in capitals <input type="checkbox" data-k="caps"></label>
       <label class="row">Headline size <output data-o="hsize"></output></label>
@@ -803,7 +803,8 @@
     };
     // Pairings: headline, accent word, body, menu, menu in capitals, headline spacing
     var PAIRS = {
-      'artologie': { n: 'Artologie (chosen): Loretta Display + IvyOra Text', head: 'loretta', em: 'loretta', body: 'ivyora-text', nav: 'ivyora-text', caps: true, htrack: -0.01 },
+      'artologie': { n: 'Artologie (chosen): IvyOra + Mr Eaves Sans', head: 'ivyora', em: 'ivyora', body: 'mr-eaves', nav: 'ivyora-text', caps: true, htrack: -0.01 },
+      'loretta-ivy': { n: 'Earlier: Loretta Display + IvyOra Text', head: 'loretta', em: 'loretta', body: 'ivyora-text', nav: 'ivyora-text', caps: true, htrack: -0.01 },
       'ivyora-pair': { n: 'IvyOra Display + IvyOra Text', head: 'ivyora', em: 'ivyora', body: 'ivyora-text', nav: 'ivyora-text', caps: true, htrack: -0.01 },
       'loretta-micro': { n: 'Earlier pick: Loretta Display + Halyard Micro', head: 'loretta', em: 'loretta', body: 'halyard-micro', nav: 'halyard-micro', caps: true, htrack: -0.02 },
       'mackinac': { n: 'Arts & Crafts: P22 Mackinac + Mr Eaves', head: 'mackinac', em: 'mackinac', body: 'mr-eaves', nav: 'mr-eaves', caps: true, htrack: -0.02 },
@@ -819,7 +820,7 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { header: 'slim', logo: 'word', crop: 'photos', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'loretta', em: 'loretta', body: 'ivyora-text', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var DEFAULTS = { header: 'slim', logo: 'word', crop: 'photos', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'ivyora', em: 'ivyora', body: 'mr-eaves', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
     var KEY = 'art-design-v13', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
