@@ -16,7 +16,7 @@
       /* Main colour and paper come from the Style panel; the rest are mixed from them */
       --blue: #333B7A;   /* main colour: Artologie indigo by default */
       --paper: #D1D3DC;  /* paper: Artologie lavender grey by default */
-      --slate: color-mix(in srgb, var(--blue) 55%, var(--paper));
+      --slate: color-mix(in srgb, var(--blue) 86%, var(--paper));
       --faded: color-mix(in srgb, var(--blue) 22%, var(--white));
       --logo: 1.8;
       --white: #FFFFFF;  /* Blank Page */
@@ -39,12 +39,15 @@
     .just { text-align: justify; hyphens: auto; }
     .indent { text-indent: 4.5em; }
     .lead { font: 400 clamp(17px, 1.35vw, 21px)/1.3 var(--serif); }
-    .small { font-size: 12px; line-height: 1.45; max-width: 30ch; }
+    .small { font-size: 15px; line-height: 1.55; max-width: 38ch; }
+    .small.just { text-align: left; hyphens: manual; }
     .h-big { font: 400 clamp(52px, 6.6vw, 104px)/1.02 var(--serif); letter-spacing: -.025em; }
     .ring { display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none; border: 1px dashed currentColor; border-radius: 50%; transition: transform .4s var(--ease), background-color .25s, color .25s; }
     .ring svg { width: 16px; height: 16px; }
     .skip { position: absolute; left: -9999px; }
     .skip:focus { left: 12px; top: 12px; z-index: 100; background: var(--white); padding: 8px 12px; }
+    ::selection { background: var(--blue); color: var(--white); }
+    .on-blue ::selection, .hero ::selection { background: var(--white); color: var(--blue); }
     :focus-visible { outline: 1.5px solid currentColor; outline-offset: 3px; }
 
     /* Paper texture on the blue panels */
@@ -90,7 +93,7 @@
     .hero-copy p { font: 400 clamp(19px, 1.5vw, 24px)/1.35 var(--serif); max-width: calc(36ch + 60px); }
     .hero-copy .intro-p { text-indent: 0; }
     /* Intro and Discover step in a little from the heading, so the block isn't one hard left edge */
-    .hero-copy .intro-p, .hero-copy .disc { margin-left: 20px; }
+    .hero-copy .intro-p, .hero-copy .acts, .hero-copy .hero-open { margin-left: 20px; }
     .hero-copy .intro-p .tag { display: inline-block; width: 6.2em; font: 500 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .75; vertical-align: .32em; }
     .hero-copy .disc { display: inline-flex; align-items: center; gap: 16px; margin-top: -5px; font: 400 clamp(26px, 2vw, 32px)/1 var(--serif); width: fit-content; }
     .hero-copy .disc .ring { width: 54px; height: 54px; }
@@ -160,9 +163,9 @@
 
 
     /* Alternating bands: paper, blue, paper, blue... */
-    .on-blue { background: var(--blue); color: var(--white); --line: color-mix(in srgb, var(--paper) 18%, transparent); --slate: color-mix(in srgb, var(--paper) 72%, var(--blue)); }
+    .on-blue { background: var(--blue); color: var(--white); --line: color-mix(in srgb, var(--paper) 18%, transparent); --slate: color-mix(in srgb, var(--paper) 90%, var(--blue)); }
     .on-blue + section, section + .on-blue { border-top-color: transparent; }
-    .on-blue :is(.ncard, .nfeat, .posts a, .vcard, figure) { color: var(--blue); --slate: color-mix(in srgb, var(--blue) 55%, var(--paper)); --line: color-mix(in srgb, var(--blue) 18%, transparent); }
+    .on-blue :is(.ncard, .nfeat, .posts a, .vcard, figure) { color: var(--blue); --slate: color-mix(in srgb, var(--blue) 86%, var(--paper)); --line: color-mix(in srgb, var(--blue) 18%, transparent); }
     .on-blue :is(.k-all, .row-ctrl button):hover .ring { background: var(--white); color: var(--blue); }
     .on-blue .assure a { color: var(--white); }
     .on-blue .about figure, .about.on-blue figure { background: var(--white); padding: 12px 12px 16px; }
@@ -178,6 +181,52 @@
     /* The round stamp, large and faint behind the hero text (as on the main sandbox, hero D) */
     .hero-seal { position: absolute; z-index: 1; left: -9vw; bottom: -16vw; width: min(46vw, 760px); aspect-ratio: 1; color: color-mix(in srgb, var(--paper) 9%, transparent); pointer-events: none; }
     .hero-seal svg { width: 100%; height: 100%; display: block; }
+
+
+    /* Review fixes: two hero actions, pause control, mobile menu, visit facts, sign-up */
+    .acts { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: -5px; }
+    .hero-copy .acts .disc { margin: 0; }
+    .hero-open { display: none; font-size: 15px; }
+    .motion { position: absolute; z-index: 6; right: calc(var(--pad) + 16px); bottom: 22px; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border: 1px solid color-mix(in srgb, var(--white) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--blue) 70%, transparent); color: var(--white); font: 500 13px/1 var(--sans); cursor: pointer; }
+    .motion svg { width: 14px; height: 14px; fill: currentColor; }
+    .motion .i-play, .motion[aria-pressed="true"] .i-pause { display: none; }
+    .motion[aria-pressed="true"] .i-play { display: inline; }
+    html.still .hc-track { animation-play-state: paused !important; }
+    .mbtn { display: none; appearance: none; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; height: 38px; padding: 0 16px; font: 400 15px/1 var(--sans); cursor: pointer; }
+    .mmenu { position: fixed; inset: 0; z-index: 70; display: grid; align-content: start; gap: 28px; padding: 110px calc(var(--pad) + 8px) 40px; background: var(--blue); color: var(--white); overflow: auto; }
+    .mmenu[hidden] { display: none; }
+    .mmenu nav { display: grid; gap: 4px; }
+    .mmenu nav a { font: 400 40px/1.15 var(--serif); letter-spacing: -.015em; }
+    .mmenu p { font-size: 15px; line-height: 1.6; }
+    .mmenu a[href^="tel"], .mmenu a[href^="mailto"] { text-decoration: underline; text-underline-offset: 3px; }
+    html.menu-open .top { position: fixed; z-index: 75; }
+    .v-facts { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 18px; max-width: 46ch; font-size: 16px; line-height: 1.55; }
+    .v-facts b { display: block; margin-bottom: 2px; font: 400 21px/1.2 var(--serif); }
+    .v-map { display: block; width: 100%; height: 200px; margin-bottom: 14px; border: 0; filter: grayscale(1) contrast(1.05); }
+    .v-mail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .v-mail .big { font-size: clamp(18px, 1.4vw, 22px); }
+    .quote { text-align: left; }
+    .signup { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+    .su-h { font: 400 clamp(40px, 4.6vw, 76px)/1.02 var(--serif); letter-spacing: -.02em; }
+    .quote .su-p { font: 400 17px/1.55 var(--sans); letter-spacing: 0; max-width: 48ch; }
+    .su-form label { display: block; margin-bottom: 8px; font-size: 15px; }
+    .su-row { display: flex; gap: 10px; max-width: 560px; }
+    .su-row input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--white) 55%, transparent); background: color-mix(in srgb, var(--white) 8%, transparent); color: var(--white); font: 400 16px/1 var(--sans); }
+    .su-row input::placeholder { color: color-mix(in srgb, var(--white) 70%, transparent); }
+    .su-row button { height: 52px; padding: 0 24px; border: 0; background: var(--white); color: var(--blue); font: 500 16px/1 var(--sans); cursor: pointer; }
+    .su-row button:hover { background: var(--paper); }
+    .su-ok { display: none; margin-top: 12px; font-size: 15px; }
+    .su-form.sent .su-ok { display: block; }
+    .su-form.sent .su-row { display: none; }
+    .blurb p + p { margin-top: 12px; }
+    .f-addr, .f-hours { font-size: 14px; line-height: 1.55; }
+    .f-addr a { text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 900px) {
+      .mbtn { display: inline-flex; align-items: center; }
+      .hero-open { display: block; }
+      .motion { right: auto; bottom: auto; top: auto; position: relative; margin: 16px 0 0 calc(var(--pad) + 12px); order: 3; align-self: flex-start; }
+      .su-row { flex-direction: column; }
+    }
 
     /* Crop marks round the hero text, after the printer's marks on the stamp (as on the main sandbox) */
     .hero-copy { padding: 44px 50px; --cm-l: 38px; --cm-c: color-mix(in srgb, var(--white) 62%, transparent); }
@@ -311,7 +360,7 @@
 
     /* About */
     .about .left { display: grid; gap: 30px; align-content: start; }
-    .about .left .small { max-width: 48ch; font-size: 12px; }
+    .about .left .small { max-width: 48ch; font-size: 15px; }
     .about .left .lead { max-width: 30ch; }
     .about .left .lead .cap { font-size: 12px; color: var(--slate); margin-right: 3em; letter-spacing: .02em; text-transform: none; }
     .about .right { display: grid; grid-template-columns: 1fr 1.65fr; gap: 0 24px; align-content: start; padding-top: clamp(0px, 4vw, 60px); }
@@ -322,7 +371,7 @@
 
     /* Visit */
     .visit .left { display: grid; gap: 26px; align-content: start; }
-    .visit .left .small { max-width: 46ch; font-size: 12px; }
+    .visit .left .small { max-width: 46ch; font-size: 15px; }
     .visit .cards { display: grid; gap: 14px; align-content: start; }
     .vcard { background: var(--white); padding: 14px 16px 18px; }
     .vcard .meta { display: flex; justify-content: space-between; margin-bottom: 14px; }
@@ -339,7 +388,7 @@
 
     /* Journal */
     .journal .left { display: grid; gap: 36px; align-content: start; }
-    .journal .left .small { max-width: 48ch; font-size: 12px; }
+    .journal .left .small { max-width: 48ch; font-size: 15px; }
     .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
     .posts a { display: grid; gap: 14px; padding: 14px 16px 16px; background: var(--white); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
     .posts a:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -18px var(--shadow); }
@@ -453,25 +502,34 @@
 
   <div class="bar" aria-hidden="true">
     <a class="logo" href="#top" tabindex="-1"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span></b></a>
-    <nav class="nav" aria-label="Main"><a href="#new" tabindex="-1">Shop,</a><a href="#artists" tabindex="-1">Artists,</a><a href="#visit" tabindex="-1">Visit,</a><a href="#journal" tabindex="-1">Journal,</a><a href="#" tabindex="-1">Search.</a></nav>
+    <nav class="nav" aria-label="Main"><a href="#shop" tabindex="-1">Shop,</a><a href="#artists" tabindex="-1">Artists,</a><a href="#visit" tabindex="-1">Visit,</a><a href="#journal" tabindex="-1">Journal.</a></nav>
     <a class="bag" href="#" tabindex="-1">Basket (0).</a>
+  </div>
+
+
+  <div class="mmenu" id="mmenu" hidden>
+    <nav aria-label="Menu"><a href="#shop">Shop</a><a href="#new">New in</a><a href="#artists">Artists</a><a href="#visit">Visit No.&nbsp;18</a><a href="#journal">Journal</a></nav>
+    <p class="mm-open" data-open2></p>
+    <p class="mm-addr">No.&nbsp;18 High Street, Cuckfield RH17 5JU<br><a href="tel:01444708380">01444 708380</a> &middot; <a href="mailto:studio@artologie.co.uk">studio@artologie.co.uk</a></p>
   </div>
 
   <header class="hero tex" id="top">
     <div class="top">
       <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span><small>Independent Gallery &amp; Studio</small></b></a>
-      <nav class="nav" aria-label="Main"><a href="#shop">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
-      <span class="right"><span class="open" data-open>Open today</span><a class="bag" href="#">Basket (0).</a></span>
+      <nav class="nav" aria-label="Main"><a href="#shop">Shop<span aria-hidden="true">,</span></a><a href="#artists">Artists<span aria-hidden="true">,</span></a><a href="#visit">Visit<span aria-hidden="true">,</span></a><a href="#journal">Journal<span aria-hidden="true">.</span></a></nav>
+      <span class="right"><span class="open" data-open>Open today</span><a class="bag" href="#">Basket (0).</a><button type="button" class="mbtn" aria-expanded="false" aria-controls="mmenu">Menu</button></span>
     </div>
     <div class="hero-seal" aria-hidden="true"><svg viewBox="0 0 300 300"><use href="#logo-seal"/></svg></div>
     <p class="hero-word" aria-hidden="true">Artologie</p>
     <div class="hero-mark" aria-hidden="true"></div>
+    <button type="button" class="motion" aria-pressed="false" aria-label="Pause the moving photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg><span>Pause</span></button>
     <div class="hero-arc" aria-label="Inside Artologie"><div class="arc-row r1"></div><div class="arc-row r2"></div></div>
     <div class="hero-car" aria-label="Inside Artologie"><div class="hc-track t1"><a class="hc" href="#" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a></div><div class="hc-track t2"><a class="hc" href="#" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a></div><div class="hc-track t3"><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:96%"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:3/4;--wd:74%"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:78%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1920/1524;--wd:94%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:100%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1;--wd:80%"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1" style="--ar:1500/1334;--wd:86%"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span></a></div></div>
     <div class="hero-copy">
       <h1 style="--d:0">Art worth<br>living with.</h1>
       <p class="intro-p" style="--d:1"><span class="tag">Est. 2017</span>An independent gallery and working studio on Cuckfield High Street. Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online.</p>
-      <a class="disc" href="#new" style="--d:3">Discover <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+      <p class="hero-open" data-open3 style="--d:2"></p>
+      <div class="acts" style="--d:3"><a class="disc" href="#new">Shop new work <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="disc" href="#visit">Visit No.&nbsp;18 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
     </div>
   </header>
 
@@ -483,7 +541,7 @@
         <p class="lead indent just">Paintings, ceramics, jewellery and prints by local and British makers. Everything you see in the gallery on the High Street, you can also buy here.</p>
         <a class="k-all" href="#">Shop everything <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
-      <ul class="k-grid rv"><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">01</span><span class="k-name">Paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Original paintings by local and British artists</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">02</span><span class="k-name">Ceramics &amp; glass <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade pots, vases and glass</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">03</span><span class="k-name">Jewellery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade by independent makers</span></a></li><li><a class="ktile" href="#"><span class="k-art k-empty"><span>Photo to come</span></span><span class="k-n">04</span><span class="k-name">Prints &amp; stationery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Prints, cards and Wendy&rsquo;s own designs</span></a></li></ul>
+      <ul class="k-grid rv"><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-name">Paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Original paintings by local and British artists</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-name">Ceramics &amp; glass <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade pots, vases and glass</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-name">Jewellery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade by independent makers</span></a></li><li><a class="ktile" href="#"><span class="k-art k-empty"><span>Photo to come</span></span><span class="k-name">Prints &amp; stationery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Prints, cards and Wendy&rsquo;s own designs</span></a></li></ul>
     </section>
 
     <section class="grid newin on-blue tex" id="new" aria-labelledby="h-new">
@@ -496,7 +554,6 @@
         <a class="nfeat" href="#">
           <span class="n-art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" loading="lazy" referrerpolicy="no-referrer"></span>
           <span class="nf-body">
-            <span class="chip">Featured</span>
             <span class="nf-t">This Sporting Life</span>
             <span class="nf-by">Holly Bazett &middot; impasto oil</span>
             <span class="nf-pr">£650</span>
@@ -515,32 +572,30 @@
     <section class="wendy" id="wendy" aria-labelledby="h-wendy">
       <figure class="w-fig rv"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery at No. 18" loading="lazy" referrerpolicy="no-referrer"><figcaption>FIG. 01 &mdash; Flower paintings on the wall at No.&nbsp;18</figcaption></figure>
       <div class="w-copy rv">
-        <span class="chip w-chip">Only at No.&nbsp;18</span>
         <h2 class="h-big" id="h-wendy">Wendy Rowark.</h2>
         <p class="w-lead"><span class="tag">Founder</span>A textile designer before she became a full-time artist, Wendy opened Artologie in 2017 and paints in the studio here.</p>
-        <p class="w-body">Her oil and watercolour flower paintings often have a vintage feel. They sit alongside her prints, card designs and hand-painted bookmarks, made to order with initials and tiny landscapes. You&rsquo;ll only find them in the shop.</p>
+        <p class="w-body">Her oil and watercolour flower paintings often have a vintage feel. They sit alongside her prints, card designs and hand-painted bookmarks, made to order with initials and tiny landscapes. You&rsquo;ll only find them here, at No.&nbsp;18.</p>
         <div class="w-links"><a href="#visit">Plan a visit <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a href="#">Wendy&rsquo;s paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
       </div>
     </section>
 
     <section class="grid about on-blue tex" aria-labelledby="h-about">
       <div class="left rv">
-        <h2 class="h-big" id="h-about">A small Gallery,<br>a Working Studio.</h2>
-        <p class="small just">Artologie is an independent gallery and studio dedicated to local and British makers. Opened in 2017, it shows paintings, prints, ceramics and jewellery, and keeps the list small, shaped by close relationships with the artists and a belief that every piece should be something lasting.</p>
-        <p class="lead just"><span class="cap">Artologie</span>We show fewer pieces so each one gets the wall space, light and attention it deserves, from the first visit to the day it goes home with you.</p>
-      </div>
+        <h2 class="h-big" id="h-about">A small gallery<br>in a Victorian butcher&rsquo;s.</h2>
+        <p class="small just">From the mid 1800s, No.&nbsp;18 High Street was a butcher&rsquo;s shop. The original Victorian tiles and rails have been kept and restored, and the tiled wall panels now hang art. It&rsquo;s a working studio as well as a gallery, and not a white-space gallery: come in to buy, or just to browse.</p>
+              </div>
       <div class="right rv">
         <figure><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases in the gallery" loading="lazy" referrerpolicy="no-referrer"></figure>
-        <p class="fig">FIG. 02 &mdash; Speckled stoneware<br>vases in the gallery</p>
-        <p class="lead indent just">From the mid 1800s, No.&nbsp;18 High Street was a Victorian butcher's shop, and its original tiles and rails are still here, a lovely backdrop for the art.</p>
+        <p class="fig">FIG. 02 &mdash; Stoneware on the shelves at No.&nbsp;18</p>
+        <p class="lead indent just">We show fewer pieces, so each one gets the wall space, light and attention it deserves.</p>
       </div>
     </section>
 
     <section class="grid visit" id="visit" aria-labelledby="h-visit">
       <div class="left rv">
         <h2 class="h-big" id="h-visit">Visit No.&nbsp;18.</h2>
-        <p class="small just">Broad Street car park is a two-minute walk, with one-hour parking on the street outside. We're dog friendly, with country walks nearby. If you're travelling, call or email before you set off. We're happy to arrange a visit outside opening hours.</p>
         <p class="lead indent just" style="max-width: 26ch">The best way to see the work is in the room. Paint has a surface, glazes catch the light, silver has weight.</p>
+        <ul class="v-facts"><li><b>Parking</b>Broad Street car park is a two-minute walk. One hour&rsquo;s parking on the street outside.</li><li><b>Dogs welcome</b>We&rsquo;re dog friendly, with country walks nearby.</li><li><b>Travelling?</b>Call or email before you set off. We&rsquo;re happy to arrange a visit outside opening hours.</li></ul>
       </div>
       <div class="cards rv">
         <div class="vcard"><div class="meta"><span class="chip">Hours</span><span data-today-label></span></div>
@@ -552,40 +607,42 @@
             <tr data-days="0"><th>Sunday</th><td>Closed</td></tr>
           </tbody></table>
         </div>
-        <div class="vcard"><div class="meta"><span class="chip">Find us</span><span>RH17 5JU</span></div>
-          <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Artologie+High+St+Cuckfield+RH17+5JU" target="_blank" rel="noopener"><span class="big">High St, Cuckfield,<br>West Sussex.</span><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+        <div class="vcard"><div class="meta"><span class="chip">Find us</span><span>Opens in Google Maps</span></div>
+          <iframe class="v-map" title="Map of Artologie on Cuckfield High Street" src="https://www.google.com/maps?q=Artologie,+High+St,+Cuckfield,+RH17+5JU&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Artologie+High+St+Cuckfield+RH17+5JU" target="_blank" rel="noopener"><span class="big">No.&nbsp;18 High Street,<br>Cuckfield, West Sussex<br>RH17 5JU.</span><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
         </div>
         <div class="vcard"><div class="meta"><span class="chip">Ask us</span><span>Call or email</span></div>
           <a class="go" href="tel:01444708380"><span class="big">01444 708380</span><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="go v-mail" href="mailto:studio@artologie.co.uk"><span class="big">studio@artologie.co.uk</span><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         </div>
       </div>
     </section>
 
-    <section class="quote on-blue tex" aria-label="Quote">
-      <blockquote class="rv"><p>&ldquo;Art is too important not to share.&rdquo;</p><footer>Romero Britto</footer></blockquote>
+    <section class="quote on-blue tex" aria-labelledby="h-signup">
+      <div class="signup rv"><h2 class="su-h" id="h-signup">Be the first to see new work.</h2><p class="su-p">An occasional email when new paintings, ceramics and jewellery arrive at No.&nbsp;18. Nothing else.</p><form class="su-form" onsubmit="this.classList.add('sent'); return false"><label for="su-email">Email address</label><div class="su-row"><input id="su-email" type="email" required autocomplete="email" placeholder="you@example.com"><button type="submit">Sign up</button></div><p class="su-ok" role="status">Thanks. You&rsquo;re on the list.</p></form></div>
     </section>
 
     <section class="grid artists" id="artists" aria-labelledby="h-artists">
       <h2 class="h-big rv" id="h-artists">Artists.</h2>
-      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over a name to see a piece of their work.</p>
-      <div class="names rv" aria-label="Artists">
+      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over or tap a name to see a piece of their work.</p>
+      <div class="names rv" role="group" aria-label="Artists">
         <a href="#">Paul Allen</a><a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Jessica Ford</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Carol Lawson</a><a href="#">Jax Martin-Betts</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Zed Talijan</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
-        <div class="peek" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"><span></span></div>
+        <div class="peek" aria-hidden="true"><img alt="" src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/WR+Twells+-+3+%281%29-1920w.jpeg" loading="lazy" referrerpolicy="no-referrer"><span></span></div>
       </div>
     </section>
 
     <section class="grid journal on-blue tex" id="journal" aria-labelledby="h-journal">
       <div class="left rv">
         <h2 class="h-big" id="h-journal">The<br>Journal.</h2>
-        <p class="small just">News from the gallery: shows, pop-up exhibitions, studio visits and the artists' own words about their work. It carries the life of the collection beyond the walls, and connects the people who make the work with the people who keep it.</p>
+        <p class="small just">Stories from the gallery: shows, pop-up exhibitions and the artists in their own words.</p>
       </div>
-      <ol class="posts rv"><li><a href="#"><span class="meta"><span class="chip">No. 08</span><time datetime="2024-06-03">June 2024</time></span><span class="t">Rebecca Herrington&rsquo;s painting is accepted for the RA Summer Exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li><li><a href="#"><span class="meta"><span class="chip">No. 07</span><time datetime="2022-02-02">February 2022</time></span><span class="t">Modern Love, a Valentine&rsquo;s pop-up exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li><li><a href="#"><span class="meta"><span class="chip">No. 06</span><time datetime="2021-06-14">June 2021</time></span><span class="t">Bold is definitely beautiful, with Naomi Munuo. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li></ol>
+      <ol class="posts rv"><li><a href="#"><span class="t">Rebecca Herrington&rsquo;s painting is accepted for the RA Summer Exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li><li><a href="#"><span class="t">Modern Love, a Valentine&rsquo;s pop-up exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li><li><a href="#"><span class="t">Bold is definitely beautiful, with Naomi Munuo. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li></ol>
     </section>
   </main>
 
   <footer class="foot">
-    <p class="blurb">An independent gallery and studio for paintings, prints, ceramics and jewellery. Chosen slowly, by people who love it. Made by hand, for keeping.</p>
-    <nav aria-label="Footer"><h3>Navigate</h3><ul><li><a href="#new">Shop</a></li><li><a href="#">About</a></li><li><a href="#">For artists</a></li><li><a href="#artists">Artists</a></li><li><a href="#journal">Journal</a></li><li><a href="#visit">Contact</a></li></ul></nav>
+    <div class="blurb"><p>An independent gallery and studio for paintings, prints, ceramics and jewellery.</p><p class="f-addr">No.&nbsp;18 High Street, Cuckfield, West Sussex RH17 5JU<br><a href="tel:01444708380">01444 708380</a> &middot; <a href="mailto:studio@artologie.co.uk">studio@artologie.co.uk</a></p><p class="f-hours">Tue, Wed, Fri 10am&ndash;4pm &middot; Thu 2pm&ndash;6pm &middot; Sat 10am&ndash;2pm &middot; Mon by appointment</p></div>
+    <nav aria-label="Footer"><h3>Navigate</h3><ul><li><a href="#shop">Shop</a></li><li><a href="#">About</a></li><li><a href="#">For artists</a></li><li><a href="#artists">Artists</a></li><li><a href="#journal">Journal</a></li><li><a href="#visit">Contact</a></li></ul></nav>
     <div class="mark"><a class="word" href="#top" aria-label="Artologie, back to the top"></a><div class="base"><span>&copy; 2017 &ndash; 2026</span><span>Website by <a href="https://www.infoserve.com">Infoserve</a></span></div></div>
     <div class="else"><h3>Elsewhere</h3><ul><li><a href="https://instagram.com/artologie18/">Instagram</a></li><li><a href="https://facebook.com/ARTOLOGIEGALLERY">Facebook</a></li><li><a href="https://pinterest.com/artologie.co.uk">Pinterest</a></li></ul></div>
   </footer>
@@ -707,7 +764,7 @@
       }
       function frame(t) {
         var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
-        live += ((drag ? 0 : target) - live) * Math.min(1, dt * 4);
+        live += ((drag || window.__heroStill ? 0 : target) - live) * Math.min(1, dt * 4);
         fling *= Math.pow(.06, dt); if (Math.abs(fling) < 2) fling = 0;
         if (box.offsetParent) {
           var W = box.clientWidth, k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--curve')) || 0, sg = k < 0 ? -1 : 1, R = W * .95 / Math.max(Math.abs(k), .001);
@@ -748,6 +805,30 @@
       measure(); addEventListener('resize', measure);
       box.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', measure); });
       requestAnimationFrame(frame);
+    })();
+
+
+    // Today's status in the hero (small screens) and menu
+    (function () {
+      var src = document.querySelector('[data-open]'); if (!src) return;
+      function copy() { document.querySelectorAll('[data-open2],[data-open3]').forEach(function (el) { el.textContent = src.textContent + ' · No. 18 High Street'; }); }
+      copy(); setTimeout(copy, 50);
+    })();
+    // Mobile menu
+    (function () {
+      var b = document.querySelector('.mbtn'), m = document.getElementById('mmenu'); if (!b) return;
+      function set(open) { m.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; document.documentElement.classList.toggle('menu-open', open); document.body.style.overflow = open ? 'hidden' : ''; }
+      b.addEventListener('click', function () { set(m.hidden); });
+      m.addEventListener('click', function (e) { if (e.target.closest('a[href^="#"]')) set(false); });
+      addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+    })();
+    // Pause / play the moving photos
+    (function () {
+      var b = document.querySelector('.motion'); if (!b) return;
+      var root = document.documentElement;
+      function set(still) { root.classList.toggle('still', still); b.setAttribute('aria-pressed', String(still)); b.setAttribute('aria-label', still ? 'Play the moving photos' : 'Pause the moving photos'); b.querySelector('span').textContent = still ? 'Play' : 'Pause'; window.__heroStill = still; }
+      b.addEventListener('click', function () { set(!root.classList.contains('still')); });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) set(true);
     })();
 
     // Slim white bar once the hero has gone
