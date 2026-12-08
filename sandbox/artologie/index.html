@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v13')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'slim');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'photos');d.setAttribute('data-type',s.type||'editorial');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','slim');d.setAttribute('data-logo','word');d.setAttribute('data-crop','photos');d.setAttribute('data-type','editorial');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v13')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'slim');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'text');d.setAttribute('data-type',s.type||'editorial');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','slim');d.setAttribute('data-logo','word');d.setAttribute('data-crop','text');d.setAttribute('data-type','editorial');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,8 +130,8 @@
     /* Hero D: the stamp moves under the text column so the photos don't cover it */
     html[data-hero="d"] .stamp { right: auto; left: -9vw; bottom: -16vw; width: min(46vw, 760px); color: var(--stamp-d, rgba(38,42,74,.075)); }
     html[data-theme="dark"][data-hero="d"] .stamp { --stamp-d: rgba(209,211,220,.09); }
-    html[data-hero="d"] .hd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4vw; padding: 0 0 0 var(--pad); }
-    .d-copy { align-self: center; display: flex; flex-direction: column; gap: 22px; max-width: 580px; position: relative; z-index: 4; padding: 48px 0; }
+    html[data-hero="d"] .hd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; }
+    .d-copy { align-self: center; justify-self: center; display: flex; flex-direction: column; gap: 22px; width: fit-content; max-width: min(540px, calc(100% - 2 * var(--pad) - 48px)); position: relative; z-index: 4; padding: 48px 0; }
     .hd .display { font-size: calc(clamp(48px, 5.4vw, 92px) * var(--hsize, 1)); text-wrap: balance; }
     .d-copy .btns { margin-top: 4px; }
     .d-art { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 var(--pad) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
@@ -151,6 +151,14 @@
     .hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; display: none; background-image: radial-gradient(circle, var(--ink) 1px, transparent 1.4px); background-size: 22px 22px; opacity: .14; }
     html[data-texture="dots"] .hero::after { display: block; }
     html[data-texture="none"] .hero::before { display: none; }
+    /* Art textures (set on <html data-texture>) */
+    html[data-texture="linen"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .035' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 240px 240px, 240px 240px; opacity: calc(var(--tex, .16) * 1.4); }
+    html[data-texture="coldpress"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.4' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 420px 420px; opacity: calc(var(--tex, .16) * 2.6); }
+    html[data-texture="plaster"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='5' seed='4' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='3.5'%3E%3CfeDistantLight azimuth='235' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 900px 900px; opacity: calc(var(--tex, .16) * 4); }
+    html[data-texture="wash"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='w' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='5'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='120'/%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cg filter='url(%23w)' opacity='.9'%3E%3Cellipse cx='1020' cy='160' rx='300' ry='190' fill='%238FA3D6'/%3E%3Cellipse cx='820' cy='640' rx='260' ry='170' fill='%23B6A6D8'/%3E%3Cellipse cx='150' cy='720' rx='300' ry='150' fill='%239CC1C4'/%3E%3Cellipse cx='300' cy='120' rx='200' ry='120' fill='%23E3C7C0'/%3E%3C/g%3E%3C/svg%3E"); background-size: cover; background-repeat: no-repeat; opacity: calc(var(--tex, .16) * 2.4); }
+    html[data-texture="hatch"] .hero::before { background-image: repeating-linear-gradient(-48deg, var(--ink) 0 .6px, transparent .6px 7px); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); -webkit-mask-size: 600px; mask-size: 600px; mix-blend-mode: normal; opacity: calc(var(--tex, .16) * .9); }
+    html[data-texture="hatch"][data-theme="dark"] .hero::before { filter: none; }
+
 
     /* Full-screen menu (minimal header, and mobile) */
     .drawer { position: fixed; inset: 0; z-index: 60; padding: 0 var(--pad) 32px; background: var(--bg); display: flex; flex-direction: column; overflow: auto; }
@@ -191,7 +199,7 @@
     html[data-logo="seal"][data-header="overlay"] { --seal: 100px; }
 
     /* Crop marks, after the printer's marks on the stamp artwork. Lines sit just outside each corner. */
-    :root { --cm-l: 12px; --cm-g: 6px; --cm-c: color-mix(in srgb, var(--ink) 45%, transparent); }
+    :root { --cm-l: 12px; --cm-g: 6px; --cm-lt: 34px; --cm-gt: 0px; --cm-c: color-mix(in srgb, var(--ink) 45%, transparent); }
     html[data-crop~="photos"] .piece::after,
     html[data-crop~="text"] .d-copy::after,
     html[data-crop~="frame"] .stage::after {
@@ -216,13 +224,15 @@
     html[data-crop~="photos"] .track { gap: 44px; padding-top: 24px; --tg: 22px; }
     html[data-crop~="photos"] .d-art { gap: 44px; }
     html[data-crop~="photos"] .track.t1 { align-items: flex-end; }
-    html[data-crop~="text"] .d-copy { position: relative; padding: 40px; margin: 40px 0; align-self: center; }
+    html[data-crop~="text"] .d-copy { position: relative; padding: 34px 36px; margin: 30px 0; }
+    html[data-crop~="text"] .d-copy::after { --cm-l: var(--cm-lt); --cm-g: var(--cm-gt); --cm-c: color-mix(in srgb, var(--ink) 70%, transparent); }
     html[data-crop~="frame"] .stage::after { inset: 18px; --o: calc(var(--cm-l) + var(--cm-g)); z-index: 6; }
 
     /* Editorial type, after the aveenimk chapter pages */
     :root { --accent: #4A5FA6; }
     html[data-theme="dark"] { --accent: #A9B6EA; }
     .eyebrow { margin: 0; display: flex; align-items: center; gap: 14px; color: var(--muted); }
+    .eyebrow:has(span[data-txt]:empty) { display: none; }
     .eyebrow .rule { width: 44px; height: 1px; background: currentColor; opacity: .7; }
     .ghost, .caption, .open { display: none; }
     html[data-type="editorial"] .hd .display em { color: var(--accent); font-size: 1.18em; line-height: .8; margin: 0 -.02em 0 -.04em; display: inline-block; transform: translateY(.06em); }
@@ -574,7 +584,7 @@
 
         <div class="h-variant hd">
           <div class="d-copy">
-            <p class="eyebrow cap"><span class="rule" aria-hidden="true"></span><span data-txt="eyebrow">Independent art gallery &middot; Cuckfield</span></p>
+            <p class="eyebrow cap"><span class="rule" aria-hidden="true"></span><span data-txt="eyebrow">Independent art gallery</span></p>
             <h1 class="display" data-txt="headline">A great place to <em>visit</em>, view &amp; buy art</h1>
             <p class="lede" data-txt="intro">Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online. Open Tuesday to Saturday.</p>
             <div class="btns"><a class="btn fill" href="#" data-txt="btn1">Shop online</a><a class="btn" href="#" data-txt="btn2">Plan a visit</a></div>
@@ -677,8 +687,9 @@
         <option value="a">The A on its own</option>
       </select></label>
       <label>Crop marks <select data-k="crop">
+        <option value="text">Around the hero text</option>
         <option value="photos">Around each artwork</option>
-        <option value="photos text">Artwork and the hero text</option>
+        <option value="photos text">Hero text and artwork</option>
         <option value="photos frame">Artwork and the hero corners</option>
         <option value="photos text frame">All three</option>
         <option value="none">Off</option>
@@ -690,6 +701,11 @@
       <label>Background texture <select data-k="texture">
         <option value="paper">Paper grain (Kalem)</option>
         <option value="dots">Paper grain + dot grid</option>
+        <option value="linen">Linen canvas (woven threads)</option>
+        <option value="coldpress">Cold-press watercolour paper</option>
+        <option value="wash">Watercolour wash (soft colour blooms)</option>
+        <option value="hatch">Pencil hatching</option>
+        <option value="plaster">Gallery plaster wall</option>
         <option value="none">None</option>
       </select></label>
       <label class="row">Texture strength <output data-o="tex"></output></label>
@@ -820,7 +836,7 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { header: 'slim', logo: 'word', crop: 'photos', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'ivyora', em: 'ivyora', body: 'mr-eaves', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var DEFAULTS = { header: 'slim', logo: 'word', crop: 'text', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'ivyora', em: 'ivyora', body: 'mr-eaves', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
     var KEY = 'art-design-v13', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
@@ -919,7 +935,7 @@
     // Editable hero text (saved in this browser)
     var TXT_KEY = 'art-text-v1';
     var TXT_DEFAULT = {
-      eyebrow: 'Independent art gallery · Cuckfield',
+      eyebrow: 'Independent art gallery',
       headline: 'A great place to *visit*, view & buy art',
       intro: 'Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online. Open Tuesday to Saturday.',
       btn1: 'Shop online', btn2: 'Plan a visit'
