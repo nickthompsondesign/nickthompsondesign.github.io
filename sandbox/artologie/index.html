@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v4')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===false?'off':'on');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','on');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v4')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,7 +432,7 @@
       'concreta': { n: 'Current: Gloock + Inter (con.creta)', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'gallery', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica-500', caps: true, hsize: 1, htrack: -0.025, notes: true, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'gallery', head: 'ogg', em: 'ogg', body: 'unica', nav: 'unica-500', caps: true, hsize: 1, htrack: -0.025, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
     var KEY = 'art-design-v4', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
