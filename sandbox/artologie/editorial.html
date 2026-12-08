@@ -265,7 +265,7 @@
     .artists .right { align-self: start; padding-top: 10px; max-width: 40ch; justify-self: end; }
     .names { grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; align-items: flex-end; height: clamp(340px, 34vw, 500px); margin: 0 calc(var(--pad) * -.6); padding-bottom: 28px; }
     .names a { position: relative; z-index: 2; writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(20px, 2vw, 32px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; transition: color .25s, font-style .25s; }
-    .names a.has::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: currentColor; opacity: .5; }
+    .names a.has::after { display: none; } .names a.x::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: currentColor; opacity: .5; }
     .names a:hover, .names a.on { color: var(--blue); font-style: italic; font-synthesis: style; }
     .names:has(a.on) a:not(.on) { color: var(--slate); }
     .peek { position: absolute; z-index: 1; bottom: 40%; left: var(--px, 40%); width: clamp(160px, 15vw, 230px); translate: -50% 0; pointer-events: none; opacity: 0; transition: opacity .3s, left .55s var(--ease); }
@@ -489,6 +489,19 @@
       </div>
     </section>
 
+    <section class="grid about" aria-labelledby="h-about">
+      <div class="left rv">
+        <h2 class="h-big" id="h-about">A small Gallery,<br>a Working Studio.</h2>
+        <p class="small just">Artologie is an independent gallery and studio dedicated to local and British makers. Opened in 2017, it shows paintings, prints, ceramics and jewellery, and keeps the list small, shaped by close relationships with the artists and a belief that every piece should be something lasting.</p>
+        <p class="lead just"><span class="cap">Artologie</span>We show fewer pieces so each one gets the wall space, light and attention it deserves, from the first visit to the day it goes home with you.</p>
+      </div>
+      <div class="right rv">
+        <figure><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases in the gallery" loading="lazy" referrerpolicy="no-referrer"></figure>
+        <p class="fig">FIG. 02 &mdash; Speckled stoneware<br>vases in the gallery</p>
+        <p class="lead indent just">From the mid 1800s, No.&nbsp;18 High Street was a Victorian butcher's shop, and its original tiles and rails are still here, a lovely backdrop for the art.</p>
+      </div>
+    </section>
+
     <section class="grid visit" id="visit" aria-labelledby="h-visit">
       <div class="left rv">
         <h2 class="h-big" id="h-visit">Visit No.&nbsp;18.</h2>
@@ -520,7 +533,7 @@
 
     <section class="grid artists" id="artists" aria-labelledby="h-artists">
       <h2 class="h-big rv" id="h-artists">Artists.</h2>
-      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over a name with a dot to see a piece of their work.</p>
+      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over a name to see a piece of their work.</p>
       <div class="names rv" aria-label="Artists">
         <a href="#">Paul Allen</a><a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Jessica Ford</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Carol Lawson</a><a href="#">Jax Martin-Betts</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Zed Talijan</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
         <div class="peek" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"><span></span></div>
@@ -734,13 +747,7 @@
 
     // Artists: hover a name to see a piece of their work
     (function () {
-      var WORK = {
-        'Laura Darling': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg', 'Blood Oranges'],
-        'Grant Dejonge': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg', 'A Walk to the Beacon'],
-        'Nichola Campbell': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg', 'Return of the Flower Moon'],
-        'Holly Bazett': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg', 'This Sporting Life'],
-        'Ruth Waters': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg', 'Hastings']
-      };
+      var WORK = {"Wendy Rowark": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/WR+Twells+-+3+%281%29-1920w.jpeg", "Peonies by the Window"], "Grant Dejonge": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/IMG_6143-1920w.jpeg", "Chalk Path"], "Jessica Ford": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/IMG_1634-1920w.png", "Thora"], "Claire Gill": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Treescape-16-lighter-1920w.jpg", "The Water's Edge"], "Naomi Munuo": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos---2-of-7-1920w.jpeg", "Lakshmi Love"], "Rebecca Herrington": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Portrait+of+a+Sweet+Pea+White+40x30cm-1920w.JPG", "Portrait of a Sweet Pea, White"], "Clair Ballantyne": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/CB+Haven+IMG_3119-1920w.jpeg", "Haven"], "Paul Allen": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/IMG_5801-1920w.jpeg", "Open Ground"], "Laura Darling": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/FullSizeRender-02cf38b1-1920w.jpeg", "Lemon & Thyme"], "Zed Talijan": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/IMG_1644-fadc8545-1920w.png", "Girls Just Want to Have Fun"], "Flo Snook": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/FS+-+1-1920w.jpeg", "Seven Sisters Cliff View"], "Karen Birchwood": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Little+Bay-1920w.jpeg", "Little Bay"], "Tipperleyhill": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Thill+-+9-1920w.jpeg", "Simple Sways"], "Carol Lawson": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/From+Firle+Beacon-1920w.jpg", "View from Firle Beacon"], "Jax Martin-Betts": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Wilkommen-1920w.jpg", "Wilkommen"], "Colleen Conti": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/0BD4E7D9-717E-4BDF-80E6-044EF09E1723_1_201_a-e92121ff-1920w.jpeg", "Blazing Downs"], "Caroline Wright": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/May2024+-+1-84ac834e-1920w.jpeg", "Splashes and Seaspray"], "Ruth Waters": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Allotment-1920w.jpeg", "Down the Allotment"], "Nichola Campbell": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Sun-baked-fields-ink-painting-framed-Nichola-Campbell-1920w.jpg", "Sun Baked Fields"], "Holly Bazett": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/IMG_0538-1920w.jpeg", "This Sporting Life"], "Moira McNair": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Moira+2024+-+1-1920w.jpeg", "Red Rose at the Ritz"], "Jill Iliffe": ["https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/IMG_5841-1920w.jpeg", "Calla Lilies and Jug"]};
       var box = document.querySelector('.names'), peek = box.querySelector('.peek'), img = peek.querySelector('img'), cap = peek.querySelector('span');
       var names = box.querySelectorAll('a');
       function show(a) {
