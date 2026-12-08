@@ -63,6 +63,9 @@
     .logo { display: inline-flex; align-items: center; gap: .62em; width: fit-content; font-size: calc(21px * var(--logo)); }
     .logo .a { flex: none; height: 1.62em; width: calc(1.62em * 1.12); margin-top: .02em; background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
     .logo b { display: grid; justify-items: start; font: 400 1em/.92 var(--serif); letter-spacing: -.012em; }
+    .logo .wm { display: none; height: .66em; aspect-ratio: 4040 / 388; margin: .12em 0 .06em; background: currentColor; -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; }
+    html[data-logoname="mark"] .logo .nm { display: none; }
+    html[data-logoname="mark"] .logo .wm { display: block; }
     .logo b small { margin-top: .3em; font: 400 .295em/1 var(--sans); letter-spacing: var(--tag-ls, .02em); white-space: nowrap; opacity: .92; }
     .nav { display: flex; gap: clamp(22px, 2.4vw, 40px); font: 400 clamp(15px, 1.05vw, 17px)/1 var(--sans); }
     .nav a, .top .bag { opacity: .82; transition: opacity .2s; }
@@ -274,14 +277,14 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <div class="bar" aria-hidden="true">
-    <a class="logo" href="#top" tabindex="-1"><span class="a"></span><b>Artologie</b></a>
+    <a class="logo" href="#top" tabindex="-1"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span></b></a>
     <nav class="nav" aria-label="Main"><a href="#new" tabindex="-1">Shop,</a><a href="#artists" tabindex="-1">Artists,</a><a href="#visit" tabindex="-1">Visit,</a><a href="#journal" tabindex="-1">Journal,</a><a href="#" tabindex="-1">Search.</a></nav>
     <a class="bag" href="#" tabindex="-1">Basket (0).</a>
   </div>
 
   <header class="hero tex" id="top">
     <div class="top">
-      <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b>Artologie<small>independent gallery &amp; studio</small></b></a>
+      <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b><span class="nm">Artologie</span><span class="wm" role="img" aria-label="Artologie"></span><small>independent gallery &amp; studio</small></b></a>
       <nav class="nav" aria-label="Main"><a href="#new">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
       <span class="right"><span class="open" data-open>Open today</span><a class="bag" href="#">Basket (0).</a></span>
     </div>
@@ -412,6 +415,7 @@
     <div class="pick"><input type="color" data-k="main" aria-label="Main colour"> Main colour <code data-code="main"></code></div>
     <div class="pick"><input type="color" data-k="paper" aria-label="Paper colour"> Paper <code data-code="paper"></code></div>
     <label>Logo size <span><input type="range" min="0.7" max="2.2" step="0.05" data-k="logo"></span></label>
+    <label>Name in the logo <select data-k="logoname"><option value="mark">ARTOLOGIE logo image</option><option value="text">Typed in Loretta</option></select></label>
     <label>Big word in the hero <select data-k="word"><option value="text">Typed in Loretta</option><option value="mark">ARTOLOGIE logo wordmark</option></select></label>
     <label>Word <input type="text" data-k="text" maxlength="14"></label>
     <div class="row2"><button type="button" class="primary" data-act="copy">Copy settings</button><button type="button" data-act="reset">Reset</button></div>
@@ -431,7 +435,7 @@
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, word: 'text', text: 'Artologie' };
+      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', word: 'text', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
@@ -453,15 +457,15 @@
         document.querySelectorAll('.logo b').forEach(function (b) {
           var sm = b.querySelector('small'); if (!sm) return;
           sm.style.setProperty('--tag-ls', '0px');
-          var r = document.createRange(); r.selectNodeContents(b.firstChild);
-          var nameW = r.getBoundingClientRect().width, tagW = sm.getBoundingClientRect().width, n = sm.textContent.length;
+          var nm = b.querySelector(root.dataset.logoname === 'mark' ? '.wm' : '.nm'), r = document.createRange(); r.selectNodeContents(nm);
+          var nameW = root.dataset.logoname === 'mark' ? nm.getBoundingClientRect().width : r.getBoundingClientRect().width, tagW = sm.getBoundingClientRect().width, n = sm.textContent.length;
           if (nameW && tagW && n > 1) sm.style.setProperty('--tag-ls', ((nameW - tagW) / (n - 1)).toFixed(2) + 'px');
         });
       }
       function apply() {
         root.style.setProperty('--blue', st.main); root.style.setProperty('--paper', st.paper);
         root.style.setProperty('--logo', st.logo); root.style.setProperty('--logo-n', st.logo);
-        root.dataset.word = st.word; word.textContent = st.text || 'Artologie';
+        root.dataset.word = st.word; root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
         form.querySelectorAll('[data-k]').forEach(function (f) { if (document.activeElement !== f) f.value = st[f.dataset.k]; });
         form.querySelectorAll('[data-code]').forEach(function (c) { c.textContent = st[c.dataset.code].toUpperCase(); });
         sw.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(PRESETS[i][1].toLowerCase() === st.main.toLowerCase() && PRESETS[i][2].toLowerCase() === st.paper.toLowerCase())); });
