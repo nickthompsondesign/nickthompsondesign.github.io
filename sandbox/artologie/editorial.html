@@ -84,7 +84,7 @@
     .hero { position: relative; height: max(640px, 100svh); background: var(--blue); color: var(--white); overflow: hidden; }
     .hero::after { content: ""; position: absolute; z-index: 1; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--hl); border-right: 1px solid var(--hl); background: linear-gradient(var(--hl), var(--hl)) 50% var(--hl-top, 104px) / 1px 100% no-repeat, linear-gradient(var(--hl), var(--hl)) 0 var(--hl-top, 104px) / 100% 1px no-repeat; --hl: color-mix(in srgb, var(--paper) 16%, transparent); }
     .hero-word { position: absolute; left: -.075em; right: auto; bottom: -.2em; margin: 0; font: 400 var(--word-size, 22vw)/1 var(--serif); letter-spacing: -.012em; color: var(--paper); opacity: var(--word-op, .07); white-space: nowrap; pointer-events: none; user-select: none; }
-    .hero-mark { position: absolute; left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); bottom: 0; aspect-ratio: 4040 / 388; translate: 0 var(--mark-crop, 14%); background: var(--paper); -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; pointer-events: none; animation: rise 1.4s var(--ease) both; display: none; }
+    .hero-mark { position: absolute; left: -1.4vw; right: -1.4vw; bottom: 0; opacity: var(--word-op, .07); aspect-ratio: 4040 / 388; translate: 0 var(--mark-crop, 14%); background: var(--paper); -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; pointer-events: none; animation: rise 1.4s var(--ease) both; display: none; }
     html[data-word="mark"] .hero-mark { display: block; }
     html[data-word="mark"] .hero-word { display: none; }
     .hero-copy { position: absolute; z-index: 4; left: 25%; top: 50%; translate: -50% -50%; width: fit-content; max-width: min(680px, 42vw); display: grid; gap: 36px; }
@@ -435,9 +435,10 @@
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', word: 'text', text: 'Artologie' };
+      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', word: 'mark', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+      if (!st.v2) { st.word = 'mark'; st.v2 = 1; }
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
       PRESETS.forEach(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.title = p[0]; b.setAttribute('aria-label', p[0]);
