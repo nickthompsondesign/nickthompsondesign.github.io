@@ -59,7 +59,7 @@
     .grid > * { position: relative; }
 
     /* Header (sits in the blue hero; a slim white bar takes over on scroll) */
-    .top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 26px calc(var(--pad) * 1.5); color: var(--white); }
+    .top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px calc(var(--pad) + 16px); color: var(--white); }
     .logo { display: inline-flex; align-items: center; gap: .62em; width: fit-content; font-size: calc(21px * var(--logo)); }
     .logo .a { flex: none; height: 1.62em; width: calc(1.62em * 1.12); margin-top: .02em; background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
     .logo b { display: grid; justify-items: start; font: 400 1em/.92 var(--serif); letter-spacing: -.012em; }
@@ -72,7 +72,7 @@
     .top .open { display: flex; gap: 8px; align-items: center; font: 400 13px/1 var(--sans); opacity: .82; }
     .top .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
     .top .open.shut::before { background: var(--faded); }
-    .bar { position: fixed; z-index: 50; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px calc(var(--pad) * 1.5); background: var(--white); color: var(--blue); border-bottom: 1px solid var(--line); transform: translateY(-101%); transition: transform .5s var(--ease); }
+    .bar { position: fixed; z-index: 50; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px calc(var(--pad) + 16px); background: var(--white); color: var(--blue); border-bottom: 1px solid var(--line); transform: translateY(-101%); transition: transform .5s var(--ease); }
     .bar.on { transform: none; }
     .bar .logo { --logo: min(var(--logo-n, 1), 1.25); }
     .bar .bag { justify-self: end; font: 400 13px/1 var(--sans); }
@@ -481,6 +481,9 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); fitLogo(); });
       apply();
     })();
+
+    // Line under the header sits at the header's real height
+    (function () { var t = document.querySelector('.top'), h = document.querySelector('.hero'); function set() { h.style.setProperty('--hl-top', t.offsetHeight + 'px'); } set(); addEventListener('resize', set); if (document.fonts) document.fonts.ready.then(set); })();
 
     // Slim white bar once the hero has gone
     (function () {
