@@ -63,11 +63,15 @@
     .logo { display: inline-flex; align-items: center; gap: .62em; width: fit-content; font-size: calc(21px * var(--logo)); }
     .logo .a { flex: none; height: 1.62em; width: calc(1.62em * 1.12); margin-top: .02em; background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
     .logo b { display: grid; justify-items: start; font: 400 1em/.92 var(--serif); letter-spacing: -.012em; }
-    .logo b small { margin-top: .3em; font: 400 .33em/1 var(--sans); letter-spacing: var(--tag-ls, .02em); white-space: nowrap; opacity: .92; }
-    .nav { display: flex; gap: 12px; font: 400 13px/1 var(--sans); }
+    .logo b small { margin-top: .3em; font: 400 .295em/1 var(--sans); letter-spacing: var(--tag-ls, .02em); white-space: nowrap; opacity: .92; }
+    .nav { display: flex; gap: clamp(22px, 2.4vw, 40px); font: 400 clamp(15px, 1.05vw, 17px)/1 var(--sans); }
     .nav a, .top .bag { opacity: .82; transition: opacity .2s; }
     .nav a:hover, .top .bag:hover { opacity: 1; }
-    .top .bag { justify-self: end; font: 400 13px/1 var(--sans); }
+    .top .right { justify-self: end; display: flex; align-items: center; gap: clamp(20px, 2.2vw, 36px); }
+    .top .bag { font: 400 clamp(15px, 1.05vw, 17px)/1 var(--sans); }
+    .top .open { display: flex; gap: 8px; align-items: center; font: 400 13px/1 var(--sans); opacity: .82; }
+    .top .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
+    .top .open.shut::before { background: var(--faded); }
     .bar { position: fixed; z-index: 50; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px calc(var(--pad) * 1.5); background: var(--white); color: var(--blue); border-bottom: 1px solid var(--line); transform: translateY(-101%); transition: transform .5s var(--ease); }
     .bar.on { transform: none; }
     .bar .logo { --logo: min(var(--logo-n, 1), 1.25); }
@@ -75,7 +79,8 @@
 
     /* Hero */
     .hero { position: relative; height: max(640px, 100svh); background: var(--blue); color: var(--white); overflow: hidden; }
-    .hero-word { position: absolute; left: -.075em; right: auto; bottom: -.2em; margin: 0; font: 400 var(--word-size, 22vw)/1 var(--serif); letter-spacing: -.012em; color: var(--paper); opacity: var(--word-op, .14); white-space: nowrap; pointer-events: none; user-select: none; }
+    .hero::after { content: ""; position: absolute; z-index: 1; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--hl); border-right: 1px solid var(--hl); background: linear-gradient(var(--hl), var(--hl)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--hl), var(--hl)) 0 var(--hl-top, 104px) / 100% 1px no-repeat; --hl: color-mix(in srgb, var(--paper) 16%, transparent); }
+    .hero-word { position: absolute; left: -.075em; right: auto; bottom: -.2em; margin: 0; font: 400 var(--word-size, 22vw)/1 var(--serif); letter-spacing: -.012em; color: var(--paper); opacity: var(--word-op, .07); white-space: nowrap; pointer-events: none; user-select: none; }
     .hero-mark { position: absolute; left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); bottom: 0; aspect-ratio: 4040 / 388; translate: 0 var(--mark-crop, 14%); background: var(--paper); -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; pointer-events: none; animation: rise 1.4s var(--ease) both; display: none; }
     html[data-word="mark"] .hero-mark { display: block; }
     html[data-word="mark"] .hero-word { display: none; }
@@ -90,7 +95,7 @@
 
 
     /* Hero carousel: white cards drifting left to right across the blue, in front of the big word */
-    .hero-car { position: absolute; z-index: 3; left: 50%; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 calc(var(--pad) * 1.5) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent 92px, #000 160px, #000 88%, transparent); mask-image: linear-gradient(transparent 0, transparent 92px, #000 160px, #000 88%, transparent); }
+    .hero-car { position: absolute; z-index: 3; left: 50%; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 calc(var(--pad) * 1.5) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent 13%, #000 30%, #000 70%, transparent 90%); mask-image: linear-gradient(transparent 0, transparent 13%, #000 30%, #000 70%, transparent 90%); }
     .hc-track { display: flex; flex-direction: column; gap: 28px; animation: up var(--dur, 64s) linear infinite; }
     .hc-track.t1 { align-items: flex-end; }
     .hc-track.t2 { align-items: flex-start; --dur: 52s; margin-top: 26vh; }
@@ -237,6 +242,8 @@
 
     @media (max-width: 900px) {
       .nav { display: none; }
+      .top .open { display: none; }
+      .hero::after { background: linear-gradient(var(--hl), var(--hl)) 0 var(--hl-top, 104px) / 100% 1px no-repeat; }
       .top, .bar { grid-template-columns: 1fr auto; padding-left: var(--pad); padding-right: var(--pad); }
       .hero { height: auto; min-height: 640px; }
       .hero { display: flex; flex-direction: column; padding-bottom: 32vw; }
@@ -276,7 +283,7 @@
     <div class="top">
       <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b>Artologie<small>independent gallery &amp; studio</small></b></a>
       <nav class="nav" aria-label="Main"><a href="#new">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
-      <a class="bag" href="#">Basket (0).</a>
+      <span class="right"><span class="open" data-open>Open today</span><a class="bag" href="#">Basket (0).</a></span>
     </div>
     <p class="hero-word" aria-hidden="true">Artologie</p>
     <div class="hero-mark" aria-hidden="true"></div>
@@ -284,7 +291,6 @@
     <div class="hero-copy">
       <h1 style="--d:0">Art worth<br>living with.</h1>
       <p class="just" style="--d:1">An independent gallery and working studio on Cuckfield High Street. Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online.</p>
-      <p class="open" data-open style="--d:2">Open today</p>
       <a class="disc" href="#new" style="--d:3">Discover <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
     </div>
   </header>
