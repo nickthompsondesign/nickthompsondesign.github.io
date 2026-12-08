@@ -730,7 +730,7 @@
 
         <div class="h-variant hd">
           <div class="d-copy">
-            <p class="eyebrow cap"><span class="rule" aria-hidden="true"></span><span data-txt="eyebrow">Independent art gallery</span></p>
+            <p class="eyebrow cap"><span class="rule" aria-hidden="true"></span><span data-txt="eyebrow"></span></p>
             <h1 class="display" data-txt="headline">A great place to <em>visit</em>, view &amp; buy art</h1>
             <p class="lede" data-txt="intro">Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online. Open Tuesday to Saturday.</p>
             <div class="btns"><a class="btn fill" href="#" data-txt="btn1">Shop online</a><a class="btn" href="#" data-txt="btn2">Plan a visit</a></div>
@@ -1048,6 +1048,10 @@
       'ivybodoni':  F('IvyBodoni Italic', 'ivybodoni', 400, 1, 'p', 'em'),
       'ivybodoni-cond': F('IvyBodoni Condensed Italic', 'ivybodoni-condensed', 400, 1, 'd', 'em'),
       // Body and menu
+      'kud-x-ui':   F('Kudryashev Extra Contrast', 'kudryashev-d-excontrast', 300, 2, 'd', 'body'),
+      'kud-ui':     F('Kudryashev Display Contrast', 'kudryashev-d-contrast', 400, 2, 'd', 'body'),
+      'kud-sans-x': F('Kudryashev Extra Contrast Sans', 'kudryashev-d-excontrast-sans', 300, 0, 'd', 'body-sans'),
+      'kud-sans':   F('Kudryashev Contrast Sans', 'kudryashev-d-contrast-sans', 400, 0, 'd', 'body-sans'),
       'mr-eaves':   F('Mr Eaves Sans', 'mr-eaves-sans', 400, 1, 'd', 'body-sans'),
       'mr-eaves-modern': F('Mr Eaves Modern', 'mr-eaves-modern', 400, 1, 'd', 'body-sans'),
       'halyard':    F('Halyard Text', 'halyard-text', 400, 1, 'd', 'body-sans'),
@@ -1086,7 +1090,7 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { frame: 'mount', header: 'centred', logo: 'word', crop: 'photos', type: 'simple', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'kudryashev-x', em: 'kudryashev-x-sl', body: 'dmsans', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'coldpress', tex: 0.06, tilt: true, strength: 14, depth: 22};
+    var DEFAULTS = { frame: 'mount', header: 'centred', logo: 'word', crop: 'photos', type: 'simple', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'kudryashev-x', em: 'kudryashev-x-sl', body: 'dmsans', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'coldpress', tex: 0.12, tilt: true, strength: 14, depth: 22};
     var KEY = 'art-design-v15', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
@@ -1186,7 +1190,7 @@
     // Editable hero text (saved in this browser)
     var TXT_KEY = 'art-text-v1';
     var TXT_DEFAULT = {
-      eyebrow: 'Independent art gallery',
+      eyebrow: '',
       headline: 'A great place to *visit*, view & buy art',
       intro: 'Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online. Open Tuesday to Saturday.',
       btn1: 'Shop online', btn2: 'Plan a visit'
