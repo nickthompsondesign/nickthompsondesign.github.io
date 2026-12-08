@@ -156,6 +156,20 @@
     .hero-arc .hc:hover { transform: none; }
     .hero-arc .hc .art { flex: 1; min-height: 0; aspect-ratio: auto; }
 
+
+    /* Alternating bands: paper, blue, paper, blue... */
+    .on-blue { background: var(--blue); color: var(--white); --line: color-mix(in srgb, var(--paper) 18%, transparent); --slate: color-mix(in srgb, var(--paper) 72%, var(--blue)); }
+    .on-blue + section, section + .on-blue { border-top-color: transparent; }
+    .on-blue :is(.ncard, .nfeat, .posts a, .vcard, figure) { color: var(--blue); --slate: color-mix(in srgb, var(--blue) 55%, var(--paper)); --line: color-mix(in srgb, var(--blue) 18%, transparent); }
+    .on-blue :is(.k-all, .row-ctrl button):hover .ring { background: var(--white); color: var(--blue); }
+    .on-blue .assure a { color: var(--white); }
+    .on-blue .about figure, .about.on-blue figure { background: var(--white); padding: 12px 12px 16px; }
+    .wendy { background: var(--paper); color: var(--blue); border-top: 1px solid var(--line); }
+    .wendy::after { --hl: var(--line); }
+    .wendy .w-chip { background: var(--blue); color: var(--white); }
+    .wendy .w-links a:hover .ring { background: var(--blue); color: var(--white); }
+    .wendy .w-fig { box-shadow: 0 18px 36px -22px var(--shadow); }
+
     /* Crop marks round the hero text, after the printer's marks on the stamp (as on the main sandbox) */
     .hero-copy { padding: 44px 50px; --cm-l: 38px; --cm-c: color-mix(in srgb, var(--white) 62%, transparent); }
     .hero-copy::after { content: ""; position: absolute; inset: 0; pointer-events: none; --o: var(--cm-l);
@@ -452,7 +466,7 @@
       <ul class="k-grid rv"><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">01</span><span class="k-name">Paintings <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Original paintings by local and British artists</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">02</span><span class="k-name">Ceramics &amp; glass <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade pots, vases and glass</span></a></li><li><a class="ktile" href="#"><span class="k-art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" loading="lazy" referrerpolicy="no-referrer"></span><span class="k-n">03</span><span class="k-name">Jewellery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Handmade by independent makers</span></a></li><li><a class="ktile" href="#"><span class="k-art k-empty"><span>Photo to come</span></span><span class="k-n">04</span><span class="k-name">Prints &amp; stationery <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="k-note">Prints, cards and Wendy&rsquo;s own designs</span></a></li></ul>
     </section>
 
-    <section class="grid newin" id="new" aria-labelledby="h-new">
+    <section class="grid newin on-blue tex" id="new" aria-labelledby="h-new">
       <h2 class="h-big rv" id="h-new">New in.</h2>
       <div class="k-intro rv">
         <p class="lead indent just">New paintings, prints, ceramics and jewellery, chosen by the gallery from local and British makers. Buy online, or come and see it on the wall first.</p>
@@ -478,7 +492,7 @@
       </ul>
     </section>
 
-    <section class="wendy tex" id="wendy" aria-labelledby="h-wendy">
+    <section class="wendy" id="wendy" aria-labelledby="h-wendy">
       <figure class="w-fig rv"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery at No. 18" loading="lazy" referrerpolicy="no-referrer"><figcaption>FIG. 01 &mdash; Flower paintings on the wall at No.&nbsp;18</figcaption></figure>
       <div class="w-copy rv">
         <span class="chip w-chip">Only at No.&nbsp;18</span>
@@ -489,7 +503,7 @@
       </div>
     </section>
 
-    <section class="grid about" aria-labelledby="h-about">
+    <section class="grid about on-blue tex" aria-labelledby="h-about">
       <div class="left rv">
         <h2 class="h-big" id="h-about">A small Gallery,<br>a Working Studio.</h2>
         <p class="small just">Artologie is an independent gallery and studio dedicated to local and British makers. Opened in 2017, it shows paintings, prints, ceramics and jewellery, and keeps the list small, shaped by close relationships with the artists and a belief that every piece should be something lasting.</p>
@@ -527,7 +541,7 @@
       </div>
     </section>
 
-    <section class="quote" aria-label="Quote">
+    <section class="quote on-blue tex" aria-label="Quote">
       <blockquote class="rv"><p>&ldquo;Art is too important not to share.&rdquo;</p><footer>Romero Britto</footer></blockquote>
     </section>
 
@@ -540,7 +554,7 @@
       </div>
     </section>
 
-    <section class="grid journal" id="journal" aria-labelledby="h-journal">
+    <section class="grid journal on-blue tex" id="journal" aria-labelledby="h-journal">
       <div class="left rv">
         <h2 class="h-big" id="h-journal">The<br>Journal.</h2>
         <p class="small just">News from the gallery: shows, pop-up exhibitions, studio visits and the artists' own words about their work. It carries the life of the collection beyond the walls, and connects the people who make the work with the people who keep it.</p>
