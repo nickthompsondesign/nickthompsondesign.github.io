@@ -95,9 +95,9 @@
     /* Intro and Discover step in a little from the heading, so the block isn't one hard left edge */
     .hero-copy .intro-p, .hero-copy .acts, .hero-copy .hero-open { margin-left: 20px; }
     .hero-copy .intro-p .tag { display: inline-block; width: 6.2em; font: 500 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .75; vertical-align: .32em; }
-    .hero-copy .disc { display: inline-flex; align-items: center; gap: 16px; margin-top: -5px; font: 400 clamp(19px, 1.4vw, 22px)/1 var(--serif); width: fit-content; }
-    .hero-copy .disc .ring { width: 44px; height: 44px; }
-    .hero-copy .disc .ring svg { width: 17px; height: 17px; }
+    .hero-copy .disc { display: inline-flex; align-items: center; gap: 12px; margin-top: -5px; font: 400 17px/1 var(--serif); width: fit-content; }
+    .hero-copy .disc .ring { width: 36px; height: 36px; }
+    .hero-copy .disc .ring svg { width: 15px; height: 15px; }
     .hero-copy .disc:hover .ring { transform: translateY(3px); background: var(--white); color: var(--blue); }
     .hero-copy .open { display: flex; gap: 8px; align-items: center; font-size: 13px; opacity: .85; }
     .hero-copy .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
@@ -184,7 +184,7 @@
 
 
     /* Review fixes: two hero actions, pause control, mobile menu, visit facts, sign-up */
-    .acts { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: -5px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: -5px; }
     .hero-copy .acts .disc { margin: 0; }
     .hero-open { display: none; font-size: 15px; }
     .motion { position: absolute; z-index: 6; right: calc(var(--pad) + 16px); bottom: 22px; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border: 1px solid color-mix(in srgb, var(--white) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--blue) 70%, transparent); color: var(--white); font: 500 13px/1 var(--sans); cursor: pointer; }
