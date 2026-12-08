@@ -18,7 +18,7 @@
       --paper: #D1D3DC;  /* paper: Artologie lavender grey by default */
       --slate: color-mix(in srgb, var(--blue) 55%, var(--paper));
       --faded: color-mix(in srgb, var(--blue) 22%, var(--white));
-      --logo: 1;
+      --logo: 1.6;
       --white: #FFFFFF;  /* Blank Page */
       --line: color-mix(in srgb, var(--blue) 18%, transparent);
       --shadow: color-mix(in srgb, var(--blue) 45%, transparent);
@@ -60,10 +60,10 @@
 
     /* Header (sits in the blue hero; a slim white bar takes over on scroll) */
     .top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 26px calc(var(--pad) * 1.5); color: var(--white); }
-    .logo { display: inline-flex; align-items: center; gap: calc(8px * var(--logo)); width: fit-content; }
-    .logo .a { width: calc(30px * var(--logo)); height: calc(27px * var(--logo)); background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
-    .logo b { display: grid; font: 400 calc(21px * var(--logo))/1 var(--serif); letter-spacing: -.01em; }
-    .logo b small { font: 400 calc(8.5px * var(--logo))/1.3 var(--sans); letter-spacing: .02em; opacity: .85; }
+    .logo { display: inline-flex; align-items: center; gap: .42em; width: fit-content; font-size: calc(21px * var(--logo)); }
+    .logo .a { flex: none; height: 1.36em; width: calc(1.36em * 1.12); margin-top: -.02em; background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
+    .logo b { display: grid; justify-items: start; font: 400 1em/.92 var(--serif); letter-spacing: -.012em; }
+    .logo b small { margin-top: .16em; font: 400 .305em/1 var(--sans); letter-spacing: var(--tag-ls, .02em); white-space: nowrap; opacity: .92; }
     .nav { display: flex; gap: 12px; font: 400 13px/1 var(--sans); }
     .nav a, .top .bag { opacity: .82; transition: opacity .2s; }
     .nav a:hover, .top .bag:hover { opacity: 1; }
@@ -79,9 +79,9 @@
     .hero-mark { position: absolute; left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); bottom: 0; aspect-ratio: 4040 / 388; translate: 0 var(--mark-crop, 14%); background: var(--paper); -webkit-mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; mask: url(img/artologie-wordmark.svg) center / 100% 100% no-repeat; pointer-events: none; animation: rise 1.4s var(--ease) both; display: none; }
     html[data-word="mark"] .hero-mark { display: block; }
     html[data-word="mark"] .hero-word { display: none; }
-    .hero-copy { position: absolute; z-index: 2; left: 50%; top: 21%; width: min(250px, 40vw); display: grid; gap: 14px; }
-    .hero-copy h1 { font: 400 clamp(20px, 1.6vw, 25px)/1.12 var(--serif); }
-    .hero-copy p { font-size: 12px; line-height: 1.5; }
+    .hero-copy { position: absolute; z-index: 4; left: calc(var(--pad) * 1.5); top: 25%; width: min(470px, 38vw); display: grid; gap: 18px; }
+    .hero-copy h1 { font: 400 clamp(38px, 4.1vw, 68px)/.98 var(--serif); letter-spacing: -.02em; }
+    .hero-copy p { font-size: 13.5px; line-height: 1.55; max-width: 40ch; }
     .hero-copy .disc { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font: 400 16px/1 var(--serif); width: fit-content; }
     .hero-copy .disc:hover .ring { transform: translateY(3px); background: var(--white); color: var(--blue); }
     .hero-copy .open { display: flex; gap: 8px; align-items: center; font-size: 11px; opacity: .85; }
@@ -90,20 +90,21 @@
 
 
     /* Hero carousel: white cards drifting left to right across the blue, in front of the big word */
-    .hero-car { position: absolute; z-index: 3; left: 0; right: 0; top: 43%; height: clamp(220px, 30vh, 300px); overflow: hidden; }
+    .hero-car { position: absolute; z-index: 3; left: 46%; right: 0; top: 14%; height: clamp(300px, 56vh, 540px); overflow: hidden; }
     .hc-track { display: flex; gap: 18px; height: 100%; width: max-content; animation: drift 70s linear infinite; }
     .hero-car:hover .hc-track { animation-play-state: paused; }
     @keyframes drift { from { transform: translateX(calc(-50% - 9px)); } to { transform: translateX(0); } }
-    .hc { flex: none; height: 100%; aspect-ratio: 3 / 4.3; display: flex; flex-direction: column; padding: 10px 10px 12px; background: var(--white); color: var(--blue); box-shadow: 0 14px 30px -16px rgba(0,0,0,.45); transition: transform .45s var(--ease); }
+    .hc { flex: none; height: 100%; aspect-ratio: 4 / 5.5; display: flex; flex-direction: column; padding: 10px 10px 12px; background: var(--white); color: var(--blue); box-shadow: 0 14px 30px -16px rgba(0,0,0,.45); transition: transform .45s var(--ease); }
     .hc:hover { transform: translateY(-6px); }
     .hc .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .hc .meta span:last-child { font-size: 8px; color: var(--slate); letter-spacing: .04em; }
-    .hc .art { flex: 1; min-height: 0; display: grid; place-items: center; padding: 4px 8px 10px; }
-    .hc .art img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 14px -8px rgba(0,0,0,.3); }
-    .hc .t { font: 400 13px/1.2 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc .art { flex: 1; min-height: 0; overflow: hidden; margin-bottom: 10px; }
+    .hc .art img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+    .hc:hover .art img { transform: scale(1.04); }
+    .hc .t { font: 400 clamp(15px, 1.2vw, 18px)/1.15 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hc .who { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 10.5px; color: var(--slate); }
     .hc .who b { font: 400 13px/1 var(--serif); color: var(--blue); }
-    .hero-copy { top: 13%; }
+
 
     /* New in */
     .intro { display: grid; gap: 22px; align-content: start; }
@@ -237,9 +238,9 @@
       .top, .bar { grid-template-columns: 1fr auto; padding-left: var(--pad); padding-right: var(--pad); }
       .hero { height: auto; min-height: 640px; }
       .hero { display: flex; flex-direction: column; padding-bottom: 32vw; }
-      .hero-car { position: relative; top: auto; order: 2; height: 250px; flex: none; margin-top: 34px; }
+      .hero-car { position: relative; left: auto; right: auto; top: auto; order: 2; height: 380px; flex: none; margin-top: 34px; }
       .hero-copy { order: 1; }
-      .hero-copy { position: relative; left: auto; top: auto; width: auto; max-width: 300px; padding: 120px var(--pad) 0; margin-left: 38%; }
+      .hero-copy { position: relative; left: auto; top: auto; width: auto; max-width: 420px; padding: 120px var(--pad) 0; }
       .grid, .kinds, .foot { grid-template-columns: 1fr; padding-left: var(--pad); padding-right: var(--pad); row-gap: 36px; }
       .grid::before { inset: 0 calc(var(--pad) / 2); background: none; }
       .row-wrap { margin-right: calc(var(--pad) * -1); }
@@ -275,7 +276,7 @@
     </div>
     <p class="hero-word" aria-hidden="true">Artologie</p>
     <div class="hero-mark" aria-hidden="true"></div>
-    <div class="hero-car" aria-label="New work in the gallery"><div class="hc-track"><a class="hc" href="#"><span class="meta"><span class="chip">New</span><span>852238507</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="Blood Oranges by Laura Darling" referrerpolicy="no-referrer"></span><span class="t">Blood Oranges</span><span class="who"><span>Laura Darling</span><b>£380</b></span></a><a class="hc" href="#"><span class="meta"><span class="chip">New</span><span>853114501</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="A Walk to the Beacon by Grant Dejonge" referrerpolicy="no-referrer"></span><span class="t">A Walk to the Beacon</span><span class="who"><span>Grant Dejonge</span><b>£375</b></span></a><a class="hc" href="#"><span class="meta"><span class="chip">New</span><span>842763023</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="Return of the Flower Moon by Nichola Campbell" referrerpolicy="no-referrer"></span><span class="t">Return of the Flower Moon</span><span class="who"><span>Nichola Campbell</span><b>£475</b></span></a><a class="hc" href="#"><span class="meta"><span class="chip">New</span><span>840609029</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" referrerpolicy="no-referrer"></span><span class="t">This Sporting Life</span><span class="who"><span>Holly Bazett</span><b>£650</b></span></a><a class="hc" href="#"><span class="meta"><span class="chip">New</span><span>848825317</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="Hastings by Ruth Waters" referrerpolicy="no-referrer"></span><span class="t">Hastings</span><span class="who"><span>Ruth Waters</span><b>£295</b></span></a><a class="hc" href="#"><span class="meta"><span class="chip">New</span><span>852230534</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="Magnolias by Laura Darling" referrerpolicy="no-referrer"></span><span class="t">Magnolias</span><span class="who"><span>Laura Darling</span><b>£180</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>852238507</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Blood Oranges</span><span class="who"><span>Laura Darling</span><b>£380</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>853114501</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">A Walk to the Beacon</span><span class="who"><span>Grant Dejonge</span><b>£375</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>842763023</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Return of the Flower Moon</span><span class="who"><span>Nichola Campbell</span><b>£475</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>840609029</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">This Sporting Life</span><span class="who"><span>Holly Bazett</span><b>£650</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>848825317</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Hastings</span><span class="who"><span>Ruth Waters</span><b>£295</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>852230534</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Magnolias</span><span class="who"><span>Laura Darling</span><b>£180</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>852238507</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Blood Oranges</span><span class="who"><span>Laura Darling</span><b>£380</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>853114501</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">A Walk to the Beacon</span><span class="who"><span>Grant Dejonge</span><b>£375</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>842763023</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Return of the Flower Moon</span><span class="who"><span>Nichola Campbell</span><b>£475</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>840609029</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">This Sporting Life</span><span class="who"><span>Holly Bazett</span><b>£650</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>848825317</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Hastings</span><span class="who"><span>Ruth Waters</span><b>£295</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>852230534</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Magnolias</span><span class="who"><span>Laura Darling</span><b>£180</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>852238507</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Blood Oranges</span><span class="who"><span>Laura Darling</span><b>£380</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>853114501</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">A Walk to the Beacon</span><span class="who"><span>Grant Dejonge</span><b>£375</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>842763023</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Return of the Flower Moon</span><span class="who"><span>Nichola Campbell</span><b>£475</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>840609029</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">This Sporting Life</span><span class="who"><span>Holly Bazett</span><b>£650</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>848825317</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Hastings</span><span class="who"><span>Ruth Waters</span><b>£295</b></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">New</span><span>852230534</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Magnolias</span><span class="who"><span>Laura Darling</span><b>£180</b></span></a></div></div>
+    <div class="hero-car" aria-label="Inside Artologie"><div class="hc-track"><a class="hc" href="#"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="The Artologie shop front on Cuckfield High Street" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span><span class="who"><span>The gallery</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="Paintings in the gallery window" referrerpolicy="no-referrer"></span><span class="t">In the window</span><span class="who"><span>This month</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span><span class="who"><span>Ceramics</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="Flower paintings hung in the gallery" referrerpolicy="no-referrer"></span><span class="t">On the wall</span><span class="who"><span>Paintings</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span><span class="who"><span>Jewellery</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="Oil painting of roses" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span><span class="who"><span>Paintings</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="Handmade silver jewellery" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span><span class="who"><span>Jewellery</span></span></a><a class="hc" href="#"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span><span class="who"><span>Paintings</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Visit</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+6+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">No. 18 High Street</span><span class="who"><span>The gallery</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Window</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+5+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">In the window</span><span class="who"><span>This month</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Ceramics</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Stoneware vases</span><span class="who"><span>Ceramics</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+4+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">On the wall</span><span class="who"><span>Paintings</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Fern drop earrings</span><span class="who"><span>Jewellery</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Photos+-+1+of+6-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Roses in a vase</span><span class="who"><span>Paintings</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Jewellery</span></span><span class="art"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/Website+jewellery+photos+june2024+-+13-1920w.jpeg" alt="" referrerpolicy="no-referrer"></span><span class="t">Handmade silver</span><span class="who"><span>Jewellery</span></span></a><a class="hc" href="#" aria-hidden="true" tabindex="-1"><span class="meta"><span class="chip">Paintings</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="" referrerpolicy="no-referrer"></span><span class="t">Lilac in a vase</span><span class="who"><span>Paintings</span></span></a></div></div>
     <div class="hero-copy">
       <h1 style="--d:0">Art worth<br>living with.</h1>
       <p class="just" style="--d:1">An independent gallery and working studio on Cuckfield High Street. Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online.</p>
@@ -419,7 +420,7 @@
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#262A4A', paper: '#D1D3DC', logo: 1, word: 'text', text: 'Artologie' };
+      var DEF = { main: '#262A4A', paper: '#D1D3DC', logo: 1.6, word: 'text', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
@@ -437,6 +438,15 @@
         root.style.setProperty('--word-size', (100 * innerWidth * 1.035 / w).toFixed(1) + 'px');
         word.style.removeProperty('--word-size');
       }
+      function fitLogo() {
+        document.querySelectorAll('.logo b').forEach(function (b) {
+          var sm = b.querySelector('small'); if (!sm) return;
+          sm.style.setProperty('--tag-ls', '0px');
+          var r = document.createRange(); r.selectNodeContents(b.firstChild);
+          var nameW = r.getBoundingClientRect().width, tagW = sm.getBoundingClientRect().width, n = sm.textContent.length;
+          if (nameW && tagW && n > 1) sm.style.setProperty('--tag-ls', ((nameW - tagW) / (n - 1)).toFixed(2) + 'px');
+        });
+      }
       function apply() {
         root.style.setProperty('--blue', st.main); root.style.setProperty('--paper', st.paper);
         root.style.setProperty('--logo', st.logo); root.style.setProperty('--logo-n', st.logo);
@@ -446,7 +456,7 @@
         sw.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(PRESETS[i][1].toLowerCase() === st.main.toLowerCase() && PRESETS[i][2].toLowerCase() === st.paper.toLowerCase())); });
         var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = st.main;
         try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
-        fit();
+        fit(); fitLogo();
       }
       form.addEventListener('input', function (e) { var k = e.target.dataset.k; if (!k) return; st[k] = e.target.type === 'range' ? +e.target.value : e.target.value; apply(); });
       form.querySelector('[data-act=reset]').addEventListener('click', function () { st = Object.assign({}, DEF); apply(); });
@@ -456,8 +466,8 @@
         b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy settings'; }, 1500);
       });
       btn.addEventListener('click', function () { var open = form.hidden; form.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
-      addEventListener('resize', fit);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      addEventListener('resize', function () { fit(); fitLogo(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); fitLogo(); });
       apply();
     })();
 
