@@ -111,6 +111,7 @@
     .hc .meta { position: absolute; z-index: 2; left: 18px; top: 18px; }
     .hc .chip { padding: 4px 8px 3px; font-size: 11px; letter-spacing: .07em; }
     .hc .meta { display: none; } /* category tags switched off */
+    html[data-car="up"] .hero-car .hc { --img: .9; }
 
     .hc .art { display: block; aspect-ratio: var(--ar, 1); overflow: hidden; margin-bottom: 10px; }
     .hc .art img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
@@ -511,12 +512,13 @@
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', car: 'flat', curve: -1.8, word: 'mark', text: 'Artologie' };
+      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', car: 'up', curve: -1.8, word: 'mark', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
       if (!st.v2) { st.word = 'mark'; st.v2 = 1; }
       if (!st.v3) { st.v3 = 1; }
-      if (!st.v4) { st.car = 'flat'; st.curve = -1.8; st.v4 = 1; }
+      if (!st.v4) { st.curve = -1.8; st.v4 = 1; }
+      if (!st.v5) { st.car = 'up'; st.v5 = 1; }
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
       PRESETS.forEach(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.title = p[0]; b.setAttribute('aria-label', p[0]);
@@ -552,7 +554,7 @@
       function apply() {
         root.style.setProperty('--blue', st.main); root.style.setProperty('--paper', st.paper);
         root.style.setProperty('--logo', st.logo); root.style.setProperty('--logo-n', st.logo);
-        root.dataset.word = st.word; root.dataset.car = st.car || 'flat'; root.style.setProperty('--curve', st.car === 'arc' ? st.curve : 0); root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
+        root.dataset.word = st.word; root.dataset.car = st.car || 'up'; root.style.setProperty('--curve', st.car === 'arc' ? st.curve : 0); root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
         form.querySelectorAll('[data-k]').forEach(function (f) { if (document.activeElement !== f) f.value = st[f.dataset.k]; });
         form.querySelectorAll('[data-code]').forEach(function (c) { c.textContent = st[c.dataset.code].toUpperCase(); });
         sw.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(PRESETS[i][1].toLowerCase() === st.main.toLowerCase() && PRESETS[i][2].toLowerCase() === st.paper.toLowerCase())); });
