@@ -14,7 +14,7 @@
        big serif type, small justified text, white cards on paper grey. */
     :root {
       /* Main colour and paper come from the Style panel; the rest are mixed from them */
-      --blue: #262A4A;   /* main colour: Artologie navy by default */
+      --blue: #333B7A;   /* main colour: Artologie indigo by default */
       --paper: #D1D3DC;  /* paper: Artologie lavender grey by default */
       --slate: color-mix(in srgb, var(--blue) 55%, var(--paper));
       --faded: color-mix(in srgb, var(--blue) 22%, var(--white));
@@ -418,13 +418,14 @@
     (function () {
       var KEY = 'art-ed-v1', root = document.documentElement;
       var PRESETS = [
+        ['Artologie indigo', '#333B7A', '#D1D3DC'],
         ['Artologie navy', '#262A4A', '#D1D3DC'],
         ['Dusty steel blue', '#4F7196', '#DCDFE5'],
         ['Mid navy', '#3B4E8C', '#D9DBE3'],
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#262A4A', paper: '#D1D3DC', logo: 1.6, word: 'text', text: 'Artologie' };
+      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.6, word: 'text', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
