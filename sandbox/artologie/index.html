@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v15')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'centred');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'text');d.setAttribute('data-type',s.type||'editorial');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','centred');d.setAttribute('data-logo','word');d.setAttribute('data-crop','text');d.setAttribute('data-type','editorial');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v15')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'centred');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'photos');d.setAttribute('data-type',s.type||'simple');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','centred');d.setAttribute('data-logo','word');d.setAttribute('data-crop','photos');d.setAttribute('data-type','simple');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -874,7 +874,7 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { header: 'centred', logo: 'word', crop: 'text', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'kudryashev-x', em: 'kudryashev-x-sl', body: 'dmsans', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var DEFAULTS = { header: 'centred', logo: 'word', crop: 'photos', type: 'simple', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'kudryashev-x', em: 'kudryashev-x-sl', body: 'dmsans', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'coldpress', tex: 0.06, tilt: true, strength: 14, depth: 22};
     var KEY = 'art-design-v15', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
