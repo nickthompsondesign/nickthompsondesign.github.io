@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v13')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'pill');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'photos');d.setAttribute('data-type',s.type||'editorial');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','pill');d.setAttribute('data-logo','word');d.setAttribute('data-crop','photos');d.setAttribute('data-type','editorial');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v13')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'slim');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'photos');d.setAttribute('data-type',s.type||'editorial');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','slim');d.setAttribute('data-logo','word');d.setAttribute('data-crop','photos');d.setAttribute('data-type','editorial');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,6 +273,17 @@
     html[data-logo="word"][data-header="split"], html[data-logo="word"][data-header="stacked"] { --word-h: 28px; }
     html[data-logo="word"][data-header="ticker"], html[data-logo="word"][data-header="tiered"] { --word-h: 18px; }
     html[data-logo="word"][data-header="rail"] .menu .mark { writing-mode: vertical-rl; }
+
+    /* G. slim: one slim bar, wordmark left, menu right (the ticker bar without the moving text) */
+    :root[data-header="slim"] { --head-h: 59px; }
+    html[data-header="slim"] .menu-row { height: 58px; grid-template-columns: auto 1fr; gap: 32px; }
+    html[data-header="slim"] .links { justify-self: end; gap: 26px; }
+    html[data-header="slim"] .grp { gap: 26px; }
+    html[data-header="slim"] .mark { width: 44px; height: 40px; }
+    html[data-header="slim"] .right { display: none; }
+    html[data-header="slim"] .sub { top: calc(100% + 18px); }
+    html[data-logo="word"][data-header="slim"] { --word-h: 18px; }
+    html[data-logo="seal"][data-header="slim"] { --seal: 48px; }
 
     /* ---------- Creative, compact headers ---------- */
     /* A. pill: a floating rounded bar over the hero */
@@ -636,6 +647,7 @@
         <option value="tab">B · Slim bar, stamp hangs over the hero</option>
         <option value="rail">C · Side rail, menu runs vertically</option>
         <option value="labels">D · No bar: gallery wall labels</option>
+        <option value="slim">G · Slim bar (no ticker)</option>
         <option value="ticker">E · Slim bar with a moving ticker</option>
         </optgroup>
         <optgroup label="Earlier options">
@@ -807,7 +819,7 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { header: 'pill', logo: 'word', crop: 'photos', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'loretta', em: 'loretta', body: 'ivyora-text', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var DEFAULTS = { header: 'slim', logo: 'word', crop: 'photos', type: 'editorial', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'loretta', em: 'loretta', body: 'ivyora-text', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
     var KEY = 'art-design-v13', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
