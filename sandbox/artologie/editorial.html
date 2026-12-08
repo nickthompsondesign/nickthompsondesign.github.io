@@ -144,8 +144,9 @@
     .hero-arc { display: none; position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: var(--hl-top, 104px); bottom: 0; overflow: hidden; perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .hero-arc.dragging { cursor: grabbing; }
     .hero-arc img { -webkit-user-drag: none; pointer-events: none; }
-    html[data-car="arc"] .hero-arc { display: block; }
-    html[data-car="arc"] .hero-car { display: none; }
+    html:is([data-car="arc"], [data-car="flat"]) .hero-arc { display: block; }
+    html:is([data-car="arc"], [data-car="flat"]) .hero-car { display: none; }
+    html[data-car="arc"] .hero-arc { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
     .arc-row { position: absolute; left: 0; right: 0; height: 50%; transform-style: preserve-3d; }
     .arc-row.r1 { top: 0; } .arc-row.r2 { top: 50%; }
     .hero-arc .hc { position: absolute; left: 50%; width: auto; height: calc(var(--wd, 90%) * .8); aspect-ratio: calc(var(--ar) * .82); display: flex; flex-direction: column; transition: box-shadow .4s; will-change: transform; backface-visibility: hidden; }
@@ -475,8 +476,8 @@
     <div class="pick"><input type="color" data-k="paper" aria-label="Paper colour"> Paper <code data-code="paper"></code></div>
     <label>Logo size <span><input type="range" min="0.7" max="2.2" step="0.05" data-k="logo"></span></label>
     <label>Name in the logo <select data-k="logoname"><option value="mark">ARTOLOGIE logo image</option><option value="text">Typed in Loretta</option></select></label>
-    <label>Photos in the hero <select data-k="car"><option value="arc">Two rows on a curved reel</option><option value="up">Two columns rising (bottom to top)</option><option value="rows">Two rows moving right to left</option><option value="row">One row moving right to left</option></select></label>
-    <label>Reel curve (curved reel only) <span><input type="range" min="-1" max="1" step="0.05" data-k="curve"></span></label>
+    <label>Photos in the hero <select data-k="car"><option value="flat">Two rows, flat, drag to move</option><option value="arc">Two rows on a curved 3D reel</option><option value="up">Two columns rising (bottom to top)</option><option value="rows">Two rows moving right to left</option><option value="row">One row moving right to left</option></select></label>
+    <label>Reel curve (3D reel only) <span><input type="range" min="-2.5" max="2.5" step="0.05" data-k="curve"></span></label>
     <label>Big word in the hero <select data-k="word"><option value="text">Typed in Loretta</option><option value="mark">ARTOLOGIE logo wordmark</option></select></label>
     <label>Word <input type="text" data-k="text" maxlength="14"></label>
     <div class="row2"><button type="button" class="primary" data-act="copy">Copy settings</button><button type="button" data-act="reset">Reset</button></div>
@@ -496,11 +497,12 @@
         ['Folence blue', '#2E46A6', '#E5E6E7'],
         ['Ink and white', '#1D1C24', '#ECEBE7']
       ];
-      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', car: 'arc', curve: -0.8, word: 'mark', text: 'Artologie' };
+      var DEF = { main: '#333B7A', paper: '#D1D3DC', logo: 1.8, logoname: 'mark', car: 'flat', curve: -1.8, word: 'mark', text: 'Artologie' };
       var st = Object.assign({}, DEF);
       try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
       if (!st.v2) { st.word = 'mark'; st.v2 = 1; }
-      if (!st.v3) { st.car = 'arc'; st.curve = -0.8; st.v3 = 1; }
+      if (!st.v3) { st.v3 = 1; }
+      if (!st.v4) { st.car = 'flat'; st.curve = -1.8; st.v4 = 1; }
       var form = document.getElementById('sp'), btn = document.querySelector('.sp-btn'), sw = form.querySelector('[data-sw]');
       PRESETS.forEach(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.title = p[0]; b.setAttribute('aria-label', p[0]);
@@ -536,7 +538,7 @@
       function apply() {
         root.style.setProperty('--blue', st.main); root.style.setProperty('--paper', st.paper);
         root.style.setProperty('--logo', st.logo); root.style.setProperty('--logo-n', st.logo);
-        root.dataset.word = st.word; root.dataset.car = st.car || 'arc'; root.style.setProperty('--curve', st.curve); root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
+        root.dataset.word = st.word; root.dataset.car = st.car || 'flat'; root.style.setProperty('--curve', st.car === 'arc' ? st.curve : 0); root.dataset.logoname = st.logoname || 'mark'; word.textContent = st.text || 'Artologie';
         form.querySelectorAll('[data-k]').forEach(function (f) { if (document.activeElement !== f) f.value = st[f.dataset.k]; });
         form.querySelectorAll('[data-code]').forEach(function (c) { c.textContent = st[c.dataset.code].toUpperCase(); });
         sw.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(PRESETS[i][1].toLowerCase() === st.main.toLowerCase() && PRESETS[i][2].toLowerCase() === st.paper.toLowerCase())); });
@@ -583,16 +585,17 @@
         live += ((drag ? 0 : target) - live) * Math.min(1, dt * 4);
         fling *= Math.pow(.06, dt); if (Math.abs(fling) < 2) fling = 0;
         if (box.offsetParent) {
-          var W = box.clientWidth, R = Math.max(W * .8, 320), k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--curve')) || 0;
+          var W = box.clientWidth, k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--curve')) || 0, sg = k < 0 ? -1 : 1, R = W * .95 / Math.max(Math.abs(k), .001);
           rows.forEach(function (rw) {
             if (!rw.len) return;
             rw.off = (rw.off + rw.speed * dt * live + (drag ? 0 : fling * dt) * (rw.speed / 13)) % rw.len;
             rw.cards.forEach(function (c, i) {
               var x = ((rw.pos[i] - rw.off) % rw.len + rw.len) % rw.len - rw.len / 2;
-              var th = x / R, cl = Math.max(-1.45, Math.min(1.45, th));
-              var X = R * Math.sin(cl) + (x - R * cl), Z = k * R * (1 - Math.cos(cl));
-              c.style.transform = 'translateX(-50%) translate3d(' + X.toFixed(1) + 'px,0,' + Z.toFixed(1) + 'px) rotateY(' + (-k * cl * 57.2958).toFixed(2) + 'deg)';
-              c.style.visibility = Math.abs(x) > W * .85 ? 'hidden' : '';
+              var th = x / R, cl = Math.max(-1.5, Math.min(1.5, th)), X, Z, ry;
+              if (Math.abs(k) < .01) { X = x; Z = 0; ry = 0; }
+              else { X = R * Math.sin(cl); Z = sg * R * (1 - Math.cos(cl)); ry = -sg * cl * 57.2958; }
+              c.style.transform = 'translateX(-50%) translate3d(' + X.toFixed(1) + 'px,0,' + Z.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg)';
+              c.style.visibility = (Math.abs(th) > 1.5 || Math.abs(x) > W * 1.2) ? 'hidden' : '';
             });
           });
         }
