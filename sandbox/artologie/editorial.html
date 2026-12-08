@@ -100,7 +100,7 @@
 
 
     /* Hero carousel: white cards drifting left to right across the blue, in front of the big word */
-    .hero-car { position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 26px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); }
+    .hero-car { position: absolute; z-index: 3; left: calc(50% + .5px); right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 26px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); }
     .hc-track { display: flex; flex-direction: column; gap: 28px; animation: up var(--dur, 64s) linear infinite; }
     .hc-track.t1 { align-items: flex-end; }
     .hc-track.t2 { align-items: flex-start; --dur: 52s; margin-top: 26vh; }
@@ -110,6 +110,7 @@
     .hc:hover { transform: translateY(-6px); }
     .hc .meta { position: absolute; z-index: 2; left: 18px; top: 18px; }
     .hc .chip { padding: 4px 8px 3px; font-size: 11px; letter-spacing: .07em; }
+    .hc .meta { display: none; } /* category tags switched off */
 
     .hc .art { display: block; aspect-ratio: var(--ar, 1); overflow: hidden; margin-bottom: 10px; }
     .hc .art img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
@@ -141,7 +142,7 @@
 
 
     /* Option: two rows on a curved reel, after the Arc Carousel Gallery. Placed by script each frame. */
-    .hero-arc { display: none; position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: var(--hl-top, 104px); bottom: 0; overflow: hidden; perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .hero-arc { display: none; position: absolute; z-index: 3; left: calc(50% + .5px); right: 0; top: var(--hl-top, 104px); bottom: 0; overflow: hidden; perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .hero-arc.dragging { cursor: grabbing; }
     .hero-arc img { -webkit-user-drag: none; pointer-events: none; }
     html:is([data-car="arc"], [data-car="flat"]) .hero-arc { display: block; }
