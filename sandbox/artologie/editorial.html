@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artologie · Independent gallery, Cuckfield (editorial blue)</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://use.typekit.net/gqr0fkt.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Editorial blue: after the Folence publishing house concept. Palette, open grid with hairlines,
+       big serif type, small justified text, white cards on paper grey. */
+    :root {
+      --blue: #2E46A6;   /* Editorial Blue */
+      --slate: #959EBF;  /* Archive Slate */
+      --faded: #C0C6DA;  /* Faded Ink */
+      --paper: #E5E6E7;  /* Paper Grey */
+      --white: #FFFFFF;  /* Blank Page */
+      --line: rgba(46, 70, 166, .16);
+      --serif: 'loretta-display', 'loretta', Georgia, serif;
+      --sans: 'Instrument Sans', system-ui, sans-serif;
+      --pad: clamp(20px, 3.3vw, 48px);
+      --ease: cubic-bezier(.23, 1, .32, 1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--blue); font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { margin: 0; }
+    .serif { font-family: var(--serif); }
+    .cap { font: 500 10px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+    .chip { display: inline-block; padding: 2px 5px 1px; background: var(--blue); color: var(--white); font: 500 8.5px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+    .just { text-align: justify; hyphens: auto; }
+    .indent { text-indent: 4.5em; }
+    .lead { font: 400 clamp(17px, 1.35vw, 21px)/1.3 var(--serif); }
+    .small { font-size: 12px; line-height: 1.45; max-width: 30ch; }
+    .h-big { font: 400 clamp(52px, 6.6vw, 104px)/.92 var(--serif); letter-spacing: -.025em; }
+    .ring { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px dashed currentColor; border-radius: 50%; transition: transform .4s var(--ease), background-color .25s, color .25s; }
+    .ring svg { width: 12px; height: 12px; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 12px; top: 12px; z-index: 100; background: var(--white); padding: 8px 12px; }
+    :focus-visible { outline: 1.5px solid currentColor; outline-offset: 3px; }
+
+    /* Paper texture on the blue panels */
+    .tex { position: relative; isolation: isolate; }
+    .tex::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 420px; }
+
+    /* The open grid: three hairline columns through the paper sections */
+    .grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--pad) * 2); padding: clamp(64px, 8vw, 120px) calc(var(--pad) * 1.5); border-top: 1px solid var(--line); }
+    .grid::before { content: ""; position: absolute; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+      background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat; }
+    .grid > * { position: relative; }
+
+    /* Header (sits in the blue hero; a slim white bar takes over on scroll) */
+    .top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 26px calc(var(--pad) * 1.5); color: var(--white); }
+    .logo { display: inline-flex; align-items: center; gap: 8px; width: fit-content; }
+    .logo .a { width: 30px; height: 27px; background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
+    .logo b { display: grid; font: 400 21px/1 var(--serif); letter-spacing: -.01em; }
+    .logo b small { font: 400 8.5px/1.3 var(--sans); letter-spacing: .02em; opacity: .85; }
+    .nav { display: flex; gap: 12px; font: 400 13px/1 var(--sans); }
+    .nav a, .top .bag { opacity: .82; transition: opacity .2s; }
+    .nav a:hover, .top .bag:hover { opacity: 1; }
+    .top .bag { justify-self: end; font: 400 13px/1 var(--sans); }
+    .bar { position: fixed; z-index: 50; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px calc(var(--pad) * 1.5); background: var(--white); color: var(--blue); border-bottom: 1px solid var(--line); transform: translateY(-101%); transition: transform .5s var(--ease); }
+    .bar.on { transform: none; }
+    .bar .bag { justify-self: end; font: 400 13px/1 var(--sans); }
+
+    /* Hero */
+    .hero { position: relative; height: max(640px, 100svh); background: var(--blue); color: var(--white); overflow: hidden; }
+    .hero-word { position: absolute; left: -.045em; right: 0; bottom: -.2em; margin: 0; font: 400 clamp(150px, 36vw, 640px)/1 var(--serif); letter-spacing: -.045em; color: var(--paper); white-space: nowrap; pointer-events: none; user-select: none; }
+    .hero-copy { position: absolute; z-index: 2; left: 50%; top: 21%; width: min(250px, 40vw); display: grid; gap: 14px; }
+    .hero-copy h1 { font: 400 clamp(20px, 1.6vw, 25px)/1.12 var(--serif); }
+    .hero-copy p { font-size: 12px; line-height: 1.5; }
+    .hero-copy .disc { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font: 400 16px/1 var(--serif); width: fit-content; }
+    .hero-copy .disc:hover .ring { transform: translateY(3px); background: var(--white); color: var(--blue); }
+    .hero-copy .open { display: flex; gap: 8px; align-items: center; font-size: 11px; opacity: .85; }
+    .hero-copy .open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9FE3B1; }
+    .hero-copy .open.shut::before { background: var(--faded); }
+
+    /* New in */
+    .intro { display: grid; gap: 22px; align-content: start; }
+    .intro .small { margin-top: 4px; }
+    .row-wrap { margin-right: calc(var(--pad) * -1.5); overflow: hidden; }
+    .row { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px calc(var(--pad) * 1.5) 22px 0; scrollbar-width: none; }
+    .row::-webkit-scrollbar { display: none; }
+    .card { flex: 0 0 clamp(200px, 15.6vw, 236px); scroll-snap-align: start; display: grid; gap: 4px; padding: 12px 12px 16px; background: var(--white); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 18px 36px -18px rgba(46, 70, 166, .45); }
+    .card .meta { display: flex; justify-content: space-between; align-items: center; height: 16px; margin-bottom: 8px; }
+    .card .meta span:last-child { font-size: 8.5px; color: var(--slate); letter-spacing: .04em; }
+    .card .art { aspect-ratio: 4 / 5; display: grid; place-items: center; padding: 0 10px; margin-bottom: 12px; }
+    .card .art img { max-height: 100%; width: auto; object-fit: contain; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 16px -8px rgba(0,0,0,.3); }
+    .card .t { font: 400 16px/1.2 var(--sans); }
+    .card .who { font-size: 12px; color: var(--slate); }
+    .card .price { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font: 400 17px/1 var(--serif); }
+    .card .price .ring { width: 24px; height: 24px; }
+    .card:hover .price .ring { background: var(--blue); color: var(--white); }
+    .row-ctrl { display: flex; gap: 8px; margin-top: 4px; }
+    .row-ctrl button { appearance: none; border: 0; background: none; color: var(--blue); padding: 0; cursor: pointer; }
+    .row-ctrl button:hover .ring { background: var(--blue); color: var(--white); }
+
+    /* Artists: names standing upright, hover to see their work */
+    .artists { grid-template-rows: auto auto; row-gap: 36px; padding-bottom: 0; }
+    .artists .right { align-self: start; padding-top: 10px; max-width: 40ch; justify-self: end; }
+    .names { grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; align-items: flex-end; height: clamp(340px, 34vw, 500px); margin: 0 calc(var(--pad) * -.6); padding-bottom: 28px; }
+    .names a { position: relative; z-index: 2; writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(22px, 2.35vw, 36px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; transition: color .25s, font-style .25s; }
+    .names a.has::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: currentColor; opacity: .5; }
+    .names a:hover, .names a.on { color: var(--blue); font-style: italic; font-synthesis: style; }
+    .names:has(a.on) a:not(.on) { color: var(--slate); }
+    .peek { position: absolute; z-index: 1; bottom: 40%; left: var(--px, 40%); width: clamp(160px, 15vw, 230px); translate: -50% 0; pointer-events: none; opacity: 0; transition: opacity .3s, left .55s var(--ease); }
+    .peek.on { opacity: 1; }
+    .peek img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: 0 20px 40px -18px rgba(46, 70, 166, .5); }
+    .peek span { display: block; margin-top: 8px; font-size: 10px; color: var(--slate); }
+
+    /* Blue panel: kinds of work fanned across the page */
+    .kinds { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--pad) * 2); min-height: clamp(560px, 50vw, 760px); padding: clamp(48px, 5vw, 72px) calc(var(--pad) * 1.5); background: var(--blue); color: var(--white); overflow: hidden; }
+    .fan { position: absolute; inset: 0; }
+    .fan a { position: absolute; left: var(--x); top: var(--y); transform-origin: left bottom; rotate: var(--r); display: flex; align-items: baseline; gap: 6px; font: 400 clamp(13px, 1.15vw, 17px)/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: rotate .7s var(--ease), color .2s; }
+    .fan a sup { font-size: .62em; opacity: .55; letter-spacing: 0; text-transform: none; }
+    .fan a:hover { rotate: 0deg; }
+    .fan a:hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: currentColor; }
+    .kinds .cols { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-content: start; font-size: 11.5px; line-height: 1.55; position: relative; z-index: 2; }
+    .kinds .cols p + p { margin-top: 12px; }
+    .kinds .sign { position: absolute; left: calc(var(--pad) * 1.5); bottom: clamp(40px, 4.4vw, 64px); display: flex; gap: 18px; align-items: flex-start; max-width: 480px; }
+    .kinds .sign .a { flex: none; width: 30px; height: 27px; margin-top: 4px; background: currentColor; -webkit-mask: url(img/artologie-a.svg) center / contain no-repeat; mask: url(img/artologie-a.svg) center / contain no-repeat; }
+    .kinds .sign p { font: 400 clamp(22px, 2.05vw, 32px)/1.18 var(--serif); text-indent: 2.2em; }
+
+    /* About */
+    .about .left { display: grid; gap: 30px; align-content: start; }
+    .about .left .small { max-width: 48ch; font-size: 11.5px; }
+    .about .left .lead { max-width: 30ch; }
+    .about .left .lead .cap { font-size: 8.5px; color: var(--slate); margin-right: 3em; letter-spacing: .02em; text-transform: none; }
+    .about .right { display: grid; grid-template-columns: 1fr 1.65fr; gap: 0 24px; align-content: start; padding-top: clamp(0px, 4vw, 60px); }
+    .about figure { grid-column: 1 / -1; margin: 0 0 30px; overflow: hidden; }
+    .about figure img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; transition: transform 1.4s var(--ease); }
+    .about figure:hover img { transform: scale(1.03); }
+    .about .fig { font-size: 9px; line-height: 1.4; color: var(--slate); }
+
+    /* Visit */
+    .visit .left { display: grid; gap: 26px; align-content: start; }
+    .visit .left .small { max-width: 46ch; font-size: 11.5px; }
+    .visit .cards { display: grid; gap: 14px; align-content: start; }
+    .vcard { background: var(--white); padding: 14px 16px 18px; }
+    .vcard .meta { display: flex; justify-content: space-between; margin-bottom: 14px; }
+    .vcard .meta span:last-child { font-size: 8.5px; color: var(--slate); letter-spacing: .04em; }
+    .hours { width: 100%; border-collapse: collapse; font: 400 clamp(17px, 1.4vw, 21px)/1.2 var(--serif); }
+    .hours th { text-align: left; font-weight: 400; padding: 6px 0; }
+    .hours td { text-align: right; padding: 6px 0; }
+    .hours tr { border-top: 1px solid var(--line); }
+    .hours tr:first-child { border-top: 0; }
+    .hours tr.today th::after { content: "Today"; margin-left: 10px; vertical-align: 3px; padding: 2px 5px 1px; background: var(--blue); color: var(--white); font: 500 8.5px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+    .vcard .big { font: 400 clamp(22px, 2vw, 30px)/1.12 var(--serif); }
+    .vcard a.go { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+    .vcard a.go:hover .ring { background: var(--blue); color: var(--white); transform: translateX(3px); }
+
+    /* Journal */
+    .journal .left { display: grid; gap: 36px; align-content: start; }
+    .journal .left .small { max-width: 48ch; font-size: 11.5px; }
+    .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .posts a { display: grid; gap: 14px; padding: 14px 16px 16px; background: var(--white); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .posts a:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -18px rgba(46, 70, 166, .45); }
+    .posts .meta { display: flex; justify-content: space-between; }
+    .posts time { font-size: 8.5px; color: var(--slate); letter-spacing: .06em; text-transform: uppercase; }
+    .posts .t { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font: 400 clamp(22px, 2.1vw, 32px)/1.08 var(--serif); }
+    .posts .t .ring { flex: none; }
+    .posts a:hover .ring { background: var(--blue); color: var(--white); }
+
+    /* Footer */
+    .foot { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--pad) * 2); row-gap: 70px; padding: 44px calc(var(--pad) * 1.5) 26px; background: var(--white); }
+    .foot .blurb { font-size: 12px; line-height: 1.5; max-width: 34ch; }
+    .foot nav h3, .foot .else h3 { font: 400 9px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--slate); margin-bottom: 22px; }
+    .foot nav ul, .foot .else ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 20px; font: 400 clamp(16px, 1.3vw, 19px)/1.1 var(--serif); }
+    .foot li a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease); padding-bottom: 2px; }
+    .foot li a:hover { background-size: 100% 1px; }
+    .foot .mark { align-self: end; display: grid; gap: 10px; }
+    .foot .word { display: block; width: 100%; aspect-ratio: 4040 / 388; background: var(--blue); -webkit-mask: url(img/artologie-wordmark.svg) left center / contain no-repeat; mask: url(img/artologie-wordmark.svg) left center / contain no-repeat; }
+    .foot .base { display: flex; justify-content: space-between; font-size: 8.5px; color: var(--slate); }
+    .foot .else { align-self: end; }
+
+    /* Quiet entrance as sections come into view */
+    .rv { opacity: 0; translate: 0 18px; transition: opacity .9s var(--ease), translate .9s var(--ease); }
+    .rv.in { opacity: 1; translate: 0 0; }
+    .hero-word { animation: rise 1.4s var(--ease) both; }
+    .hero-copy > * { animation: fade 1s var(--ease) both; animation-delay: calc(.35s + var(--d, 0) * .1s); }
+    @keyframes rise { from { transform: translateY(16%); } }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
+
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .top, .bar { grid-template-columns: 1fr auto; padding-left: var(--pad); padding-right: var(--pad); }
+      .hero { height: auto; min-height: 640px; }
+      .hero-word { font-size: 40vw; bottom: -.24em; }
+      .hero-copy { position: relative; left: auto; top: auto; width: auto; max-width: 300px; padding: 120px var(--pad) 0; margin-left: 38%; }
+      .grid, .kinds, .foot { grid-template-columns: 1fr; padding-left: var(--pad); padding-right: var(--pad); row-gap: 36px; }
+      .grid::before { inset: 0 calc(var(--pad) / 2); background: none; }
+      .row-wrap { margin-right: calc(var(--pad) * -1); }
+      .names { height: 300px; overflow-x: auto; justify-content: flex-start; gap: 18px; margin: 0; scrollbar-width: none; }
+      .names a { font-size: 26px; }
+      .peek { display: none; }
+      .artists .right { justify-self: start; }
+      .kinds { min-height: 0; padding-bottom: 48px; }
+      .fan { position: relative; inset: auto; order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin: 8px 0 0; }
+      .fan a { position: static; rotate: 0deg; }
+      .kinds .cols { grid-column: 1; grid-template-columns: 1fr; order: 1; }
+      .kinds .sign { position: relative; left: auto; bottom: auto; order: 3; margin-top: 30px; }
+      .about .right { padding-top: 0; }
+      .foot nav ul, .foot .else ul { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .rv { opacity: 1; translate: none; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="bar" aria-hidden="true">
+    <a class="logo" href="#top" tabindex="-1"><span class="a"></span><b>Artologie</b></a>
+    <nav class="nav" aria-label="Main"><a href="#new" tabindex="-1">Shop,</a><a href="#artists" tabindex="-1">Artists,</a><a href="#visit" tabindex="-1">Visit,</a><a href="#journal" tabindex="-1">Journal,</a><a href="#" tabindex="-1">Search.</a></nav>
+    <a class="bag" href="#" tabindex="-1">Basket (0).</a>
+  </div>
+
+  <header class="hero tex" id="top">
+    <div class="top">
+      <a class="logo" href="#top" aria-label="Artologie, home"><span class="a"></span><b>Artologie<small>independent gallery &amp; studio</small></b></a>
+      <nav class="nav" aria-label="Main"><a href="#new">Shop,</a><a href="#artists">Artists,</a><a href="#visit">Visit,</a><a href="#journal">Journal,</a><a href="#">Search.</a></nav>
+      <a class="bag" href="#">Basket (0).</a>
+    </div>
+    <p class="hero-word" aria-hidden="true">Gallery</p>
+    <div class="hero-copy">
+      <h1 style="--d:0">Art worth<br>living with.</h1>
+      <p class="just" style="--d:1">An independent gallery and working studio on Cuckfield High Street. Paintings, ceramics, jewellery and prints by local and British makers, in the gallery and online.</p>
+      <p class="open" data-open style="--d:2">Open today</p>
+      <a class="disc" href="#new" style="--d:3">Discover <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="grid" id="new" aria-labelledby="h-new">
+      <div class="intro rv">
+        <h2 class="h-big" id="h-new">New in.</h2>
+        <p class="small">A changing selection of new paintings, prints, ceramics and jewellery.</p>
+        <p class="lead indent just" style="max-width: 23ch">Six works new to the gallery this month. Each one is in the shop on the High Street, and can be bought online and posted to you.</p>
+        <p class="small just">Every piece is chosen by the gallery, from local and British makers. If you'd like to see something before you buy, come in and see it on the wall.</p>
+        <div class="row-ctrl"><button type="button" data-dir="-1" aria-label="Previous works"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button><button type="button" data-dir="1" aria-label="Next works"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+      </div>
+      <div class="row-wrap rv">
+        <div class="row" tabindex="0" aria-label="New works, scroll sideways">
+          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>852238507</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="Blood Oranges by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Blood Oranges</span><span class="who">Laura Darling</span><span class="price">£380 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>853114501</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="A Walk to the Beacon by Grant Dejonge" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">A Walk to the Beacon</span><span class="who">Grant Dejonge</span><span class="price">£375 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>842763023</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="Return of the Flower Moon by Nichola Campbell" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Return of the Flower Moon</span><span class="who">Nichola Campbell</span><span class="price">£475 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>840609029</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">This Sporting Life</span><span class="who">Holly Bazett</span><span class="price">£650 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>848825317</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="Hastings by Ruth Waters" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Hastings</span><span class="who">Ruth Waters</span><span class="price">£295 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+          <a class="card" href="#"><span class="meta"><span class="chip">New</span><span>852230534</span></span><span class="art"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="Magnolias by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span><span class="t">Magnolias</span><span class="who">Laura Darling</span><span class="price">£180 <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid artists" id="artists" aria-labelledby="h-artists">
+      <h2 class="h-big rv" id="h-artists">Artists.</h2>
+      <p class="right lead indent just rv">We show artists and makers whose work you won't find on the high street chains. Many live and work nearby, and all of them make things worth keeping.</p>
+      <div class="names rv" aria-label="Artists">
+        <a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Paul Allen</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Jax Art</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
+        <div class="peek" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"><span></span></div>
+      </div>
+    </section>
+
+    <section class="kinds tex" aria-labelledby="h-kinds">
+      <h2 class="skip" id="h-kinds">Shop by kind of work</h2>
+      <div class="fan">
+        <a href="#" style="--x:7%;--y:30%;--r:-90deg">Paintings <sup>/01</sup></a>
+        <a href="#" style="--x:15%;--y:30%;--r:-78deg">Original prints <sup>/02</sup></a>
+        <a href="#" style="--x:22%;--y:36%;--r:-64deg">Ceramics <sup>/03</sup></a>
+        <a href="#" style="--x:29%;--y:44%;--r:-52deg">Jewellery <sup>/04</sup></a>
+        <a href="#" style="--x:37%;--y:53%;--r:-40deg">Cards &amp; stationery <sup>/05</sup></a>
+        <a href="#" style="--x:46%;--y:62%;--r:-28deg">Local artists <sup>/06</sup></a>
+        <a href="#" style="--x:56%;--y:71%;--r:-17deg">Gifts <sup>/07</sup></a>
+        <a href="#" style="--x:68%;--y:79%;--r:-6deg">New in <sup>/08</sup></a>
+      </div>
+      <div class="cols">
+        <p class="just indent">Artologie shows work across many kinds of making rather than one: oil and watercolour, printmaking, stoneware, silver, cards and more. Everything is chosen by the gallery, from local and British makers.</p>
+        <div><p class="just indent">These kinds are a way into the collection, not a set of rules. What connects every piece is a maker we know, a careful hand, and a reason to live with it.</p><p class="just indent">Come in to buy, or just to browse. There's no white-space hush here.</p></div>
+      </div>
+      <div class="sign"><span class="a" aria-hidden="true"></span><p>An independent gallery for art you'll want to keep, on Cuckfield High Street.</p></div>
+    </section>
+
+    <section class="grid about" aria-labelledby="h-about">
+      <div class="left rv">
+        <h2 class="h-big" id="h-about">A small Gallery,<br>a Working Studio.</h2>
+        <p class="small just">Artologie is an independent gallery and studio dedicated to local and British makers. Opened in 2017, it shows paintings, prints, ceramics and jewellery, and keeps the list small, shaped by close relationships with the artists and a belief that every piece should be something lasting.</p>
+        <p class="lead just"><span class="cap">Artologie</span>We show fewer pieces so each one gets the wall space, light and attention it deserves, from the first visit to the day it goes home with you.</p>
+      </div>
+      <div class="right rv">
+        <figure><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5873.jpeg" alt="Stoneware pieces in the gallery" loading="lazy" referrerpolicy="no-referrer"></figure>
+        <p class="fig">FIG. 02 &mdash; Stoneware in<br>the gallery, 2026</p>
+        <p class="lead indent just">Artologie was opened in 2017 by artist and curator Wendy Rowark. From the mid 1800s, No.&nbsp;18 High Street was a Victorian butcher's shop, and its original tiles and rails are still here, a lovely backdrop for the art.</p>
+      </div>
+    </section>
+
+    <section class="grid visit" id="visit" aria-labelledby="h-visit">
+      <div class="left rv">
+        <h2 class="h-big" id="h-visit">Visit No.&nbsp;18.</h2>
+        <p class="small just">Broad Street car park is a two-minute walk, with one-hour parking on the street outside. We're dog friendly, with country walks nearby, so make a morning of it.</p>
+        <p class="lead indent just" style="max-width: 26ch">The best way to see the work is in the room. Paint has a surface, glazes catch the light, silver has weight.</p>
+      </div>
+      <div class="cards rv">
+        <div class="vcard"><div class="meta"><span class="chip">Hours</span><span data-today-label></span></div>
+          <table class="hours" aria-label="Opening hours"><tbody>
+            <tr data-days="1"><th>Monday</th><td>By appointment</td></tr>
+            <tr data-days="2,3,5"><th>Tue, Wed, Fri</th><td>10am&ndash;4pm</td></tr>
+            <tr data-days="4"><th>Thursday</th><td>2pm&ndash;6pm</td></tr>
+            <tr data-days="6"><th>Saturday</th><td>10am&ndash;2pm</td></tr>
+            <tr data-days="0"><th>Sunday</th><td>Closed</td></tr>
+          </tbody></table>
+        </div>
+        <div class="vcard"><div class="meta"><span class="chip">Find us</span><span>RH17 5JU</span></div>
+          <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Artologie+High+St+Cuckfield+RH17+5JU" target="_blank" rel="noopener"><span class="big">High St, Cuckfield,<br>West Sussex.</span><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+        </div>
+        <div class="vcard"><div class="meta"><span class="chip">Ask us</span><span>Call or email</span></div>
+          <a class="go" href="tel:01444708380"><span class="big">01444 708380</span><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid journal" id="journal" aria-labelledby="h-journal">
+      <div class="left rv">
+        <h2 class="h-big" id="h-journal">The<br>Journal.</h2>
+        <p class="small just">News from the gallery: shows, pop-up exhibitions, studio visits and the artists' own words about their work. It carries the life of the collection beyond the walls, and connects the people who make the work with the people who keep it.</p>
+      </div>
+      <ol class="posts rv">
+        <li><a href="#"><span class="meta"><span class="chip">No. 03</span><time datetime="2024-06-03">June 2024</time></span><span class="t">RA Summer Show success for Rebecca Herrington. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li>
+        <li><a href="#"><span class="meta"><span class="chip">No. 02</span><time datetime="2022-02-02">February 2022</time></span><span class="t">Modern Love, a pop-up exhibition. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li>
+        <li><a href="#"><span class="meta"><span class="chip">No. 01</span><time datetime="2021-08-24">August 2021</time></span><span class="t">Grant Dejonge and the glorious summery charms of Sussex. <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="blurb">An independent gallery and studio for paintings, prints, ceramics and jewellery. Chosen slowly, by people who love it. Made by hand, for keeping.</p>
+    <nav aria-label="Footer"><h3>Navigate</h3><ul><li><a href="#new">Shop</a></li><li><a href="#">About</a></li><li><a href="#">For artists</a></li><li><a href="#artists">Artists</a></li><li><a href="#journal">Journal</a></li><li><a href="#visit">Contact</a></li></ul></nav>
+    <div class="mark"><a class="word" href="#top" aria-label="Artologie, back to the top"></a><div class="base"><span>&copy; 2017 &ndash; 2026</span><span>Website by <a href="https://www.infoserve.com">Infoserve</a></span></div></div>
+    <div class="else"><h3>Elsewhere</h3><ul><li><a href="https://instagram.com/artologie18/">Instagram</a></li><li><a href="https://facebook.com/ARTOLOGIEGALLERY">Facebook</a></li><li><a href="https://pinterest.com/artologie.co.uk">Pinterest</a></li></ul></div>
+  </footer>
+
+  <script>
+    // Slim white bar once the hero has gone
+    (function () {
+      var bar = document.querySelector('.bar'), hero = document.querySelector('.hero');
+      new IntersectionObserver(function (e) { bar.classList.toggle('on', !e[0].isIntersecting); }, { rootMargin: '-80px 0px 0px 0px' }).observe(hero);
+    })();
+
+    // Reveal sections as they come in
+    (function () {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+      document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+    })();
+
+    // Today's hours
+    (function () {
+      var d = new Date().getDay(), rows = document.querySelectorAll('.hours tr'), today;
+      rows.forEach(function (r) { if (r.dataset.days.split(',').indexOf(String(d)) > -1) { r.classList.add('today'); today = r; } });
+      var open = document.querySelector('[data-open]');
+      if (today && open) { var t = today.querySelector('td').textContent; var shut = /Closed|appointment/.test(t); open.textContent = shut ? 'Today: ' + t.toLowerCase() : 'Open today ' + t; open.classList.toggle('shut', shut); }
+      var lab = document.querySelector('[data-today-label]'); if (lab) lab.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    })();
+
+    // New in: arrows scroll the row
+    (function () {
+      var row = document.querySelector('.row');
+      document.querySelectorAll('.row-ctrl button').forEach(function (b) {
+        b.addEventListener('click', function () { row.scrollBy({ left: +b.dataset.dir * (row.querySelector('.card').offsetWidth + 22), behavior: 'smooth' }); });
+      });
+    })();
+
+    // Artists: hover a name to see a piece of their work
+    (function () {
+      var WORK = {
+        'Laura Darling': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg', 'Blood Oranges'],
+        'Grant Dejonge': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg', 'A Walk to the Beacon'],
+        'Nichola Campbell': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg', 'Return of the Flower Moon'],
+        'Holly Bazett': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg', 'This Sporting Life'],
+        'Ruth Waters': ['https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg', 'Hastings']
+      };
+      var box = document.querySelector('.names'), peek = box.querySelector('.peek'), img = peek.querySelector('img'), cap = peek.querySelector('span');
+      var names = box.querySelectorAll('a');
+      function show(a) {
+        names.forEach(function (n) { n.classList.toggle('on', n === a); });
+        var w = WORK[a.textContent];
+        if (!w) { peek.classList.remove('on'); return; }
+        img.src = w[0]; cap.textContent = w[1] + ' · ' + a.textContent;
+        var r = a.getBoundingClientRect(), br = box.getBoundingClientRect();
+        peek.style.setProperty('--px', (r.left + r.width / 2 - br.left) + 'px');
+        peek.classList.add('on');
+      }
+      names.forEach(function (a) {
+        if (WORK[a.textContent]) a.classList.add('has');
+        a.addEventListener('mouseenter', function () { show(a); });
+        a.addEventListener('focus', function () { show(a); });
+      });
+      box.addEventListener('mouseleave', function () { names.forEach(function (n) { n.classList.remove('on'); }); peek.classList.remove('on'); });
+    })();
+  </script>
+</body>
+</html>
