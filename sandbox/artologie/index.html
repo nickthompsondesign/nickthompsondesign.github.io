@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v5')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v6')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
       --bg: #23222B; --bg-2: #2C2B35; --ink: rgb(209,211,220); --muted: #A4A6B4; --rule: rgba(209,211,220,.28);
       --face: #3A3945; --face-2: #33323D; --edge: #4A4957; --edge-2: #403F4C; --stamp: rgba(209,211,220,.08); --btn-ink: #23222B; --head-bg: #1B1A22;
     }
-    :root { --head: 'Gloock', Georgia, serif; --head-w: 400; --head-track: -0.03em; --em: 'Gloock', Georgia, serif; --em-w: 400; --em-style: italic; --body: 'Inter', system-ui, sans-serif; --body-w: 400; --nav: 'Inter', system-ui, sans-serif; --nav-w: 500; --nav-case: uppercase; --nav-size: 12px; --nav-track: .02em; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
+    :root { --head: 'loretta-display', Georgia, serif; --head-w: 400; --head-track: -0.02em; --em: 'loretta-display', Georgia, serif; --em-w: 400; --em-style: italic; --body: 'halyard-micro', system-ui, sans-serif; --body-w: 400; --nav: 'halyard-micro', system-ui, sans-serif; --nav-w: 400; --nav-case: uppercase; --nav-size: 12px; --nav-track: .02em; --ui: 'Inter', system-ui, sans-serif; --depth: 22px; --pad: 32px; --ease: cubic-bezier(.23, 1, .32, 1); --note: #2F5FD0; }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: var(--body-w) 16px/1.5 var(--body); transition: background-color .3s, color .3s; }
@@ -424,6 +424,7 @@
     };
     // Pairings: headline, accent word, body, menu, menu in capitals, headline spacing
     var PAIRS = {
+      'artologie': { n: 'Artologie (chosen): Loretta Display + Halyard Micro', head: 'loretta', em: 'loretta', body: 'halyard-micro', nav: 'halyard-micro', caps: true, htrack: -0.02 },
       'mackinac': { n: 'Arts & Crafts: P22 Mackinac + Mr Eaves', head: 'mackinac', em: 'mackinac', body: 'mr-eaves', nav: 'mr-eaves', caps: true, htrack: -0.02 },
       'kumlien':  { n: 'Swedish modern: Kumlien + Neue Haas Grotesk', head: 'kumlien', em: 'kumlien', body: 'nhg', nav: 'nhg', caps: true, htrack: -0.015 },
       'orpheus':  { n: 'Twenties gallery: Orpheus + Futura', head: 'orpheus', em: 'orpheus', body: 'futura', nav: 'futura', caps: true, htrack: -0.01 },
@@ -437,8 +438,8 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'mackinac', head: 'mackinac', em: 'mackinac', body: 'mr-eaves', nav: 'mr-eaves', caps: true, hsize: 1, htrack: -0.02, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
-    var KEY = 'art-design-v5', state = Object.assign({}, DEFAULTS);
+    var DEFAULTS = { hero: 'd', theme: 'light', pair: 'artologie', head: 'loretta', em: 'loretta', body: 'halyard-micro', nav: 'halyard-micro', caps: true, hsize: 1, htrack: -0.02, notes: false, texture: 'paper', tex: 0.16, tilt: true, strength: 14, depth: 22 };
+    var KEY = 'art-design-v6', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
 
