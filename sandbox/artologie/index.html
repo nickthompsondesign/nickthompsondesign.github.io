@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v15')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'centred');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'photos');d.setAttribute('data-type',s.type||'simple');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','centred');d.setAttribute('data-logo','word');d.setAttribute('data-crop','photos');d.setAttribute('data-type','simple');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
+  <script>(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('art-design-v15')||'{}');d.setAttribute('data-hero',s.hero||'d');d.setAttribute('data-header',s.header||'centred');d.setAttribute('data-logo',s.logo||'word');d.setAttribute('data-crop',s.crop||'photos');d.setAttribute('data-frame',s.frame||'mount');d.setAttribute('data-type',s.type||'simple');d.setAttribute('data-theme',s.theme||'light');d.setAttribute('data-notes',s.notes===true?'on':'off');}catch(e){d.setAttribute('data-hero','d');d.setAttribute('data-header','centred');d.setAttribute('data-logo','word');d.setAttribute('data-crop','photos');d.setAttribute('data-frame','mount');d.setAttribute('data-type','simple');d.setAttribute('data-theme','light');d.setAttribute('data-notes','off');}})();</script>
   <title>Artologie hero: low-fi layout (sandbox)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,18 +148,18 @@
     .piece:hover img { transform: scale(1.04); }
     .piece:hover .tag, .piece:focus-visible .tag { opacity: 1; transform: none; }
     /* Paper texture, after the Kalem notebook pages: fine grain + faint horizontal fibres, optional dot grid */
-    .hero::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .45' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 260px 260px, 1400px 1400px; opacity: var(--tex, .16); mix-blend-mode: multiply; }
-    html[data-theme="dark"] .hero::before { mix-blend-mode: screen; filter: invert(1); opacity: calc(var(--tex, .22) * .6); }
-    .hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; display: none; background-image: radial-gradient(circle, var(--ink) 1px, transparent 1.4px); background-size: 22px 22px; opacity: .14; }
-    html[data-texture="dots"] .hero::after { display: block; }
-    html[data-texture="none"] .hero::before { display: none; }
+    :is(.hero, .sec, .foot)::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .45' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 260px 260px, 1400px 1400px; opacity: var(--tex, .16); mix-blend-mode: multiply; }
+    html[data-theme="dark"] :is(.hero, .sec, .foot)::before { mix-blend-mode: screen; filter: invert(1); opacity: calc(var(--tex, .22) * .6); }
+    :is(.hero, .sec, .foot)::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; display: none; background-image: radial-gradient(circle, var(--ink) 1px, transparent 1.4px); background-size: 22px 22px; opacity: .14; }
+    html[data-texture="dots"] :is(.hero, .sec, .foot)::after { display: block; }
+    html[data-texture="none"] :is(.hero, .sec, .foot)::before { display: none; }
     /* Art textures (set on <html data-texture>) */
-    html[data-texture="linen"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .035' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 240px 240px, 240px 240px; opacity: calc(var(--tex, .16) * 1.4); }
-    html[data-texture="coldpress"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.4' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 420px 420px; opacity: calc(var(--tex, .16) * 2.6); }
-    html[data-texture="plaster"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='5' seed='4' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='3.5'%3E%3CfeDistantLight azimuth='235' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 900px 900px; opacity: calc(var(--tex, .16) * 4); }
-    html[data-texture="wash"] .hero::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='w' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='5'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='120'/%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cg filter='url(%23w)' opacity='.9'%3E%3Cellipse cx='1020' cy='160' rx='300' ry='190' fill='%238FA3D6'/%3E%3Cellipse cx='820' cy='640' rx='260' ry='170' fill='%23B6A6D8'/%3E%3Cellipse cx='150' cy='720' rx='300' ry='150' fill='%239CC1C4'/%3E%3Cellipse cx='300' cy='120' rx='200' ry='120' fill='%23E3C7C0'/%3E%3C/g%3E%3C/svg%3E"); background-size: cover; background-repeat: no-repeat; opacity: calc(var(--tex, .16) * 2.4); }
-    html[data-texture="hatch"] .hero::before { background-image: repeating-linear-gradient(-48deg, var(--ink) 0 .6px, transparent .6px 7px); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); -webkit-mask-size: 600px; mask-size: 600px; mix-blend-mode: normal; opacity: calc(var(--tex, .16) * .9); }
-    html[data-texture="hatch"][data-theme="dark"] .hero::before { filter: none; }
+    html[data-texture="linen"] :is(.hero, .sec, .foot)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .035' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 240px 240px, 240px 240px; opacity: calc(var(--tex, .16) * 1.4); }
+    html[data-texture="coldpress"] :is(.hero, .sec, .foot)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='2.4' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 420px 420px; opacity: calc(var(--tex, .16) * 2.6); }
+    html[data-texture="plaster"] :is(.hero, .sec, .foot)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='5' seed='4' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='3.5'%3E%3CfeDistantLight azimuth='235' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); background-size: 900px 900px; opacity: calc(var(--tex, .16) * 4); }
+    html[data-texture="wash"] :is(.hero, .sec, .foot)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='w' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='5'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='120'/%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cg filter='url(%23w)' opacity='.9'%3E%3Cellipse cx='1020' cy='160' rx='300' ry='190' fill='%238FA3D6'/%3E%3Cellipse cx='820' cy='640' rx='260' ry='170' fill='%23B6A6D8'/%3E%3Cellipse cx='150' cy='720' rx='300' ry='150' fill='%239CC1C4'/%3E%3Cellipse cx='300' cy='120' rx='200' ry='120' fill='%23E3C7C0'/%3E%3C/g%3E%3C/svg%3E"); background-size: cover; background-repeat: no-repeat; opacity: calc(var(--tex, .16) * 2.4); }
+    html[data-texture="hatch"] :is(.hero, .sec, .foot)::before { background-image: repeating-linear-gradient(-48deg, var(--ink) 0 .6px, transparent .6px 7px); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); -webkit-mask-size: 600px; mask-size: 600px; mix-blend-mode: normal; opacity: calc(var(--tex, .16) * .9); }
+    html[data-texture="hatch"][data-theme="dark"] :is(.hero, .sec, .foot)::before { filter: none; }
 
 
     /* Full-screen menu (minimal header, and mobile) */
@@ -318,6 +318,118 @@
     html[data-logo="seal"][data-header="centred"] .menu.scrolled .mark { --seal: 54px; }
     html[data-header="centred"] .hd .d-copy { margin-top: 70px; }
     html:is([data-header="centred"], [data-header="overlay"], [data-header="pill"], [data-header="labels"]) .d-art { -webkit-mask-image: linear-gradient(transparent 0, transparent 70px, #000 200px, #000 90%, transparent); mask-image: linear-gradient(transparent 0, transparent 70px, #000 200px, #000 90%, transparent); }
+
+    /* Artwork mount (passe-partout), after the S.T. portfolio: wide off-white border, square corners, soft shadow */
+    :root { --mount-bg: #F6F5F1; --mount: clamp(12px, 1.5vw, 22px); }
+    html[data-theme="dark"] { --mount-bg: #ECEAE4; }
+    html[data-frame="mount"] .piece, .mount { padding: var(--mount); background: var(--mount-bg); border-radius: 0 !important; box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 10px 26px -6px rgba(38,42,74,.22); overflow: visible; }
+    html[data-frame="mount"] .piece img, .mount img { border-radius: 0 !important; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
+    html[data-frame="mount"] .piece:hover img { transform: none; }
+    html[data-frame="mount"] .piece:hover { transform: translateY(-4px); box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 18px 34px -8px rgba(38,42,74,.28); }
+
+    /* ---------- Homepage sections ---------- */
+    .sec > *, .foot > * { position: relative; z-index: 1; }
+    .foot { position: relative; }
+    .sec { position: relative; padding: clamp(72px, 9vw, 140px) var(--pad); max-width: 1600px; margin: 0 auto; }
+    .sec + .sec { border-top: 1px solid var(--rule); }
+    .sec::before, .sec::after { left: calc(50% - 50vw) !important; right: calc(50% - 50vw) !important; }
+    .sec em, .big em, .h2 em { font-family: var(--em); font-weight: var(--em-w); font-style: var(--em-style); font-synthesis: style; color: var(--accent); }
+    .h2 { margin: 0; font: var(--head-w) clamp(38px, 4.4vw, 68px)/1 var(--head); letter-spacing: var(--head-track); text-wrap: balance; }
+    .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(32px, 4vw, 56px); }
+    .text-link { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; padding-bottom: 4px; border-bottom: 1px solid currentColor; }
+    .text-link svg { transition: transform .3s var(--ease); }
+    .text-link:hover svg { transform: translateX(4px); }
+
+    /* 1. statement */
+    .statement { text-align: center; display: grid; justify-items: center; gap: 28px; }
+    .big { margin: 0; max-width: 18ch; font: var(--head-w) clamp(44px, 6.4vw, 104px)/.98 var(--head); letter-spacing: var(--head-track); text-wrap: balance; }
+    .sec-lede { margin: 0; max-width: 52ch; font-size: 19px; line-height: 1.6; color: var(--muted); }
+
+    /* 2. categories */
+    .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); }
+    .cat { display: grid; gap: 16px; align-content: start; }
+    .cat-img { display: block; aspect-ratio: 3/4; }
+    .cat-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-empty { display: grid; place-items: center; color: var(--muted); background: var(--mount-bg) repeating-linear-gradient(135deg, transparent 0 14px, rgba(38,42,74,.05) 14px 15px); }
+    .cat-name { display: flex; justify-content: space-between; align-items: center; font: var(--head-w) clamp(22px, 2vw, 30px)/1.1 var(--head); letter-spacing: var(--head-track); }
+    .cat-name svg { transition: transform .35s var(--ease); }
+    .cat .mount { transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .cat:hover .mount { transform: translateY(-5px); box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 20px 36px -10px rgba(38,42,74,.3); }
+    .cat:hover .cat-name svg { transform: translateX(6px); }
+
+    /* 3. new in: a sideways row */
+    .row-ctrl { display: flex; align-items: center; gap: 10px; }
+    .rc { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
+    .rc:hover { background: var(--head-bg); border-color: var(--head-bg); }
+    .row-ctrl .text-link { margin-left: 14px; }
+    .work-row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(240px, 24vw, 360px); gap: clamp(20px, 2.6vw, 40px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); padding: 8px var(--pad) 24px; margin: 0 calc(var(--pad) * -1); scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+    .work-row:focus-visible { outline-offset: -4px; }
+    .work { scroll-snap-align: start; display: grid; gap: 16px; align-content: start; }
+    .work-img { display: block; aspect-ratio: 1; }
+    .work-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .work .mount { transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .work:hover .mount { transform: translateY(-5px); box-shadow: 0 1px 1px rgba(38,42,74,.06), 0 20px 36px -10px rgba(38,42,74,.3); }
+    .work-meta { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
+    .work-meta i { font: var(--head-w) 21px/1.2 var(--head); font-style: italic; font-synthesis: style; }
+    .work-meta .cap { grid-row: 2; color: var(--muted); font-size: 10.5px; }
+    .work-meta b { grid-row: 1 / span 2; grid-column: 2; align-self: start; font: 400 16px/1.3 var(--body); font-variant-numeric: tabular-nums; }
+
+    /* 4. artists: one flowing line of names */
+    .artists { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 40px; align-items: start; }
+    .artist-list { margin: 0; font: var(--head-w) clamp(26px, 2.9vw, 44px)/1.3 var(--head); letter-spacing: var(--head-track); text-wrap: pretty; }
+    .artist-list a { transition: color .2s; white-space: nowrap; }
+    .artist-list a:hover { color: var(--accent); font-style: italic; font-synthesis: style; }
+    .artist-list .dot { margin: 0 .1em; color: var(--muted); }
+
+    /* 5. visit */
+    .visit { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
+    .visit-copy { display: grid; gap: 18px; max-width: 520px; }
+    .visit-copy p { margin: 0; font-size: 17px; line-height: 1.65; color: var(--muted); }
+    .visit-copy .h2 { margin-bottom: 6px; }
+    .hours { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 15px; }
+    .hours th, .hours td { padding: 11px 0; border-top: 1px solid var(--rule); text-align: left; font-weight: 400; }
+    .hours td { text-align: right; font-variant-numeric: tabular-nums; }
+    .hours tr:last-child th, .hours tr:last-child td { border-bottom: 1px solid var(--rule); }
+    .hours tr.is-today th, .hours tr.is-today td { color: var(--accent); }
+    .hours tr.is-today th::after { content: " \00b7 today"; font-style: italic; }
+    .visit address { font-style: normal; font-size: 15px; line-height: 1.7; }
+    .visit address a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .visit .btns { margin-top: 6px; }
+    .visit-map { aspect-ratio: 4/3; }
+    .visit-map iframe { width: 100%; height: 100%; border: 0; display: block; filter: grayscale(1) contrast(.92) sepia(.12) hue-rotate(190deg); }
+
+    /* 6. journal */
+    .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+    .posts a { display: grid; gap: 14px; padding-top: 22px; border-top: 1px solid var(--ink); }
+    .posts time { color: var(--muted); }
+    .post-t { font: var(--head-w) clamp(24px, 2.2vw, 32px)/1.12 var(--head); letter-spacing: var(--head-track); text-wrap: balance; transition: color .2s; }
+    .post-x { color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .posts a:hover .post-t { color: var(--accent); }
+
+    /* 7. footer */
+    .foot { background: var(--head-bg); color: var(--ink); padding: clamp(56px, 6vw, 88px) var(--pad) 28px; margin-top: 0; }
+    .foot-grid { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); gap: 32px; max-width: 1600px; margin: 0 auto; }
+    .foot-col h3 { margin: 0 0 14px; color: var(--muted); font-size: 11px; }
+    .foot-col p { margin: 0 0 10px; font-size: 15px; line-height: 1.8; }
+    .foot-col a:hover { color: var(--accent); }
+    .foot-seal svg { width: 112px; height: 112px; color: var(--ink); }
+    .today-f { color: var(--accent); }
+    .foot-word { display: block; max-width: 1600px; margin: clamp(48px, 6vw, 90px) auto 22px; color: var(--ink); }
+    .foot-word svg { width: 100%; height: auto; display: block; }
+    .foot-base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1600px; margin: 0 auto; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 10.5px; color: var(--muted); }
+    .foot-base a { color: var(--ink); }
+
+    @media (max-width: 1000px) {
+      .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .artists, .visit { grid-template-columns: 1fr; }
+      .posts { grid-template-columns: 1fr; }
+      .foot-grid { grid-template-columns: repeat(2, 1fr); }
+      .foot-seal { grid-column: 1 / -1; }
+      .sec-head { flex-direction: column; align-items: start; }
+      .row-ctrl .rc { display: none; }
+      .row-ctrl .text-link { margin-left: 0; }
+      .work-row { grid-auto-columns: 72vw; }
+    }
 
     /* ---------- Creative, compact headers ---------- */
     /* A. pill: a floating rounded bar over the hero */
@@ -669,7 +781,102 @@
 
       </div>
     </section>
+
+    <section class="sec statement" aria-labelledby="s-statement">
+      <h2 id="s-statement" class="big">Connecting art lovers and artists from Sussex <em>and beyond</em></h2>
+      <p class="sec-lede">Artologie is a working studio and gallery on Cuckfield High Street, opened in 2017 by artist and curator Wendy Rowark. We&rsquo;re not a white-space gallery: come in to buy, or just to browse.</p>
+      <a class="text-link cap" href="#">About Artologie <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section class="sec cats" aria-labelledby="s-cats">
+      <div class="sec-head"><h2 id="s-cats" class="h2">Shop by <em>kind of work</em></h2><a class="text-link cap" href="#">Shop everything <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="cat-grid">
+        <a class="cat" href="#"><span class="mount cat-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/5507490646.jpg" alt="Lilac in a vase, oil painting" loading="lazy" referrerpolicy="no-referrer"></span><span class="cat-name">Paintings<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="cat" href="#"><span class="mount cat-img"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/IMG_5887.jpeg" alt="Speckled stoneware vases" loading="lazy" referrerpolicy="no-referrer"></span><span class="cat-name">Ceramics<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="cat" href="#"><span class="mount cat-img"><img src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/AC-fern-drop-earrings-1920w.jpg" alt="Silver fern drop earrings" loading="lazy" referrerpolicy="no-referrer"></span><span class="cat-name">Jewellery<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="cat" href="#"><span class="mount cat-img cat-empty"><span class="cap">Photo to come</span></span><span class="cat-name">Prints &amp; stationery<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </section>
+
+    <section class="sec new" aria-labelledby="s-new">
+      <div class="sec-head"><h2 id="s-new" class="h2">New <em>in</em></h2>
+        <div class="row-ctrl"><button type="button" class="rc" data-dir="-1" aria-label="Previous works"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" class="rc" data-dir="1" aria-label="Next works"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="text-link cap" href="#">All new work <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </div>
+      <div class="work-row" tabindex="0" aria-label="New works, scroll sideways">
+          <a class="work" href="#">
+            <span class="mount work-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852238507/5992127166.jpg" alt="Blood Oranges by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span>
+            <span class="work-meta"><i>Blood Oranges</i><span class="cap">Laura Darling</span><b>£380</b></span>
+          </a>
+          <a class="work" href="#">
+            <span class="mount work-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/853114501/6021899516.jpg" alt="A Walk to the Beacon by Grant Dejonge" loading="lazy" referrerpolicy="no-referrer"></span>
+            <span class="work-meta"><i>A Walk to the Beacon</i><span class="cap">Grant Dejonge</span><b>£375</b></span>
+          </a>
+          <a class="work" href="#">
+            <span class="mount work-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/842763023/5829196678.jpg" alt="Return of the Flower Moon by Nichola Campbell" loading="lazy" referrerpolicy="no-referrer"></span>
+            <span class="work-meta"><i>Return of the Flower Moon</i><span class="cap">Nichola Campbell</span><b>£475</b></span>
+          </a>
+          <a class="work" href="#">
+            <span class="mount work-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/840609029/5812118496.jpg" alt="This Sporting Life by Holly Bazett" loading="lazy" referrerpolicy="no-referrer"></span>
+            <span class="work-meta"><i>This Sporting Life</i><span class="cap">Holly Bazett</span><b>£650</b></span>
+          </a>
+          <a class="work" href="#">
+            <span class="mount work-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/848825317/5892200549.jpg" alt="Hastings by Ruth Waters" loading="lazy" referrerpolicy="no-referrer"></span>
+            <span class="work-meta"><i>Hastings</i><span class="cap">Ruth Waters</span><b>£295</b></span>
+          </a>
+          <a class="work" href="#">
+            <span class="mount work-img"><img src="https://d2j6dbq0eux0bg.cloudfront.net/images/45327086/products/852230534/5992119638.jpg" alt="Magnolias by Laura Darling" loading="lazy" referrerpolicy="no-referrer"></span>
+            <span class="work-meta"><i>Magnolias</i><span class="cap">Laura Darling</span><b>£180</b></span>
+          </a>
+      </div>
+    </section>
+
+    <section class="sec artists" aria-labelledby="s-artists">
+      <h2 id="s-artists" class="h2">Our <em>artists</em></h2>
+      <p class="artist-list"><a href="#">Paul Allen</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Jax Art</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Holly Bazett</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Karen Birchwood</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Nichola Campbell</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Colleen Conti</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Laura Darling</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Grant Dejonge</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Rebecca Herrington</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Jill Iliffe</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Moira McNair</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Naomi Munuo</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Wendy Rowark</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Flo Snook</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Tipperleyhill</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Ruth Waters</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Caroline Wright</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Clair Ballantyne</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Claire Gill</a></p>
+    </section>
+
+    <section class="sec visit" id="visit" aria-labelledby="s-visit">
+      <div class="visit-copy">
+        <h2 id="s-visit" class="h2">Visit <em>No.&nbsp;18</em></h2>
+        <p>From the mid 1800s, No.&nbsp;18 High Street was a Victorian butcher&rsquo;s shop. Its original tiles and rails are still here, and make a lovely backdrop for the art.</p>
+        <p>Broad Street car park is a two-minute walk, with one-hour parking on the street outside. We&rsquo;re dog friendly, with country walks nearby.</p>
+        <table class="hours" aria-label="Opening hours">
+          <tbody>
+            <tr data-days="1"><th>Monday</th><td>By appointment</td></tr>
+            <tr data-days="2,3,5"><th>Tue, Wed, Fri</th><td>10am&ndash;4pm</td></tr>
+            <tr data-days="4"><th>Thursday</th><td>2pm&ndash;6pm</td></tr>
+            <tr data-days="6"><th>Saturday</th><td>10am&ndash;2pm</td></tr>
+            <tr data-days="0"><th>Sunday</th><td>Closed</td></tr>
+          </tbody>
+        </table>
+        <address>High St, Cuckfield, West Sussex RH17 5JU<br><a href="tel:01444708380">01444 708380</a> &middot; <a href="mailto:studio@artologie.co.uk">studio@artologie.co.uk</a></address>
+        <div class="btns"><a class="btn fill" href="https://www.google.com/maps/search/?api=1&amp;query=Artologie+High+St+Cuckfield+RH17+5JU" target="_blank" rel="noopener">Get directions</a><a class="btn" href="tel:01444708380">Call the gallery</a></div>
+      </div>
+      <div class="mount visit-map"><iframe title="Map showing Artologie on Cuckfield High Street" src="https://www.google.com/maps?q=Artologie,+High+St,+Cuckfield,+RH17+5JU&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </section>
+
+    <section class="sec journal" aria-labelledby="s-journal">
+      <div class="sec-head"><h2 id="s-journal" class="h2">From the <em>journal</em></h2><a class="text-link cap" href="#">All posts <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <ol class="posts">
+        <li><a href="#"><time class="cap" datetime="2024-06-03">3 June 2024</time><span class="post-t">RA Summer Show success for Artologie artist Rebecca Herrington</span><span class="post-x">Her painting <i>Lolium Perenne</i> was accepted for the 2024 RA Summer Exhibition, and filmed by The One Show.</span></a></li>
+        <li><a href="#"><time class="cap" datetime="2022-02-02">2 February 2022</time><span class="post-t">Modern Love pop-up exhibition</span><span class="post-x">Two weeks around Valentine&rsquo;s Day, with our artists writing about how love inspires their work.</span></a></li>
+        <li><a href="#"><time class="cap" datetime="2021-08-24">24 August 2021</time><span class="post-t">Grant Dejonge: glorious summery Sussex charms</span><span class="post-x">The South Downs, chalk paths and the walk to the beacon, in paint.</span></a></li>
+      </ol>
+    </section>
   </main>
+
+  <footer class="foot" aria-label="Site footer">
+    <div class="foot-grid">
+      <div class="foot-col foot-seal"><svg viewBox="0 0 300 300" aria-hidden="true"><use href="#logo-seal"/></svg></div>
+      <div class="foot-col"><h3 class="cap">Visit</h3><p>High St, Cuckfield<br>West Sussex RH17 5JU</p><p class="today-f" data-today></p></div>
+      <div class="foot-col"><h3 class="cap">Contact</h3><p><a href="tel:01444708380">01444 708380</a><br><a href="mailto:studio@artologie.co.uk">studio@artologie.co.uk</a></p></div>
+      <div class="foot-col"><h3 class="cap">Explore</h3><p><a href="#">Shop</a><br><a href="#">Gallery</a><br><a href="#">Visit</a><br><a href="#">About us</a><br><a href="#">Blog</a></p></div>
+      <div class="foot-col"><h3 class="cap">Follow</h3><p><a href="https://instagram.com/artologie18/">Instagram</a><br><a href="https://facebook.com/ARTOLOGIEGALLERY">Facebook</a><br><a href="https://pinterest.com/artologie.co.uk">Pinterest</a></p></div>
+    </div>
+    <a class="foot-word" href="#" aria-label="Artologie, back to the top"><svg viewBox="0 0 4040 388" aria-hidden="true"><use href="#logo-word" width="4040" height="388"/></svg></a>
+    <div class="foot-base cap"><span>&copy; 2026 Artologie</span><span><a href="#">Privacy &amp; cookies</a></span><span>Website by <a href="https://www.infoserve.com">Infoserve</a></span></div>
+  </footer>
+
 
   <button class="tp-toggle" type="button" aria-expanded="true" aria-controls="tp">Layout</button>
   <form class="tp" id="tp" onsubmit="return false">
@@ -721,6 +928,10 @@
         <option value="seal">Round stamp (ARTOLOGIE.CO.UK / CUCKFIELD)</option>
         <option value="word">ARTOLOGIE wordmark (text only)</option>
         <option value="a">The A on its own</option>
+      </select></label>
+      <label>Artwork frame <select data-k="frame">
+        <option value="mount">White mount (passe-partout)</option>
+        <option value="none">None</option>
       </select></label>
       <label>Crop marks <select data-k="crop">
         <option value="text">Around the hero text</option>
@@ -874,7 +1085,7 @@
       'concreta': { n: 'Google: Gloock + Inter', head: 'gloock', em: 'gloock', body: 'inter', nav: 'inter-500', caps: true, htrack: -0.03 },
       'custom':   { n: 'Custom (your own mix)' }
     };
-    var DEFAULTS = { header: 'centred', logo: 'word', crop: 'photos', type: 'simple', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'kudryashev-x', em: 'kudryashev-x-sl', body: 'dmsans', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'coldpress', tex: 0.06, tilt: true, strength: 14, depth: 22};
+    var DEFAULTS = { frame: 'mount', header: 'centred', logo: 'word', crop: 'photos', type: 'simple', accent: '#4A5FA6', hero: 'd', theme: 'light', pair: 'artologie', head: 'kudryashev-x', em: 'kudryashev-x-sl', body: 'dmsans', nav: 'ivyora-text', caps: true, hsize: 1, htrack: -0.01, notes: false, texture: 'coldpress', tex: 0.06, tilt: true, strength: 14, depth: 22};
     var KEY = 'art-design-v15', state = Object.assign({}, DEFAULTS);
     try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     var form = document.getElementById('tp');
@@ -916,6 +1127,7 @@
       root.setAttribute('data-header', state.header);
       root.setAttribute('data-logo', state.logo);
       root.setAttribute('data-crop', state.crop);
+      root.setAttribute('data-frame', state.frame || 'mount');
       root.setAttribute('data-type', state.type);
       if (state.accent === 'ink') root.style.setProperty('--accent', 'var(--ink)'); else root.style.setProperty('--accent', state.accent);
       root.setAttribute('data-theme', state.theme);
@@ -1079,6 +1291,15 @@
       else { var n = d; do { n = (n + 1) % 7; } while (!H[n] || H[n] === 'appt'); txt = 'Closed today · open ' + NAMES[n] + ' ' + H[n]; }
       document.querySelectorAll('[data-today]').forEach(function (el) { el.textContent = txt; });
     })();
+
+
+    // New in: arrow buttons scroll the row by one card
+    var row = document.querySelector('.work-row');
+    document.querySelectorAll('.rc').forEach(function (b) {
+      b.addEventListener('click', function () { var card = row.querySelector('.work'); row.scrollBy({ left: (card ? card.getBoundingClientRect().width + 32 : 300) * +b.dataset.dir, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    });
+    // Visit: mark today's row in the hours table
+    (function () { var d = String(new Date().getDay()); document.querySelectorAll('.hours tr').forEach(function (tr) { if (tr.dataset.days.split(',').indexOf(d) > -1) tr.classList.add('is-today'); }); })();
 
     // Overlay header turns solid once the page scrolls
     var menuEl = document.querySelector('.menu');
