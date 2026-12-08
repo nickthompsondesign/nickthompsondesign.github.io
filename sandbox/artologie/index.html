@@ -224,7 +224,8 @@
     html[data-crop~="photos"] .track { gap: 44px; padding-top: 24px; --tg: 22px; }
     html[data-crop~="photos"] .d-art { gap: 44px; }
     html[data-crop~="photos"] .track.t1 { align-items: flex-end; }
-    html[data-crop~="text"] .d-copy { position: relative; padding: 34px 36px; margin: 30px 0; }
+    html[data-crop~="text"] .d-copy { position: relative; padding: 30px 34px !important; margin: 30px 0; }
+    html[data-crop~="text"]:is([data-header="pill"], [data-header="labels"], [data-header="tab"]) .hd .d-copy { margin-top: 96px; }
     html[data-crop~="text"] .d-copy::after { --cm-l: var(--cm-lt); --cm-g: var(--cm-gt); --cm-c: color-mix(in srgb, var(--ink) 70%, transparent); }
     html[data-crop~="frame"] .stage::after { inset: 18px; --o: calc(var(--cm-l) + var(--cm-g)); z-index: 6; }
 
@@ -898,7 +899,7 @@
       checkFonts([h, e, b, n]);
       root.style.setProperty('--depth', state.depth + 'px');
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-      fill(); fitType();
+      fill(); fitType(); if (typeof hugText === 'function') requestAnimationFrame(hugText);
     }
 
     // Say whether the chosen fonts actually loaded
@@ -952,6 +953,7 @@
       });
       form.querySelectorAll('[data-t]').forEach(function (f) { if (document.activeElement !== f) f.value = txt[f.dataset.t]; });
       try { localStorage.setItem(TXT_KEY, JSON.stringify(txt)); } catch (e) {}
+      requestAnimationFrame(hugText);
     }
     form.addEventListener('input', function (e) { var k = e.target.dataset.t; if (!k) return; txt[k] = e.target.value; applyText(); });
     document.getElementById('tx-reset').addEventListener('click', function () { txt = Object.assign({}, TXT_DEFAULT); applyText(); });
@@ -961,6 +963,21 @@
       var b = this; b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy text'; }, 1500);
     });
     applyText();
+
+    // Shrink the hero text box to its longest line, so the crop marks sit close to the text
+    function hugText() {
+      var box = document.querySelector('.hd .d-copy'); if (!box || !box.offsetParent) return;
+      box.style.width = '';
+      if (!root.getAttribute('data-crop') || root.getAttribute('data-crop').indexOf('text') < 0 || matchMedia('(max-width: 1000px)').matches) return;
+      var left = box.getBoundingClientRect().left, cs = getComputedStyle(box), max = 0;
+      [].forEach.call(box.children, function (el) {
+        var rg = document.createRange(); rg.selectNodeContents(el);
+        [].forEach.call(rg.getClientRects(), function (rc) { max = Math.max(max, rc.right - left); });
+      });
+      if (max) box.style.width = Math.ceil(max + parseFloat(cs.paddingRight)) + 'px';
+    }
+    addEventListener('resize', hugText);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(hugText, 50); });
 
     // Fit each headline to its space
     var FIT = { a: 0.78, b: 0.56, c: 0.5 };
