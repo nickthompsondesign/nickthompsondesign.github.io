@@ -346,6 +346,10 @@
     .big { margin: 0; max-width: 18ch; font: var(--head-w) clamp(44px, 6.4vw, 104px)/.98 var(--head); letter-spacing: var(--head-track); text-wrap: balance; }
     .sec-lede { margin: 0; max-width: 52ch; font-size: 19px; line-height: 1.6; color: var(--muted); }
 
+    /* statement: full-width white band straight after the hero */
+    .statement { background: var(--head-bg); box-shadow: 0 0 0 100vmax var(--head-bg); clip-path: inset(0 -100vmax); }
+    .statement + .sec { border-top: 0; }
+    html[data-texture] .statement::before { opacity: calc(var(--tex, .16) * 1.1) !important; }
     /* 2. categories */
     .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); }
     .cat { display: grid; gap: 16px; align-content: start; }
@@ -783,6 +787,12 @@
       </div>
     </section>
 
+    <section class="sec statement" aria-labelledby="s-statement">
+      <h2 id="s-statement" class="big">Connecting art lovers and artists from Sussex <em>and beyond</em></h2>
+      <p class="sec-lede">Artologie is a working studio and gallery on Cuckfield High Street, opened in 2017 by artist and curator Wendy Rowark. We&rsquo;re not a white-space gallery: come in to buy, or just to browse.</p>
+      <a class="text-link cap" href="#">About Artologie <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </section>
+
     <section class="sec cats" aria-labelledby="s-cats">
       <div class="sec-head"><h2 id="s-cats" class="h2">Shop by <em>kind of work</em></h2><a class="text-link cap" href="#">Shop everything <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       <div class="cat-grid">
@@ -830,11 +840,6 @@
       <p class="artist-list"><a href="#">Paul Allen</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Jax Art</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Holly Bazett</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Karen Birchwood</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Nichola Campbell</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Colleen Conti</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Laura Darling</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Grant Dejonge</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Rebecca Herrington</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Jill Iliffe</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Moira McNair</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Naomi Munuo</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Wendy Rowark</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Flo Snook</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Tipperleyhill</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Ruth Waters</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Caroline Wright</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Clair Ballantyne</a>&nbsp;<span class="dot" aria-hidden="true">&middot;</span> <a href="#">Claire Gill</a></p>
     </section>
 
-    <section class="sec statement" aria-labelledby="s-statement">
-      <h2 id="s-statement" class="big">Connecting art lovers and artists from Sussex <em>and beyond</em></h2>
-      <p class="sec-lede">Artologie is a working studio and gallery on Cuckfield High Street, opened in 2017 by artist and curator Wendy Rowark. We&rsquo;re not a white-space gallery: come in to buy, or just to browse.</p>
-      <a class="text-link cap" href="#">About Artologie <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </section>
 
     <section class="sec visit" id="visit" aria-labelledby="s-visit">
       <div class="visit-copy">
