@@ -100,7 +100,7 @@
 
 
     /* Hero carousel: white cards drifting left to right across the blue, in front of the big word */
-    .hero-car { position: absolute; z-index: 3; left: 50%; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 calc(var(--pad) * 1.5) 0 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); }
+    .hero-car { position: absolute; z-index: 3; left: calc(50% + .5px); right: calc(var(--pad) + 1px); top: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 26px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); mask-image: linear-gradient(transparent 0, transparent var(--hl-top, 104px), #000 var(--hl-top, 104px)); }
     .hc-track { display: flex; flex-direction: column; gap: 28px; animation: up var(--dur, 64s) linear infinite; }
     .hc-track.t1 { align-items: flex-end; }
     .hc-track.t2 { align-items: flex-start; --dur: 52s; margin-top: 26vh; }
@@ -287,7 +287,7 @@
       .top, .bar { grid-template-columns: 1fr auto; padding-left: var(--pad); padding-right: var(--pad); }
       .hero { height: auto; min-height: 640px; }
       .hero { display: flex; flex-direction: column; padding-bottom: 32vw; }
-      .hero-car { position: relative; left: auto; right: auto; top: auto; bottom: auto; order: 2; height: 120vw; flex: none; margin-top: 30px; padding: 0 var(--pad); gap: 14px; -webkit-mask-image: none; mask-image: none; }
+      .hero-car { position: relative; left: auto; right: auto; top: auto; bottom: auto; order: 2; height: 120vw; flex: none; margin: 30px calc(var(--pad) + 1px) 0; padding: 0 12px; gap: 14px; -webkit-mask-image: none; mask-image: none; }
       .hc-track { gap: 14px; } .hc-track.t2 { margin-top: 30vw; }
       html[data-car="row"] .hero-car { top: auto; translate: none; height: 100vw; }
       html[data-car="rows"] .hero-car { top: auto; height: 120vw; padding: 0; gap: 14px; }
