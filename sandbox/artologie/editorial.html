@@ -314,7 +314,15 @@
     .quote::before { content: ""; position: absolute; inset: 0 var(--pad); pointer-events: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
     .quote blockquote { margin: 0 auto; }
     .quote blockquote p { max-width: 13ch; margin: 0 auto; text-wrap: balance; }
-    .quote p { font: 400 clamp(44px, 6vw, 96px)/1.02 var(--serif); letter-spacing: -.02em; }
+    .quote blockquote p { font: 400 clamp(44px, 6vw, 96px)/1.02 var(--serif); letter-spacing: -.02em; }
+    /* Sign-up sits on the page grid: heading in the left column, text and form in the right */
+    .quote { text-align: left; padding-left: calc(var(--pad) * 1.5); padding-right: calc(var(--pad) * 1.5); }
+    .quote::before { background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat; }
+    .signup { max-width: none; margin: 0; grid-template-columns: 1fr 1fr; grid-template-areas: "h p" "h f"; column-gap: calc(var(--pad) * 2); row-gap: 26px; align-items: start; }
+    .su-h { grid-area: h; max-width: 11ch; }
+    .su-p { grid-area: p; }
+    .su-form { grid-area: f; }
+    .su-row { max-width: 100%; }
     .quote footer { margin-top: 26px; font: 500 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--slate); }
 
     /* New in */
@@ -484,7 +492,11 @@
       .assure { grid-template-columns: 1fr; gap: 18px; }
       .wendy { grid-template-columns: 1fr; row-gap: 36px; padding-left: var(--pad); padding-right: var(--pad); }
       .wendy::after { background: none; inset: 0 calc(var(--pad) / 2); }
-      .quote p { font-size: 40px; }
+      .quote blockquote p { font-size: 40px; }
+      .signup { grid-template-columns: 1fr; grid-template-areas: "h" "p" "f"; }
+      .quote::before { background: none; }
+      .su-row input { flex: none; }
+      .su-row button { width: 100%; }
       .k-intro { justify-self: start; }
       .k-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
       .k-name { font-size: 21px; }
