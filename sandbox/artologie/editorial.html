@@ -374,11 +374,11 @@
     .kinds .sign p { font: 400 clamp(22px, 2.05vw, 32px)/1.18 var(--serif); text-indent: 2.2em; }
 
     /* About */
-    .about .left { display: grid; gap: 30px; align-content: start; }
+    .about .left { display: grid; gap: 30px; align-content: center; align-self: center; }
     .about .left .small { max-width: 50ch; font-size: var(--body); }
     .about .left .lead { max-width: 30ch; }
     .about .left .lead .cap { font-size: 12px; color: var(--slate); margin-right: 3em; letter-spacing: .02em; text-transform: none; }
-    .about .right { display: grid; grid-template-columns: 1fr 1.65fr; gap: 0 24px; align-content: start; padding-top: clamp(0px, 4vw, 60px); }
+    .about .right { display: grid; grid-template-columns: 1fr 1.65fr; gap: 0 24px; align-content: start; align-self: center; }
     .about figure { grid-column: 1 / -1; margin: 0 0 30px; overflow: hidden; }
     .about figure img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; transition: transform 1.4s var(--ease); }
     .about figure:hover img { transform: scale(1.03); }
@@ -434,6 +434,8 @@
     @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
 
 
+    /* Style panel (sandbox tool, not part of the design): hidden now the direction is set */
+    .sp-btn, .sp { display: none !important; }
     /* Style panel (sandbox tool, not part of the design) */
     .sp-btn { position: fixed; right: 20px; bottom: 20px; z-index: 80; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #1D1C24; color: #fff; font: 500 14px system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
     .sp { position: fixed; right: 20px; bottom: 76px; z-index: 80; width: 290px; max-height: calc(100vh - 100px); overflow: auto; padding: 18px; background: #fff; color: #1D1C24; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.22); font: 400 13px/1.4 system-ui, sans-serif; display: grid; gap: 14px; }
