@@ -280,6 +280,13 @@
     .nf-by { font-size: 14px; color: var(--slate); }
     .nf-pr { margin-top: 10px; font: 400 clamp(24px, 1.9vw, 30px)/1 var(--serif); }
     .nf-go { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font: 400 20px/1 var(--serif); }
+    /* Featured work stacks like the other cards: picture on top, details below */
+    .nfeat.nfeat { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 12px 12px 16px; }
+    .nfeat.nfeat .n-art { min-height: 0; height: 100%; aspect-ratio: auto; margin-bottom: 14px; }
+    .nfeat.nfeat .nf-body { justify-content: flex-start; gap: 4px; padding: 0; }
+    .nfeat.nfeat .nf-t { font-size: clamp(26px, 2.1vw, 34px); }
+    .nfeat.nfeat .nf-pr { margin-top: 10px; }
+    .nfeat.nfeat .nf-go { margin-top: 14px; padding-top: 14px; }
     .ncard { display: grid; grid-template-rows: auto auto auto 1fr; padding: 12px 12px 16px; background: var(--white); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
     .n-art { display: grid; place-items: center; aspect-ratio: 5 / 4; padding: 12px; margin-bottom: 14px; background: var(--paper); overflow: hidden; }
     .n-art img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 10px 18px -10px rgba(0,0,0,.35); transition: transform 1s var(--ease); }
