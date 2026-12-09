@@ -318,9 +318,12 @@
     .quote blockquote p { font: 400 clamp(44px, 6vw, 96px)/1.02 var(--serif); letter-spacing: -.02em; }
     /* Sign-up sits on the page grid: heading in the left column, text and form in the right */
     .quote { text-align: left; padding-left: calc(var(--pad) * 1.5); padding-right: calc(var(--pad) * 1.5); }
-    .quote::before { background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat; }
-    .signup { max-width: none; margin: 0; grid-template-columns: 1fr 1fr; grid-template-areas: "h p" "h f"; column-gap: calc(var(--pad) * 2); row-gap: 26px; align-items: start; }
-    .su-h { grid-area: h; max-width: 11ch; }
+    .quote::before { background: none; }
+    .signup { max-width: 620px; margin: 0 auto; grid-template-columns: 1fr; grid-template-areas: "h" "p" "f"; row-gap: 22px; justify-items: center; text-align: center; }
+    .su-h { grid-area: h; max-width: 14ch; }
+    .su-form { width: 100%; }
+    .su-form label { text-align: center; }
+    .su-ok { text-align: center; }
     .su-p { grid-area: p; }
     .su-form { grid-area: f; }
     .su-row { max-width: 100%; }
@@ -358,6 +361,13 @@
     .peek { position: absolute; z-index: 1; bottom: 40%; width: clamp(160px, 15vw, 230px); left: 0; translate: calc(var(--px, 0px) - 50%) 8px; scale: .97; pointer-events: none; opacity: 0; transition: opacity .2s ease, translate .25s var(--ease), scale .25s var(--ease); }
     .peek.on { translate: calc(var(--px, 0px) - 50%) 0; scale: 1; }
     .peek.on { opacity: 1; }
+    /* Artist index: names read left to right in four columns; their work follows the cursor */
+    .names.names { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); grid-auto-flow: column; column-gap: 22px; align-items: stretch; justify-content: initial; height: auto; margin: 0; padding: 0 0 clamp(56px, 6vw, 96px); overflow: visible; }
+    .names.names a { writing-mode: horizontal-tb; rotate: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 13px; border-bottom: 1px solid var(--line); font: 400 clamp(19px, 1.5vw, 24px)/1.2 var(--serif); letter-spacing: -.005em; white-space: nowrap; }
+    .names.names a::after { content: "\2192"; display: inline; width: auto; height: auto; margin: 0; background: none; border-radius: 0; font: 400 16px/1 var(--sans); opacity: 0; translate: -6px 0; transition: opacity .15s ease, translate .2s var(--ease); }
+    .names.names a:hover::after, .names.names a.on::after { opacity: .7; translate: 0 0; }
+    .names .peek { position: absolute; z-index: 5; top: 0; left: 0; bottom: auto; translate: calc(var(--mx, 0px) + 28px) calc(var(--my, 0px) - 50%); scale: .96; transition: opacity .2s ease, scale .25s var(--ease), translate .12s linear; }
+    .names .peek.on { translate: calc(var(--mx, 0px) + 28px) calc(var(--my, 0px) - 50%); scale: 1; }
     .peek img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: 0 20px 40px -18px var(--shadow); }
     .peek span { display: block; margin-top: 8px; font-size: 12px; color: var(--slate); }
 
@@ -478,8 +488,9 @@
       .grid, .kinds, .foot { grid-template-columns: 1fr; padding-left: var(--pad); padding-right: var(--pad); row-gap: 36px; }
       .grid::before { inset: 0 calc(var(--pad) / 2); background: none; }
       .row-wrap { margin-right: calc(var(--pad) * -1); }
-      .names { height: 300px; overflow-x: auto; justify-content: flex-start; gap: 18px; margin: 0; scrollbar-width: none; }
-      .names a { font-size: 26px; }
+      .names.names { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(11, auto); column-gap: 16px; }
+      .names.names a { font-size: 19px; white-space: normal; }
+      .names.names a::after { content: none; }
       .peek { display: none; }
       .artists .right { justify-self: start; }
       .kinds { min-height: 0; padding-bottom: 48px; }
@@ -671,7 +682,7 @@
 
     <section class="grid artists" id="artists" aria-labelledby="h-artists">
       <h2 class="h-big rv" id="h-artists">Artists.</h2>
-      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over or tap a name to see a piece of their work.</p>
+      <p class="right lead indent just rv">Twenty-two painters, most of them working in Sussex, plus the potters, silversmiths and printmakers on the shelves. Hover over a name to see a piece of their work.</p>
       <div class="names rv" role="group" aria-label="Artists">
         <a href="#">Paul Allen</a><a href="#">Clair Ballantyne</a><a href="#">Holly Bazett</a><a href="#">Karen Birchwood</a><a href="#">Nichola Campbell</a><a href="#">Colleen Conti</a><a href="#">Laura Darling</a><a href="#">Grant Dejonge</a><a href="#">Jessica Ford</a><a href="#">Claire Gill</a><a href="#">Rebecca Herrington</a><a href="#">Jill Iliffe</a><a href="#">Carol Lawson</a><a href="#">Jax Martin-Betts</a><a href="#">Moira McNair</a><a href="#">Naomi Munuo</a><a href="#">Wendy Rowark</a><a href="#">Flo Snook</a><a href="#">Zed Talijan</a><a href="#">Tipperleyhill</a><a href="#">Ruth Waters</a><a href="#">Caroline Wright</a>
         <div class="peek" aria-hidden="true"><img alt="" src="https://irp.cdn-website.com/ed2104b2/dms3rep/multi/opt/WR+Twells+-+3+%281%29-1920w.jpeg" loading="lazy" referrerpolicy="no-referrer"><span></span></div>
@@ -939,12 +950,18 @@
         img.src = w[0]; cap.textContent = w[1] + ' · ' + a.textContent;
         var r = a.getBoundingClientRect(), br = box.getBoundingClientRect();
         peek.style.setProperty('--px', (r.left + r.width / 2 - br.left) + 'px');
+        if (!peek.dataset.mouse) { peek.style.setProperty('--mx', (r.right - br.left - 40) + 'px'); peek.style.setProperty('--my', (r.top + r.height / 2 - br.top) + 'px'); }
         peek.classList.add('on');
       }
       names.forEach(function (a) {
         if (WORK[a.textContent]) a.classList.add('has');
         a.addEventListener('mouseenter', function () { show(a); });
         a.addEventListener('focus', function () { show(a); });
+      });
+      box.addEventListener('mousemove', function (e) {
+        var br = box.getBoundingClientRect(), x = e.clientX - br.left, y = e.clientY - br.top, w = peek.offsetWidth || 220;
+        if (x + 28 + w > br.width) x = x - w - 56;
+        peek.dataset.mouse = '1'; peek.style.setProperty('--mx', x + 'px'); peek.style.setProperty('--my', y + 'px');
       });
       box.addEventListener('mouseleave', function () { names.forEach(function (n) { n.classList.remove('on'); }); peek.classList.remove('on'); });
     })();
