@@ -383,6 +383,12 @@
     .cs .cs-before .cs-frame { height: min(560px, 62vh); overflow-y: auto; }
     .cs .cs-before .cs-phone { aspect-ratio: auto; }
     @media (max-width: 800px) { .cs .cs-before { grid-template-columns: 1fr; } .cs .cs-before .cs-phone { max-width: 300px; margin: 0 auto; width: 100%; } }
+    /* Before labels above the original screenshots */
+    .cs-before-item { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+    .cs-before-item > .cs-frame { width: 100%; }
+    .cs-before-label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #1b1430; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2; }
+    .cs-before-label span { font-weight: 500; opacity: 0.8; letter-spacing: 0.08em; }
+    @media (max-width: 800px) { .cs-before-item--phone { align-items: center; } }
     /* Research: audit list numbered to match the image, image height follows the text */
     .rf-audit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .rf-audit-list li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; font-size: 14.5px; line-height: 1.55; color: rgba(0,0,0,.75); }
@@ -530,10 +536,16 @@
 
       <div class="cs-media scroll-reveal">
         <div class="cs-before">
-          <div class="cs-frame" tabindex="0" aria-label="Original form on desktop, scroll to see the full page"><img src="/img/portfolio/treasured-possession/tp-before-desktop.jpg" alt="The original quote form on desktop: order type, dress information, additional items, Express, two date fields and a Calculate Order button at the bottom, with an empty Your Order panel on the right" loading="lazy"></div>
-          <div class="cs-frame cs-phone" tabindex="0" aria-label="Original form on mobile, scroll to see the full page"><img src="/img/portfolio/treasured-possession/tp-before-mobile.jpg" alt="The original quote form on mobile, where the Your Order panel and reviews only appear below the Calculate Order button" loading="lazy"></div>
+          <div class="cs-before-item">
+            <span class="cs-before-label">Before <span>Desktop</span></span>
+            <div class="cs-frame" tabindex="0" aria-label="Before: original form on desktop, scroll to see the full page"><img src="/img/portfolio/treasured-possession/tp-before-desktop.jpg" alt="The original quote form on desktop: order type, dress information, additional items, Express, two date fields and a Calculate Order button at the bottom, with an empty Your Order panel on the right" loading="lazy"></div>
+          </div>
+          <div class="cs-before-item cs-before-item--phone">
+            <span class="cs-before-label">Before <span>Mobile</span></span>
+            <div class="cs-frame cs-phone" tabindex="0" aria-label="Before: original form on mobile, scroll to see the full page"><img src="/img/portfolio/treasured-possession/tp-before-mobile.jpg" alt="The original quote form on mobile, where the Your Order panel and reviews only appear below the Calculate Order button" loading="lazy"></div>
+          </div>
         </div>
-        <p class="cs-caption">The original form on desktop and mobile. Scroll each one to see the full page.</p>
+        <p class="cs-caption">Before the redesign: the original form on desktop and mobile. Scroll each one to see the full page.</p>
       </div>
 
 
@@ -743,11 +755,6 @@
 
       <div class="cs-media cs-final scroll-reveal">
         <div class="masonry-grid" style="margin:0">
-          <div class="cs-tilegrid cs-tilegrid--2">
-            <button class="tile" type="button" data-type="image" data-src="/img/portfolio/treasured-possession/tp-before-desktop-viewport.jpg" data-label="Before: the original form"><img src="/img/portfolio/treasured-possession/tp-before-desktop-viewport.jpg" alt="The original quote form with no price until the basket" loading="lazy" style="object-position:top left"><div class="tile-hover-overlay"></div><div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="tile-caption"><p class="tile-caption-title">Before: the original form</p><span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span></div></button>
-            <button class="tile" type="button" data-type="image" data-src="/img/portfolio/treasured-possession/tp-after-step1.jpg" data-label="After: the new first step"><img src="/img/portfolio/treasured-possession/tp-after-step1.jpg" alt="The new first step with three priced choices and a quote panel" loading="lazy" style="object-position:top"><div class="tile-hover-overlay"></div><div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="tile-caption"><p class="tile-caption-title">After: the new first step</p><span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span></div></button>
-          </div>
-          <p class="cs-caption">Before and after: the first thing a customer sees.</p>
           <div class="cs-tilegrid cs-tilegrid--3">
             <button class="tile" type="button" data-type="image" data-src="/img/portfolio/treasured-possession/tp-after-step1.jpg" data-label="1. What service?"><img src="/img/portfolio/treasured-possession/tp-after-step1.jpg" alt="The first step with three priced choices and a quote panel" loading="lazy" style="object-position:top"><div class="tile-hover-overlay"></div><div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="tile-caption"><p class="tile-caption-title">1. What service?</p><span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span></div></button>
             <button class="tile" type="button" data-type="image" data-src="/img/portfolio/treasured-possession/tp-final-dress.jpg" data-label="2. Dress details"><img src="/img/portfolio/treasured-possession/tp-final-dress.jpg" alt="Dress style, dress value and optional details in three labelled cards, with the quote panel" loading="lazy" style="object-position:top"><div class="tile-hover-overlay"></div><div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="tile-caption"><p class="tile-caption-title">2. Dress details</p><span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span></div></button>
