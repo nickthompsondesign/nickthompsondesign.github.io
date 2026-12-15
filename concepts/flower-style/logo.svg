@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flower Style · Manchester logo. Live text in Cofo Raffine (Adobe Fonts): activate it in Creative Cloud, then outline in Illustrator (Type > Create Outlines). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <title>Flower Style Manchester</title>
+  <text x="400" y="168" text-anchor="middle" font-family="CofoRaffine-Regular, 'Cofo Raffine', cofo-raffine, serif" font-size="156" letter-spacing="-1.56" fill="#9B3B57">Flower Style</text>
+  <text x="400" y="262" text-anchor="middle" font-family="CofoRaffine-Regular, 'Cofo Raffine', cofo-raffine, serif" font-size="74" letter-spacing="8.14" fill="#3B1D26">– MANCHESTER –</text>
+</svg>
