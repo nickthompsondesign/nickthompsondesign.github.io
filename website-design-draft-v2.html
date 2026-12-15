@@ -188,7 +188,7 @@
 
     .cs-badge { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 5px 11px; border-radius: 999px; background: #fdf0d5; color: #7a4b00; font-family: var(--font-body); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.2; position: relative; top: -3px; }
 
-    .cs-group-head { max-width: 1200px; margin: 0 auto 28px auto; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+    .project-body.cs-group-head { margin-bottom: 32px; }
     .cs-group-head h2 { font-family: var(--font-heading); font-size: clamp(28px, 4vw, 44px); color: var(--ink); letter-spacing: var(--tracking-tight); margin: 8px 0 0 0; line-height: 1.15; }
     .cs-group-head p { margin: 0; max-width: 460px; font-size: 15px; line-height: 1.65; color: rgba(0,0,0,0.6); }
 
@@ -206,11 +206,13 @@
     .cs-card-meta { margin-top: auto; font-size: 12px; color: var(--muted-ink); }
 
     /* Concept templates band */
-    .cs-concepts { position: relative; z-index: 10; background: linear-gradient(135deg, #0c0930 0%, #1b0f4a 55%, #0a0f35 100%); color: #fff; padding: clamp(80px, 9vw, 130px) 0; overflow: hidden; }
+    html { overflow-x: clip; }
+    .cs-concepts { width: 100vw; margin: 90px 0 90px calc(50% - 50vw); background: linear-gradient(135deg, #0c0930 0%, #1b0f4a 55%, #0a0f35 100%); color: #fff; padding: clamp(80px, 9vw, 130px) 0; overflow: hidden; }
     .cs-concepts::before { content: ''; position: absolute; width: 560px; height: 560px; right: -140px; top: -180px; border-radius: 50%; background: rgba(220,38,170,0.24); filter: blur(120px); pointer-events: none; }
     .cs-concepts::after { content: ''; position: absolute; width: 520px; height: 520px; left: -200px; bottom: -220px; border-radius: 50%; background: rgba(80,60,255,0.28); filter: blur(120px); pointer-events: none; }
-    .cs-concepts .cs-group-head h2 { color: #fff; }
-    .cs-concepts .cs-group-head p { color: rgba(255,255,255,0.72); }
+    .cs-concepts-inner { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+    .cs-concepts .project-body h2 { color: #fff; }
+    .cs-concepts .project-body p { color: rgba(255,255,255,0.72); }
     .cs-concepts .cs-eyebrow { color: var(--accent-on-dark); }
     .cs-cgrid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; max-width: 1200px; margin: 0 auto; }
     .cs-ccard { display: flex; flex-direction: column; }
@@ -282,7 +284,7 @@
         <div class="cs-meta-top">
           <div class="meta-col">
             <h4>Overview</h4>
-            <p>My work spans everything from e-commerce sites to more complex, content-heavy builds, always tailored to the needs of each client and their audience. Below is a selection of websites I have designed and developed entirely from scratch, followed by a range of concept templates.</p>
+            <p>My work spans everything from e-commerce sites to more complex, content-heavy builds, always tailored to the needs of each client and their audience. Below is a selection of websites I have designed and developed entirely from scratch, alongside a range of homepage concepts.</p>
           </div>
           <div class="meta-col meta-col--role">
             <h4>Technical Note</h4>
@@ -295,19 +297,11 @@
           <div><dt>Services</dt><dd>Design, build &amp; branding</dd></div>
           <div><dt>Featured</dt><dd>12 client sites, 4 concepts</dd></div>
         </dl>
-        <nav class="cs-jump" aria-label="Jump to section">
-          <a href="#featured">Featured builds <span>2</span></a>
-          <a href="#client-sites">Client websites <span>10</span></a>
-          <a href="#concepts">Concept templates <span>4</span></a>
-        </nav>
       </div>
 
-      <div id="featured" class="cs-group-head" style="margin-top: 20px;">
-        <div><span class="cs-eyebrow">Featured builds</span><h2>Recent client websites</h2></div>
-      </div>
       <!-- Alpha Hospital Group -->
       <article class="project-body" id="ahg">
-        <span class="cs-eyebrow scroll-reveal">Healthcare · WordPress · Bricks Builder</span>
+        <span class="cs-eyebrow scroll-reveal">Healthcare <span class="sep" aria-hidden="true"></span> WordPress <span class="sep" aria-hidden="true"></span> Bricks Builder</span>
         <h2 class="scroll-reveal">Alpha Hospital Group</h2>
         <p class="scroll-reveal sr-d2">A premium, reassuring website for a specialist hospital group bringing surgical, non-surgical, fertility, mental health and diagnostic care together under one brand. I designed the site in Figma and established its design system, from the component library to the fonts and colour palette, then built it in Bricks. Using AI to help create 50+ service pages, I turned a large treatment offering into a site patients can explore with confidence on the way to booking a consultation.</p>
       </article>
@@ -336,7 +330,7 @@
       <div class="divider"></div>
       <!-- B-Direct -->
       <article class="project-body" id="b-direct">
-        <span class="cs-eyebrow scroll-reveal">Insurance · WordPress · Bricks Builder</span>
+        <span class="cs-eyebrow scroll-reveal">Insurance <span class="sep" aria-hidden="true"></span> WordPress <span class="sep" aria-hidden="true"></span> Bricks Builder</span>
         <h2 class="scroll-reveal">B-Direct</h2>
         <p class="scroll-reveal sr-d2">A complete rebuild in WordPress for a long-established commercial insurance broker. I established a new design system, from the component library to the fonts and colour palette, organised seven specialist insurance lines into a clear, easy-to-browse journey, and kept a free quote one click away throughout — turning the site into a much stronger lead generation tool.</p>
       </article>
@@ -363,15 +357,14 @@
         </div>
       </div>
       <div class="divider"></div>
-
-      <div id="client-sites" class="cs-group-head">
-        <div><span class="cs-eyebrow">Client websites</span><h2>More sites I've designed and built</h2></div>
-        <p>Select a preview to watch it in full. Where there's a mobile view, use the arrows in the viewer to see it.</p>
-      </div>
-      <div class="cs-grid">
-        <article class="cs-card scroll-reveal sr-d1">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/NFS-Desktop.mp4" data-label="Nationwide Fire &amp;amp; Security — desktop">
+      <!-- Nationwide Fire &amp; Security -->
+      <article class="project-body" id="nfs">
+        <span class="cs-eyebrow scroll-reveal">Fire &amp; Security <span class="sep" aria-hidden="true"></span> WordPress <span class="sep" aria-hidden="true"></span> Bricks Builder</span>
+        <h2 class="scroll-reveal">Nationwide Fire &amp; Security</h2>
+        <p class="scroll-reveal sr-d2">A new website for a national fire and security provider, built in Bricks. Their globe icon anchors the hero, with soft fade transitions instead of blocky layouts, leading visitors through compliance services such as Martyn's Law lockdown.</p>
+      </article>
+      <div class="masonry-grid scroll-reveal sr-d2">
+        <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/NFS-Desktop.mp4" data-label="Nationwide Fire &amp;amp; Security — desktop">
             <img src="/img/portfolio/websites/NFS-Mockup-Desktop.webp" alt="Nationwide Fire &amp;amp; Security homepage, desktop view" loading="lazy" decoding="async">
             <div class="tile-hover-overlay"></div>
             <div class="tile-play-roundel"><i class="icon-play"></i></div>
@@ -380,15 +373,137 @@
               <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
             </div>
           </button>
+      </div>
+      <div class="divider"></div>
+      <!-- JL Dental Care -->
+      <article class="project-body" id="jl-dental">
+        <span class="cs-eyebrow scroll-reveal">Healthcare <span class="sep" aria-hidden="true"></span> WordPress <span class="sep" aria-hidden="true"></span> Branding</span>
+        <h2 class="scroll-reveal">JL Dental Care</h2>
+        <p class="scroll-reveal sr-d2">A calm, welcoming website for a dental practice that feels reassuring rather than clinical. I refined the logo and colour palette, then designed the site so patients can quickly find treatments, see the team and book an appointment.</p>
+      </article>
+      <div class="masonry-grid scroll-reveal sr-d2">
+        <div class="device-row">
+          <button class="tile tile--desktop" type="button" data-type="video" data-src="/img/portfolio/websites/JL-Dental-Care-Desktop.mp4" data-label="JL Dental Care — desktop">
+            <img src="/img/portfolio/websites/JL-Dental-Care-Desktop-Mockup.webp" alt="JL Dental Care homepage, desktop view" loading="lazy" decoding="async">
+            <div class="tile-hover-overlay"></div>
+            <div class="tile-play-roundel"><i class="icon-play"></i></div>
+            <div class="tile-caption">
+              <h4 class="tile-caption-title">JL Dental Care</h4>
+              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+          </button>
+          <button class="tile tile--mobile" type="button" data-type="image" data-src="/img/portfolio/websites/JL-Dental-Care-Mobile-Mockup.webp" data-label="JL Dental Care — mobile">
+            <img src="/img/portfolio/websites/JL-Dental-Care-Mobile-Mockup.webp" alt="JL Dental Care, mobile view" loading="lazy" decoding="async">
+            <div class="tile-hover-overlay"></div>
+            <div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="tile-caption">
+              <h4 class="tile-caption-title">JL Dental Care</h4>
+              <span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div class="cs-concepts">
+        <div class="cs-concepts-inner">
+          <article class="project-body cs-group-head" id="concepts">
+            <span class="cs-eyebrow scroll-reveal">Concept templates</span>
+            <h2 class="scroll-reveal">Homepage concepts for different sectors</h2>
+            <p class="scroll-reveal sr-d2">A range of homepage templates I designed and built as starting points for new client sites. Each one is a working page you can open and scroll.</p>
+          </article>
+          <div class="cs-cgrid">
+        <article class="cs-ccard scroll-reveal sr-d1">
+          <div class="masonry-grid cs-card-media">
+          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Artologie-Desktop.mp4" data-label="Artologie — concept homepage">
+            <img src="/img/portfolio/websites/Artologie-Mockup-Desktop.webp" alt="Artologie concept homepage, desktop view" loading="lazy" decoding="async">
+            <div class="tile-hover-overlay"></div>
+            <div class="tile-play-roundel"><i class="icon-play"></i></div>
+            <div class="tile-caption">
+              <h4 class="tile-caption-title">Artologie</h4>
+              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+          </button>
           </div>
-          <div class="cs-card-body">
-            <span class="cs-eyebrow">Fire &amp; Security · WordPress · Bricks</span>
-            <h3>Nationwide Fire &amp; Security</h3>
-            <p>A new website for a national fire and security provider, built in Bricks. Their globe icon anchors the hero, with soft fade transitions instead of blocky layouts, leading visitors to services such as Martyn's Law lockdown.</p>
-            <span class="cs-card-meta">Desktop video</span>
+          <div class="cs-ccard-body">
+            <span class="cs-ccard-tag">Gallery &amp; retail</span>
+            <h3>Artologie</h3>
+            <p>An independent gallery and studio in Cuckfield. A slowly moving wall of framed works sits beside the headline, with a colour switcher so the client can try different palettes live.</p>
+            <ul class="cs-ccard-points"><li>Animated gallery wall</li><li>Colour switcher</li><li>Shop-ready</li></ul>
+            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/artologie/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
           </div>
         </article>
-        <article class="cs-card scroll-reveal sr-d2">
+        <article class="cs-ccard scroll-reveal sr-d2">
+          <div class="masonry-grid cs-card-media">
+          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Flower-Style-Desktop.mp4" data-label="Flower Style — concept homepage">
+            <img src="/img/portfolio/websites/Flower-Style-Mockup-Desktop.webp" alt="Flower Style concept homepage, desktop view" loading="lazy" decoding="async">
+            <div class="tile-hover-overlay"></div>
+            <div class="tile-play-roundel"><i class="icon-play"></i></div>
+            <div class="tile-caption">
+              <h4 class="tile-caption-title">Flower Style</h4>
+              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+          </button>
+          </div>
+          <div class="cs-ccard-body">
+            <span class="cs-ccard-tag">Florist · E-commerce</span>
+            <h3>Flower Style</h3>
+            <p>A soft, romantic shopfront for a Manchester florist. Expressive serif type, a hand-tied bouquet hero and delivery promises up front lead straight into the shop.</p>
+            <ul class="cs-ccard-points"><li>Expressive type</li><li>Product carousel</li><li>Delivery promises</li></ul>
+            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/flower-style/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
+          </div>
+        </article>
+        <article class="cs-ccard scroll-reveal sr-d1">
+          <div class="masonry-grid cs-card-media">
+          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Wallace-School-Desktop.mp4" data-label="Wallace School of Transport — concept homepage">
+            <img src="/img/portfolio/websites/Wallace-School-Mockup-Desktop.webp" alt="Wallace School of Transport concept homepage, desktop view" loading="lazy" decoding="async">
+            <div class="tile-hover-overlay"></div>
+            <div class="tile-play-roundel"><i class="icon-play"></i></div>
+            <div class="tile-caption">
+              <h4 class="tile-caption-title">Wallace School of Transport</h4>
+              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+          </button>
+          </div>
+          <div class="cs-ccard-body">
+            <span class="cs-ccard-tag">Driver training</span>
+            <h3>Wallace School of Transport</h3>
+            <p>A bold, high-contrast homepage for a London HGV and LGV training school, using the navy and red of their fleet livery. A video hero and a straight route to the right course suit career-changers browsing on their phones.</p>
+            <ul class="cs-ccard-points"><li>Video hero</li><li>Course finder</li><li>Mobile-first</li></ul>
+            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/wallace-school/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
+          </div>
+        </article>
+        <article class="cs-ccard scroll-reveal sr-d2">
+          <div class="masonry-grid cs-card-media">
+          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Hallam-Solicitors-Desktop.mp4" data-label="Hallam Solicitors — concept homepage">
+            <img src="/img/portfolio/websites/Hallam-Solicitors-Mockup-Desktop.webp" alt="Hallam Solicitors concept homepage, desktop view" loading="lazy" decoding="async">
+            <div class="tile-hover-overlay"></div>
+            <div class="tile-play-roundel"><i class="icon-play"></i></div>
+            <div class="tile-caption">
+              <h4 class="tile-caption-title">Hallam Solicitors</h4>
+              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+          </button>
+          </div>
+          <div class="cs-ccard-body">
+            <span class="cs-ccard-tag">Legal</span>
+            <h3>Hallam Solicitors</h3>
+            <p>A warm, plain-English homepage for a high-street law firm in Headingley, Leeds. Duotone photography and an editorial serif feel approachable, with a free phone assessment as the main call to action.</p>
+            <ul class="cs-ccard-points"><li>Duotone imagery</li><li>Clear fees</li><li>Trust signals</li></ul>
+            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/hallam-solicitors/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
+          </div>
+        </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <article class="project-body cs-group-head" id="client-sites">
+        <span class="cs-eyebrow scroll-reveal">Client websites</span>
+        <h2 class="scroll-reveal">More sites I've designed and built</h2>
+        <p class="scroll-reveal sr-d2">Select a preview to watch it in full. Where there's a mobile view, use the arrows in the viewer to see it.</p>
+      </article>
+      <div class="cs-grid">
+        <article class="cs-card scroll-reveal sr-d1">
           <div class="masonry-grid cs-card-media">
           <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Hair-Emporium-Desktop.mp4" data-label="The Hair Emporium — desktop">
             <img src="/img/portfolio/websites/Hair-Emporium-Mockup-Desktop.webp" alt="The Hair Emporium homepage, desktop view" loading="lazy" decoding="async">
@@ -407,35 +522,35 @@
             <span class="cs-card-meta">Desktop video</span>
           </div>
         </article>
-        <article class="cs-card scroll-reveal sr-d3">
+        <article class="cs-card scroll-reveal sr-d2">
           <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/JL-Dental-Care-Desktop.mp4" data-label="JL Dental Care — desktop">
-            <img src="/img/portfolio/websites/JL-Dental-Care-Desktop-Mockup.webp" alt="JL Dental Care homepage, desktop view" loading="lazy" decoding="async">
+          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/OTLowry-Web.mp4" data-label="OT Lowry — desktop">
+            <img src="/img/portfolio/websites/OT-Lowry-Mockup-Desktop.webp" alt="OT Lowry homepage, desktop view" loading="lazy" decoding="async">
             <div class="tile-hover-overlay"></div>
             <div class="tile-play-roundel"><i class="icon-play"></i></div>
             <div class="tile-caption">
-              <h4 class="tile-caption-title">JL Dental Care</h4>
+              <h4 class="tile-caption-title">OT Lowry</h4>
               <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
             </div>
           </button>
-          <button class="tile cs-tile-hidden" type="button" data-type="image" data-src="/img/portfolio/websites/JL-Dental-Care-Mobile-Mockup.webp" data-label="JL Dental Care — mobile" tabindex="-1" aria-hidden="true">
-            <img src="/img/portfolio/websites/JL-Dental-Care-Mobile-Mockup.webp" alt="JL Dental Care, mobile view" loading="lazy" decoding="async">
+          <button class="tile cs-tile-hidden" type="button" data-type="image" data-src="/img/portfolio/websites/OT-Lowry-Mockup-Mobile.webp" data-label="OT Lowry — mobile" tabindex="-1" aria-hidden="true">
+            <img src="/img/portfolio/websites/OT-Lowry-Mockup-Mobile.webp" alt="OT Lowry, mobile view" loading="lazy" decoding="async">
             <div class="tile-hover-overlay"></div>
             <div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
             <div class="tile-caption">
-              <h4 class="tile-caption-title">JL Dental Care</h4>
+              <h4 class="tile-caption-title">OT Lowry</h4>
               <span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
             </div>
           </button>
           </div>
           <div class="cs-card-body">
-            <span class="cs-eyebrow">Healthcare · WordPress · Branding</span>
-            <h3>JL Dental Care</h3>
-            <p>A calm, welcoming site that feels reassuring rather than clinical. I refined the logo and palette so patients can quickly find treatments and book.</p>
+            <span class="cs-eyebrow">Legal · WordPress · Redesign</span>
+            <h3>OT Lowry</h3>
+            <p>Alongside a full rebrand, a dense, hard-to-navigate site stripped back to clear structure and plain-English explanations.</p>
             <span class="cs-card-meta">Desktop video · Mobile view</span>
           </div>
         </article>
-        <article class="cs-card scroll-reveal sr-d1">
+        <article class="cs-card scroll-reveal sr-d3">
           <div class="masonry-grid cs-card-media">
           <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Oakfield-Web.mp4" data-label="Oakfield Decoration — desktop">
             <img src="/img/portfolio/websites/Oakfield-Decoration-Mockup-Desktop.webp" alt="Oakfield Decoration homepage, desktop view" loading="lazy" decoding="async">
@@ -463,7 +578,7 @@
             <span class="cs-card-meta">Desktop video · Mobile view</span>
           </div>
         </article>
-        <article class="cs-card scroll-reveal sr-d2">
+        <article class="cs-card scroll-reveal sr-d1">
           <div class="masonry-grid cs-card-media">
           <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Tigon.mp4" data-label="Tigon Scaffolding — desktop">
             <img src="/img/portfolio/websites/Tigon-Mockup-Desktop.webp" alt="Tigon Scaffolding homepage, desktop view" loading="lazy" decoding="async">
@@ -488,62 +603,6 @@
             <span class="cs-eyebrow">Redesign · WordPress · Motion</span>
             <h3>Tigon Scaffolding</h3>
             <p>A redesign of a site that had become cluttered and unfocused. Stronger typography, imagery and subtle motion bring personality to the brand.</p>
-            <span class="cs-card-meta">Desktop video · Mobile view</span>
-          </div>
-        </article>
-        <article class="cs-card scroll-reveal sr-d3">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/TomkinsDavis-Web.mp4" data-label="Tomkins Davis — desktop">
-            <img src="/img/portfolio/websites/TomkinsDavis-Mockup-Desktop.webp" alt="Tomkins Davis homepage, desktop view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><i class="icon-play"></i></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">Tomkins Davis</h4>
-              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          <button class="tile cs-tile-hidden" type="button" data-type="image" data-src="/img/portfolio/websites/Tomkins-Davis-Mockup-Mobile.webp" data-label="Tomkins Davis — mobile" tabindex="-1" aria-hidden="true">
-            <img src="/img/portfolio/websites/Tomkins-Davis-Mockup-Mobile.webp" alt="Tomkins Davis, mobile view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">Tomkins Davis</h4>
-              <span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          </div>
-          <div class="cs-card-body">
-            <span class="cs-eyebrow">Estate Agency · WordPress · CRM</span>
-            <h3>Tomkins Davis</h3>
-            <p>A visual overhaul focused on driving valuations, with listings kept current straight from their property CRM.</p>
-            <span class="cs-card-meta">Desktop video · Mobile view</span>
-          </div>
-        </article>
-        <article class="cs-card scroll-reveal sr-d1">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/OTLowry-Web.mp4" data-label="OT Lowry — desktop">
-            <img src="/img/portfolio/websites/OT-Lowry-Mockup-Desktop.webp" alt="OT Lowry homepage, desktop view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><i class="icon-play"></i></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">OT Lowry</h4>
-              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          <button class="tile cs-tile-hidden" type="button" data-type="image" data-src="/img/portfolio/websites/OT-Lowry-Mockup-Mobile.webp" data-label="OT Lowry — mobile" tabindex="-1" aria-hidden="true">
-            <img src="/img/portfolio/websites/OT-Lowry-Mockup-Mobile.webp" alt="OT Lowry, mobile view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">OT Lowry</h4>
-              <span class="tile-caption-cta">View Image <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          </div>
-          <div class="cs-card-body">
-            <span class="cs-eyebrow">Legal · WordPress · Redesign</span>
-            <h3>OT Lowry</h3>
-            <p>Alongside a full rebrand, a dense, hard-to-navigate site stripped back to clear structure and plain-English explanations.</p>
             <span class="cs-card-meta">Desktop video · Mobile view</span>
           </div>
         </article>
@@ -608,99 +667,6 @@
 
     </div>
   </section>
-
-  <!-- CONCEPT TEMPLATES -->
-  <section class="cs-concepts" id="concepts">
-    <div class="content-inner">
-      <div class="cs-group-head">
-        <div><span class="cs-eyebrow">Concept templates</span><h2>Homepage concepts for different sectors</h2></div>
-        <p>A range of homepage templates I designed and built as starting points for new client sites. Each one is a working page you can open and scroll.</p>
-      </div>
-      <div class="cs-cgrid">
-        <article class="cs-ccard scroll-reveal sr-d1">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Wallace-School-Desktop.mp4" data-label="Wallace School of Transport — concept homepage">
-            <img src="/img/portfolio/websites/Wallace-School-Mockup-Desktop.webp" alt="Wallace School of Transport concept homepage, desktop view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><i class="icon-play"></i></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">Wallace School of Transport</h4>
-              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          </div>
-          <div class="cs-ccard-body">
-            <span class="cs-ccard-tag">Driver training</span>
-            <h3>Wallace School of Transport</h3>
-            <p>A bold, high-contrast homepage for a London HGV and LGV training school, using the navy and red of their fleet livery. A video hero and a straight route to the right course suit career-changers browsing on their phones.</p>
-            <ul class="cs-ccard-points"><li>Video hero</li><li>Course finder</li><li>Mobile-first</li></ul>
-            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/wallace-school/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
-          </div>
-        </article>
-        <article class="cs-ccard scroll-reveal sr-d2">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Hallam-Solicitors-Desktop.mp4" data-label="Hallam Solicitors — concept homepage">
-            <img src="/img/portfolio/websites/Hallam-Solicitors-Mockup-Desktop.webp" alt="Hallam Solicitors concept homepage, desktop view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><i class="icon-play"></i></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">Hallam Solicitors</h4>
-              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          </div>
-          <div class="cs-ccard-body">
-            <span class="cs-ccard-tag">Legal</span>
-            <h3>Hallam Solicitors</h3>
-            <p>A warm, plain-English homepage for a high-street law firm in Headingley, Leeds. Duotone photography and an editorial serif feel approachable, with a free phone assessment as the main call to action.</p>
-            <ul class="cs-ccard-points"><li>Duotone imagery</li><li>Clear fees</li><li>Trust signals</li></ul>
-            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/hallam-solicitors/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
-          </div>
-        </article>
-        <article class="cs-ccard scroll-reveal sr-d1">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Artologie-Desktop.mp4" data-label="Artologie — concept homepage">
-            <img src="/img/portfolio/websites/Artologie-Mockup-Desktop.webp" alt="Artologie concept homepage, desktop view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><i class="icon-play"></i></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">Artologie</h4>
-              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          </div>
-          <div class="cs-ccard-body">
-            <span class="cs-ccard-tag">Gallery &amp; retail</span>
-            <h3>Artologie</h3>
-            <p>An independent gallery and studio in Cuckfield. A slowly moving wall of framed works sits beside the headline, with a colour switcher so the client can try different palettes live.</p>
-            <ul class="cs-ccard-points"><li>Animated gallery wall</li><li>Colour switcher</li><li>Shop-ready</li></ul>
-            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/artologie/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
-          </div>
-        </article>
-        <article class="cs-ccard scroll-reveal sr-d2">
-          <div class="masonry-grid cs-card-media">
-          <button class="tile" type="button" data-type="video" data-src="/img/portfolio/websites/Flower-Style-Desktop.mp4" data-label="Flower Style — concept homepage">
-            <img src="/img/portfolio/websites/Flower-Style-Mockup-Desktop.webp" alt="Flower Style concept homepage, desktop view" loading="lazy" decoding="async">
-            <div class="tile-hover-overlay"></div>
-            <div class="tile-play-roundel"><i class="icon-play"></i></div>
-            <div class="tile-caption">
-              <h4 class="tile-caption-title">Flower Style</h4>
-              <span class="tile-caption-cta">View Video <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
-            </div>
-          </button>
-          </div>
-          <div class="cs-ccard-body">
-            <span class="cs-ccard-tag">Florist · E-commerce</span>
-            <h3>Flower Style</h3>
-            <p>A soft, romantic shopfront for a Manchester florist. Expressive serif type, a hand-tied bouquet hero and delivery promises up front lead straight into the shop.</p>
-            <ul class="cs-ccard-points"><li>Expressive type</li><li>Product carousel</li><li>Delivery promises</li></ul>
-            <a class="cs-ccard-link" href="https://infoserve-dev.github.io/sites/flower-style/" target="_blank" rel="noopener">Open live concept <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- Lightbox carousel — shared for the whole page, scoped per-project at click time -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lightbox-backdrop" data-close></div>
