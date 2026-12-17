@@ -1,0 +1,9 @@
+/* Chapter menu over dark sections (Dec 2026).
+   On wide screens the menu sits over the page itself, so its purple text vanishes on the dark
+   bands (.cs-concepts, .cs-quote). menu-fix.js adds .on-dark to each link that is over one. */
+@media (min-width: 1640px) {
+  .cs-chapters a.on-dark { color: rgba(255,255,255,0.75); }
+  @media (hover: hover) and (pointer: fine) { .cs-chapters a.on-dark:hover { background: rgba(255,255,255,0.12); color: #fff; } }
+  .cs-chapters a.on-dark[aria-current="true"] { background: rgba(255,255,255,0.16); color: #fff; }
+  .cs-chapters a.on-dark:focus-visible { outline-color: #c4b5fd; }
+}
