@@ -301,6 +301,10 @@
   @media (prefers-reduced-motion: reduce) { .live-pill .dot, .live-cards .lc, .stages li.now::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .live-cards .lc { transform: rotate(var(--r)); } }
   .menu-list { display: grid; gap: 8px; }
+  .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
+  .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+  .steps { margin: 0 0 8px; padding-left: 24px; display: grid; gap: 12px; font-size: 16px; line-height: 1.45; }
+  .steps svg { width: 20px; height: 20px; vertical-align: -4px; color: var(--accent); }
   .link-btn { background: none; border: 0; color: var(--paper); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 12px; min-height: 44px; }
   .tour-list { display: grid; gap: 8px; }
   .tour-row { display: grid; gap: 2px; text-align: left; width: 100%; padding: 12px 16px; border-radius: 14px; background: var(--surf2); border: 1px solid var(--line); font: inherit; color: inherit; }
@@ -430,6 +434,8 @@ const SUIT_PATH = {
 };
 const suitIcon = s => s.k === "nt" ? '<span class="nt">NT</span>' : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg>`;
 const ICON = {
+  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
   minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>',
@@ -506,6 +512,14 @@ const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
 
 /* ---------- Keep the screen on ---------- */
 let lock = null;
+// Installing: use the browser's own prompt where there is one (Android, desktop Chrome), otherwise show the steps.
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+addEventListener("appinstalled", () => { installEvt = null; if (S.phase === "intro") render(); });
+const installed = () => matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isSafari = () => !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(navigator.userAgent);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 async function lockOn() {
   if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || lock) return;
   try {
@@ -803,7 +817,8 @@ function viewIntro() {
     <div class="go">
       <button class="btn btn-light" data-a="tosetup">Start game</button>
       <button class="btn btn-outline" data-a="sheet" data-v="rules">How to play</button>
-      ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}
+      <div class="links">${installed() ? "" : `<button class="link-btn" data-a="install">${ICON.install}Install the app</button>`}
+        ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}</div>
     </div>
   </section>`;
 }
@@ -1119,6 +1134,20 @@ function viewSheet() {
         <div class="tour-list">${tours.map(x => `<button class="tour-row" data-a="sheet" data-v="tours" data-id="${x.id}">
           <b>${esc(x.name)}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>`;
     }
+  } else if (ui.sheet === "install") {
+    const ios = isIOS();
+    body = `<div class="sheet-head"><h2>Install the app</h2>${close}</div>
+      <p class="hint">Trumps goes on your home screen and opens like an app, without the browser bars.</p>
+      ${ios ? (isSafari() ? `<ol class="steps">
+          <li>Tap the Share button ${ICON.share} at the bottom of Safari.</li>
+          <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+          <li>Tap <b>Add</b>.</li></ol>`
+        : `<ol class="steps"><li>Open this page in <b>Safari</b>.</li>
+          <li>Tap the Share button ${ICON.share}, then <b>Add to Home Screen</b>.</li></ol>`)
+      : `<ol class="steps">
+          <li>Open your browser's menu (usually ⋮ at the top).</li>
+          <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`}
+      <button class="btn btn-primary" data-a="close" style="margin-top:8px">Got it</button>`;
   } else if (ui.sheet === "rules") {
     body = `<div class="sheet-head"><h2>How to play</h2>${close}</div>
       <ol class="rules">
@@ -1309,6 +1338,10 @@ const A = {
   skipcel() { document.querySelector(".celebrate")?.skip?.(); },
   again() { newGameKeeping(S, 1); render(); },
   sheet(el) { ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.tourId = el.dataset.id || (el.dataset.v === "tours" ? null : ui.tourId); ui.confirm = false; render(); },
+  async install() {
+    if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); return; }
+    ui.enter = !ui.sheet; ui.sheet = "install"; render();
+  },
   fullscreen() {
     const d = document, on = d.fullscreenElement || d.webkitFullscreenElement;
     try {
