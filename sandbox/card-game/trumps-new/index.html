@@ -79,7 +79,9 @@
   /* Band */
   .band { background: var(--suit); padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 16px; border-radius: 0 0 26px 26px; transition: background-color .45s ease; color: var(--on-band); }
   .bar { display: flex; align-items: center; gap: 8px; }
-  .word { flex: 1; font-weight: 750; font-size: 21px; letter-spacing: -0.02em; }
+  .word { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 22px; letter-spacing: -0.04em; }
+  .logo-mark { flex: 0 0 auto; width: 36px; height: 27px; overflow: visible; filter: drop-shadow(0 2px 2px var(--lift)); }
+  .intro h1 .logo-mark { width: 76px; height: 57px; }
   .ib { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--shade); color: var(--on-band); display: grid; place-items: center; }
   .ib svg { width: 20px; height: 20px; }
   .hero { display: flex; align-items: center; gap: 16px; margin: 4px 0 8px; }
@@ -293,7 +295,7 @@
   .winner .who { font-size: 44px; }
 
   .intro { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(40px + env(safe-area-inset-top, 0px)) 24px calc(20px + env(safe-area-inset-bottom, 0px)); color: var(--on-band); }
-  .intro h1 { font-size: 64px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; margin: 0; }
+  .intro h1 { display: inline-flex; align-items: center; gap: 12px; font-size: 64px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; margin: 0; }
   .intro .tag { font-size: 17px; color: var(--on-felt); margin: 12px 0 0; }
   .intro .art { flex: 1; width: 100%; display: grid; place-items: center; padding: 20px 0; }
   .intro .art svg { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(0 14px 24px var(--lift)); }
@@ -471,18 +473,25 @@ function picks(action, value, max, forb, extra = "") {
     `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
 }
 function numberInput(action, value, max, forb, label, extra = "") {
-  if (S.pickMode === "grid") return picks(action === "bid" ? "pickbid" : "picktrick", value, max, forb, extra);
+  if (S.pickMode !== "step") return picks(action === "bid" ? "pickbid" : "picktrick", value, max, forb, extra);
   const canDown = action === "bid" ? stepValue(value, -1, max, forb) !== value : value > 0;
   const canUp = action === "bid" ? stepValue(value, 1, max, forb) !== value : value < max;
   return stepper(action, value, canDown, canUp, label, "stepper", extra);
 }
 const pickModeSeg = () => `<div class="seg" role="group" aria-label="How to pick numbers">
-    <button data-a="pickmode" data-v="step" aria-pressed="${S.pickMode !== "grid"}">Plus and minus</button>
-    <button data-a="pickmode" data-v="grid" aria-pressed="${S.pickMode === "grid"}">Numbers</button></div>`;
+    <button data-a="pickmode" data-v="step" aria-pressed="${S.pickMode === "step"}">Plus and minus</button>
+    <button data-a="pickmode" data-v="grid" aria-pressed="${S.pickMode !== "step"}">Numbers</button></div>`;
+// The logo mark: a little fan of four cards, one per suit.
+function logoMark() {
+  const cards = [["clubs", "black", -21], ["diamonds", "red", -7], ["spades", "black", 7], ["hearts", "red", 21]];
+  return `<svg class="logo-mark" viewBox="0 0 40 30" aria-hidden="true">${cards.map(([k, c, a]) =>
+    `<g transform="rotate(${a} 20 44)"><rect x="13" y="5" width="14" height="20" rx="2.5" style="fill:var(--paper);stroke:var(--edge);stroke-width:.6"/><g transform="translate(14.6 7.4) scale(.42)" style="fill:var(--suit-${c})">${SUIT_PATH[k]}</g></g>`).join("")}</svg>`;
+}
+const wordmark = () => `<span class="word">${logoMark()}<span>Trumps</span></span>`;
 function gameHead() {
   const r = S.round, s = suitFor(r), c = cardsFor(r);
   return `<header class="band">
-    <div class="bar"><span class="word">Trumps</span>
+    <div class="bar">${wordmark()}
       <button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>
       <button class="ib" data-a="sheet" data-v="menu" aria-label="Settings">${ICON.cog}</button></div>
     <div class="hero">
@@ -498,7 +507,7 @@ function gameHead() {
 }
 function plainHead(title, sub, scores) {
   return `<header class="band">
-    <div class="bar"><span class="word">Trumps</span>${scores ? `<button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>` : ""}</div>
+    <div class="bar">${wordmark()}${scores ? `<button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>` : ""}</div>
     <h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}
   </header>`;
 }
@@ -672,7 +681,7 @@ function card(x, rot, rank, suitKey, red) {
 }
 function viewIntro() {
   return `<section class="intro">
-    <h1>Trumps</h1>
+    <h1>${logoMark()}<span>Trumps</span></h1>
     <p class="tag">Keep score while you play</p>
     <div class="art" aria-hidden="true"><svg viewBox="0 10 320 250">
       ${card(100, -21, "J", "clubs", false)}${card(100, -7, "Q", "diamonds", true)}${card(100, 7, "K", "spades", false)}${card(100, 21, "A", "hearts", true)}
