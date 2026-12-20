@@ -45,6 +45,10 @@
     --danger-edge: rgba(163,32,47,0.5);
     --disabled-bg: #E4DDD1;
     --disabled-ink: #5e574d;
+    --gold-hi: #FFE58A; --gold: #F5B70A; --gold-lo: #9A6400;
+    --silver-hi: #FFFFFF; --silver: #C9D0D8; --silver-lo: #6B7684;
+    --bronze-hi: #F8C29A; --bronze: #D47A3A; --bronze-lo: #7E3F14;
+    --ribbon-a: #D63447; --ribbon-b: #2D6CDF;
     --font: "Bricolage", system-ui, sans-serif;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -132,7 +136,15 @@
   .meta-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; }
   .meta-row .total { margin: 0; }
   .left { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 10px; background: var(--surf2); }
-  .rank { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--surf2); color: var(--mut); }
+  .medal { flex: 0 0 auto; display: inline-grid; place-items: center; width: 36px; height: 44px; }
+  .medal svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px var(--lift)); }
+  .medal.big { width: 56px; height: 68px; }
+  .winner-row { display: flex; align-items: center; gap: 16px; text-align: left; }
+  .winner-row .who { font-size: 36px; }
+  .medal.pop { animation: pop .55s var(--ease) both; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.3) rotate(-18deg); } 70% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
+  .standings .res .n { flex: 1; }
+  .rank { flex: 0 0 auto; width: 36px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--surf2); color: var(--mut); }
   .res.first .rank { background: var(--ink); color: var(--paper); }
   .cant { display: inline-block; padding: 8px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn); font-size: 17px; font-weight: 500; }
   .cant b { font-size: 22px; font-weight: 800; }
@@ -405,6 +417,20 @@ function stepper(action, value, canDown, canUp, label, cls = "stepper", extra = 
   </div>`;
 }
 
+const MEDAL = ["gold", "silver", "bronze"];
+function medal(pos, cls = "", delay = 0) {
+  const m = MEDAL[pos - 1];
+  if (!m) return `<span class="rank" aria-label="Position ${pos}">${pos}th</span>`;
+  const label = ["1st", "2nd", "3rd"][pos - 1];
+  return `<span class="medal ${cls}" role="img" aria-label="${label} place" style="animation-delay:${delay}ms">
+    <svg viewBox="0 0 40 48" aria-hidden="true">
+      <path d="M9 0h9l5 15h-9z" style="fill:var(--ribbon-a)"/><path d="M31 0h-9l-5 15h9z" style="fill:var(--ribbon-b)"/>
+      <circle cx="20" cy="30" r="16" style="fill:var(--${m});stroke:var(--${m}-lo);stroke-width:2.5"/>
+      <circle cx="20" cy="30" r="11.5" style="fill:none;stroke:var(--${m}-hi);stroke-width:1.5;opacity:.8"/>
+      <path d="M9.5 25.5a11.5 11.5 0 0 1 9-7.5" style="fill:none;stroke:var(--${m}-hi);stroke-width:3;stroke-linecap:round"/>
+      <text x="20.5" y="36" text-anchor="middle" transform="skewX(-8) translate(5 0)" style="font:800 17px var(--font);fill:var(--${m}-lo)">${pos}</text>
+    </svg></span>`;
+}
 function picks(action, value, max, forb, extra = "") {
   return `<div class="picks" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
     `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
@@ -718,7 +744,7 @@ function viewResult() {
       ${ranked().map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
         const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
-        return `<div class="res${pos === 1 ? " first" : ""}"><span class="rank" aria-label="Position ${pos}">${pos}${["st","nd","rd"][pos - 1] || "th"}</span><div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
+        return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
       }).join("")}
     </section>
     <div class="actions">
@@ -730,11 +756,14 @@ function viewResult() {
 function viewDone() {
   const list = ranked(), top = total(list[0].id), winners = list.filter(p => total(p.id) === top);
   return plainHead("Game over", `${S.startCards} rounds played`, true) + `<div class="body">
-    <section class="panel winner swap"><p class="hint" style="margin:0">${winners.length > 1 ? "Tied for the win" : "Winner"}</p>
-      <div class="who">${winners.map(p => esc(p.name)).join(" & ")}</div><p class="hint" style="margin:4px 0 0">${top} points</p></section>
-    ${scoresBox()}
-    <div class="btn-row"><button class="btn btn-primary" data-a="again">New game, same players</button></div>
-    <button class="btn btn-ghost" data-a="sheet" data-v="scores">All scores</button></div>`;
+    <section class="panel swap"><div class="winner-row">${medal(1, "big pop")}<div><p class="hint" style="margin:0">${winners.length > 1 ? "Tied for the win" : "Winner"}, ${top} points</p>
+      <div class="who">${winners.map(p => esc(p.name)).join(" & ")}</div></div></div></section>
+    <section class="panel standings">${list.map((p, i) => {
+      const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
+      return `<div class="res">${medal(pos, "pop", 200 + i * 80)}<span class="n">${esc(p.name)}</span><span class="tot">${total(p.id)}</span></div>`;
+    }).join("")}</section>
+    <div class="actions"><div class="btn-row" style="margin-bottom:8px"><button class="btn btn-primary" data-a="again">New game, same players</button></div>
+    <button class="btn btn-ghost" data-a="sheet" data-v="scores">All scores</button></div></div>`;
 }
 
 function viewSheet() {
