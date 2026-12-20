@@ -85,20 +85,22 @@
   .ib { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--shade); color: var(--on-band); display: grid; place-items: center; }
   .ib svg { width: 20px; height: 20px; }
   .hero { display: flex; align-items: center; gap: 16px; margin: 4px 0 8px; }
-  .suit-big { flex: 0 0 auto; width: 88px; height: 88px; display: grid; place-items: center; color: var(--on-band); filter: drop-shadow(0 6px 10px var(--lift)); }
+  .suit-big { flex: 0 0 auto; width: 112px; height: 112px; display: grid; place-items: center; color: var(--on-band); filter: drop-shadow(0 6px 10px var(--lift)); }
   .suit-big svg { width: 100%; height: 100%; }
   .suit-big .nt { font-size: 56px; font-weight: 800; letter-spacing: -0.05em; }
+  .suit-num { font-family: var(--font); font-weight: 800; letter-spacing: -0.04em; fill: var(--suit); }
+  .round-line { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; }
   .num { font-size: 68px; font-weight: 800; line-height: 0.85; letter-spacing: -0.05em; }
   .num small { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin-left: 8px; }
-  .trump { font-size: 17px; font-weight: 600; margin-top: 8px; }
+  .trump { font-size: 16px; font-weight: 600; opacity: 0.9; }
   .hand { font-size: 14px; opacity: 0.85; margin-top: 2px; }
   .roles { display: flex; gap: 8px; }
   .role { flex: 1; min-width: 0; background: var(--shade); border-radius: 14px; padding: 8px 12px; }
   .role span { display: block; font-size: 12px; opacity: 0.8; }
   .role b { display: block; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .role.lead { background: var(--lead-box); color: var(--ink); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .role.lead span { font-size: 14px; font-weight: 600; color: var(--mut); line-height: 1; }
-  .role.lead b { line-height: 1.15; font-size: 28px; text-align: right; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .role.lead { background: var(--lead-box); color: var(--ink); padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .role.lead span { font-size: 14px; font-weight: 600; color: var(--mut); line-height: 1; text-box: trim-both cap alphabetic; }
+  .role.lead b { line-height: 1; text-box: trim-both cap alphabetic; font-size: 28px; text-align: right; font-weight: 800; letter-spacing: -0.03em; }
   .band h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 24px 0 8px; }
   .band .sub { font-size: 15px; opacity: 0.85; margin: 0; }
 
@@ -325,8 +327,8 @@
     .suit-big { width: 64px; height: 64px; }
     .suit-big .nt { font-size: 42px; }
     .num { font-size: 52px; } .num small { font-size: 16px; }
-    .trump { font-size: 15px; margin-top: 4px; } .hand { font-size: 13px; }
-    .role.lead { padding: 8px 12px; } .role.lead b { font-size: 24px; }
+    .trump { font-size: 14px; } .hand { font-size: 13px; } .round-line { font-size: 24px; }
+    .role.lead { padding: 12px; } .role.lead b { font-size: 24px; }
     .bid { padding: 12px 16px 8px; } .who { font-size: 32px; }
     .stepper { margin: 8px 0 4px; } .sbtn { width: 58px; height: 58px; } .sval { font-size: 68px; }
     .trow { min-height: 50px; } .res { min-height: 46px; } .order li { min-height: 40px; }
@@ -488,6 +490,26 @@ function logoMark() {
     `<g transform="rotate(${a} 20 44)"><rect x="13" y="5" width="14" height="20" rx="2.5" style="fill:var(--paper);stroke:var(--edge);stroke-width:.6"/><g transform="translate(14.6 7.4) scale(.42)" style="fill:var(--suit-${c})">${SUIT_PATH[k]}</g></g>`).join("")}</svg>`;
 }
 const wordmark = () => `<span class="word">${logoMark()}<span>Trumps</span></span>`;
+// The trump suit as a big white shape with this round's card count inside it.
+// Each number sits on the middle of its suit's body (not the stem); clubs get a filled centre so the number never meets the band.
+const SUIT_BODY = { hearts: [12, 11.4, 9.5], diamonds: [12, 12, 8], spades: [12, 11.6, 9], clubs: [12, 11.2, 7.6], nt: [12, 12, 15] };
+function suitBadge(s, count) {
+  const shape = s.k === "nt" ? '<circle cx="12" cy="12" r="11"/>'
+    : SUIT_PATH[s.k] + (s.k === "clubs" ? '<circle cx="12" cy="11.6" r="4.6"/>' : "");
+  const [cx, cy, box] = SUIT_BODY[s.k];
+  const fs = box * (String(count).length > 1 ? 0.78 : 1);
+  return `<div class="suit-big" role="img" aria-label="${s.n}, ${plural(count, "card")}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g style="fill:var(--on-band)">${shape}</g>
+    <text class="suit-num" x="${cx}" y="${cy}" data-cx="${cx}" data-cy="${cy}" text-anchor="middle" style="font-size:${fs}px">${count}</text></svg></div>`;
+}
+// Centre each number on its suit body using the drawn size of the digits.
+function centreSuitNumbers() {
+  document.querySelectorAll(".suit-num").forEach(t => {
+    t.setAttribute("x", t.dataset.cx); t.setAttribute("y", t.dataset.cy);
+    const b = t.getBBox(), dy = +t.dataset.cy - (b.y + b.height / 2), dx = +t.dataset.cx - (b.x + b.width / 2);
+    t.setAttribute("y", (+t.dataset.cy + dy).toFixed(2)); t.setAttribute("x", (+t.dataset.cx + dx).toFixed(2));
+  });
+}
 function gameHead() {
   const r = S.round, s = suitFor(r), c = cardsFor(r);
   return `<header class="band">
@@ -495,10 +517,10 @@ function gameHead() {
       <button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>
       <button class="ib" data-a="sheet" data-v="menu" aria-label="Settings">${ICON.cog}</button></div>
     <div class="hero">
-      <div class="suit-big">${suitIcon(s)}</div>
-      <div><div class="num">${c}<small>${c === 1 ? "card" : "cards"}</small></div>
-        <div class="trump">${s.k === "nt" ? "No trumps" : `${s.n} are trumps`}</div>
-        <div class="hand">Round ${r + 1} of ${S.startCards}</div></div>
+      ${suitBadge(s, c)}
+      <div><div class="trump">${s.n}</div>
+        <div class="round-line">Round ${r + 1} of ${S.startCards}</div>
+        <div class="hand">${plural(c, "card")} each</div></div>
     </div>
     <div class="roles">
       <div class="role lead"><span>Leads this round</span><b>${esc(orderFor(r)[0].name)}</b></div>
@@ -939,6 +961,7 @@ function render() {
   document.getElementById("app").innerHTML = v() + viewSheet();
   const sh = document.querySelector(".sheet"); if (sh && !ui.enter) sh.scrollTop = top;
   ui.anim = false; ui.enter = false;
+  centreSuitNumbers();
   const now = document.querySelector("#strip .now");
   if (now) { const st = now.parentElement; st.scrollLeft = now.offsetLeft - (st.clientWidth - now.offsetWidth) / 2; }
   save();
@@ -1060,6 +1083,7 @@ app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "r
 
 render();
 lockOn();
+document.fonts?.ready.then(centreSuitNumbers);
 </script>
 </body>
 </html>
