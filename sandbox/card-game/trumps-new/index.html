@@ -145,7 +145,9 @@
   .sbtn svg { width: 28px; height: 28px; }
   .sval { font-size: 82px; font-weight: 800; line-height: 1; min-width: 84px; letter-spacing: -0.05em; }
   .meta { color: var(--mut); font-size: 14px; }
-  .picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+  .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+  .picks .pick { flex: 0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols)); }
+  .picks.few .pick { min-height: 72px; font-size: 32px; }
   .pick { min-height: 56px; border-radius: 16px; border: 0; background: var(--surf2); color: var(--ink); font-size: 26px; font-weight: 750; letter-spacing: -0.02em; transition: background-color .15s, color .15s, transform .15s var(--ease); }
   .pick:active:not(:disabled) { transform: scale(0.94); }
   .pick[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
@@ -476,8 +478,11 @@ function medal(pos, cls = "", delay = 0) {
       <text x="20.5" y="36" text-anchor="middle" transform="skewX(-8) translate(5 0)" style="font:800 17px var(--font);fill:var(--${m}-lo)">${pos}</text>
     </svg></span>`;
 }
+// Lay the numbers out in even rows: one row up to 4, two rows up to 10, three rows beyond; a short last row is centred.
+function pickCols(n) { return n <= 4 ? n : n <= 10 ? Math.ceil(n / 2) : Math.ceil(n / 3); }
 function picks(action, value, max, forb, extra = "") {
-  return `<div class="picks" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
+  const n = max + 1;
+  return `<div class="picks${n <= 4 ? " few" : ""}" style="--cols:${pickCols(n)}" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
     `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
 }
 function numberInput(action, value, max, forb, label, extra = "") {
