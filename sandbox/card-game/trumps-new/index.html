@@ -498,7 +498,7 @@ function logoMark() {
 const wordmark = () => `<span class="word">${logoMark()}<span>Trumps</span></span>`;
 // The trump suit as a big white shape with this round's card count inside it.
 // Each number sits on the middle of its suit's body (not the stem); clubs get a filled centre so the number never meets the band.
-const SUIT_BODY = { hearts: [12, 11.4, 9.5], diamonds: [12, 12, 8], spades: [12, 11.6, 9], clubs: [12, 11.2, 7.6], nt: [12, 12, 15] };
+const SUIT_BODY = { hearts: [12, 11.4, 9.5], diamonds: [12, 12, 8], spades: [12, 11.6, 9], clubs: [12, 12.6, 7.6], nt: [12, 12, 15] };
 function suitBadge(s, count) {
   const shape = s.k === "nt" ? '<circle cx="12" cy="12" r="11"/>'
     : SUIT_PATH[s.k] + (s.k === "clubs" ? '<circle cx="12" cy="11.6" r="4.6"/>' : "");
