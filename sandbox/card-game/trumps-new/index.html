@@ -146,6 +146,12 @@
   .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .btn-row.actions { margin-bottom: 0; }
   .btn-row .btn-ghost { flex: 0 0 112px; width: 112px; padding-left: 8px; padding-right: 8px; }
+  /* Bottom bar: two equal buttons; a long label may take more room. Back gets a left chevron, forward buttons a right one. */
+  .actions .btn, .actions .btn-ghost { flex: 1 1 0; width: auto; min-width: max-content; gap: 6px; padding-left: 16px; padding-right: 16px; }
+  .actions .btn[data-a$="back"]::before, .actions .btn-primary::after { content: ""; flex: 0 0 20px; width: 20px; height: 20px; background: currentColor;
+    -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+  .actions .btn[data-a$="back"]::before { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); margin-left: -4px; }
+  .actions .btn-primary::after { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); margin-right: -4px; }
   .link { background: none; border: 0; color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; }
 
   /* Bid card */
@@ -1109,7 +1115,7 @@ function viewTricks() {
       <div class="btn-row actions">
         ${k > 0 ? `<button class="btn btn-ghost" data-a="trickback">Back</button>` : `<button class="btn btn-ghost" data-a="tricksback">Back</button>`}
         ${last
-          ? `<button class="btn btn-primary" data-a="savetricks" ${sum === max ? "" : "disabled"}>Save round</button>`
+          ? `<button class="btn btn-primary" data-a="savetricks" ${sum === max ? "" : "disabled"}>Next</button>`
           : `<button class="btn btn-primary" data-a="tricknext">Next: ${esc(order[k + 1].name)}</button>`}
       </div></div>`;
   }
@@ -1124,7 +1130,7 @@ function viewTricks() {
     </section>
     <div class="btn-row actions">
       <button class="btn btn-ghost" data-a="tricksback">Back</button>
-      <button class="btn btn-primary" data-a="savetricks" ${sum === max ? "" : "disabled"}>Save round</button>
+      <button class="btn btn-primary" data-a="savetricks" ${sum === max ? "" : "disabled"}>Next</button>
     </div></div>`;
 }
 
