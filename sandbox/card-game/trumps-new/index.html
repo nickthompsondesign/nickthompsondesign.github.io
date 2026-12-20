@@ -44,9 +44,10 @@
     --glass-top: rgba(255,253,248,0.6);
     --glass-edge: rgba(255,255,255,0.85);
     --lead-box: rgba(253,250,244,0.96);
-    --warn: #A84A12;
-    --warn-bg: #FBEBDD;
-    --warn-edge: rgba(168,74,18,0.45);
+    --warn: #7A5200;
+    --warn-bg: #FFD84D;
+    --warn-ink: #2E2200;
+    --warn-edge: #D9A800;
     --ok: #1F7A4C;
     --danger: #A3202F;
     --danger-edge: rgba(163,32,47,0.5);
@@ -162,7 +163,7 @@
   .standings .res .n { flex: 1; }
   .rank { flex: 0 0 auto; width: 36px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--surf2); color: var(--mut); }
   .res.first .rank { background: var(--accent); color: var(--paper); }
-  .cant { display: inline-block; padding: 8px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn); font-size: 17px; font-weight: 500; }
+  .cant { display: inline-block; padding: 8px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn-ink); font-size: 17px; font-weight: 500; }
   .cant b { font-size: 22px; font-weight: 800; }
   .swap { animation: swap .3s var(--ease); }
   @keyframes swap { from { opacity: 0; transform: translateY(6px); } }
@@ -256,7 +257,7 @@
   .key { display: flex; justify-content: center; gap: 16px; font-size: 13px; color: var(--mut); margin: 0; }
   .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
   .key .k-lead { background: var(--accent); }
-  .heads-up { padding: 12px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn); font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
+  .heads-up { padding: 12px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn-ink); font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
 
   /* Sheets */
   .overlay { position: fixed; inset: 0; background: var(--scrim); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
@@ -764,7 +765,7 @@ function viewBid() {
       ${forb !== null ? `<div class="cant">You can't say <b>${forb}</b></div>` : `<div class="meta">${S.bidStep ? `${sofar} guessed so far` : "First to guess"}</div>`}
     </section>
     <div class="btn-row actions">
-      ${S.bidStep > 0 ? `<button class="btn btn-ghost" data-a="bidback">Back</button>` : ""}
+      ${S.bidStep > 0 || S.round > 0 ? `<button class="btn btn-ghost" data-a="bidback">Back</button>` : ""}
       <button class="btn btn-primary" data-a="bidnext">${isLast ? "Start playing" : `Next: ${esc(order[S.bidStep + 1].name)}`}</button>
     </div>
     </div>`;
@@ -836,7 +837,8 @@ function viewResult() {
     </section>
     <div class="actions">
       ${last ? "" : `<p class="hint center" style="margin:0 0 8px">${esc(orderFor(next)[0].name)} leads next</p>`}
-      <button class="btn btn-primary" data-a="nextround">${last ? "See the winner" : `Next round: ${plural(cardsFor(next), "card")}, ${suitFor(next).n}`}</button>
+      <div class="btn-row" style="margin:0"><button class="btn btn-ghost" data-a="resultback">Back</button>
+      <button class="btn btn-primary" data-a="nextround">${last ? "See the winner" : `Next: ${suitFor(next).n}`}</button></div>
     </div></div>`;
 }
 
@@ -1034,7 +1036,12 @@ const A = {
     if (S.phase === "bid") rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; // keep what the current person picked
     S.phase = "bid"; S.bidStep = +el.dataset.k; enterBidStep(); render();
   },
-  bidback() { S.bidStep--; enterBidStep(); render(); },
+  bidback() {
+    if (S.bidStep > 0) { rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; S.bidStep--; enterBidStep(); render(); return; }
+    // first guess of a round: step back to the previous round's results
+    S.rounds.length = S.round; S.round--; S.phase = "result"; render();
+  },
+  resultback() { rd(S.round).saved = false; S.phase = "tricks"; ui.anim = true; render(); },
   playback() { S.phase = "bid"; S.bidStep = n() - 1; enterBidStep(); render(); },
   totricks() { const x = rd(S.round); S.players.forEach(p => { if (x.tricks[p.id] == null) x.tricks[p.id] = x.bids[p.id]; }); S.phase = "tricks"; S.trickStep = 0; ui.anim = true; render(); },
   trick(el) { const x = rd(S.round), id = el.dataset.p; x.tricks[id] = clampCard(x.tricks[id] + +el.dataset.d, S.round); render(); },
