@@ -299,6 +299,48 @@
   @keyframes sweep { 0% { transform: translateX(0); } 50% { transform: translateX(150%); } 100% { transform: translateX(0); } }
   @media (prefers-reduced-motion: reduce) { .live-pill .dot, .live-cards .lc, .stages li.now::after { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .live-cards .lc { transform: rotate(var(--r)); } }
+  /* Fill the screen: the main panel grows into the free space, up to --fill-max, and its rows share the height. */
+  .panel.fill { flex: 1 1 auto; display: flex; flex-direction: column; max-height: var(--fill-max, none); min-height: 0; }
+  .panel.fill .order, .panel.fill .rows { flex: 1; display: flex; flex-direction: column; }
+  .panel.fill .order li, .panel.fill .rows > .res, .panel.fill .rows > .trow { flex: 1 1 auto; }
+  .panel.fill .order li { font-size: 19px; } .panel.fill .order .b { font-size: 26px; }
+  .panel.fill .res .n { font-size: 19px; } .panel.fill .res .tot { font-size: 28px; }
+  .standings.fill .res .n { font-size: 21px; font-weight: 600; } .standings.fill .res .tot { font-size: 32px; }
+  .panel.fill .trow .n { font-size: 19px; } .panel.fill .sm { font-size: 14px; }
+  .panel.bid.fill { justify-content: space-between; }
+  .panel.bid.fill .picks { flex: 1; align-content: stretch; align-items: stretch; margin: 12px 0; }
+  .panel.bid.fill .pick { max-height: 150px; container-type: size; }
+  .panel.bid.fill .pick { font-size: clamp(34px, 46cqh, 64px); }
+  .panel.bid.fill .who { font-size: clamp(38px, 6vh, 48px); }
+  .panel.bid.fill:has(.picks.many) .who { font-size: 34px; }
+  .panel.bid.fill .picks.many { margin: 4px 0; }
+  /* Setup: bigger controls so each step uses the screen */
+  .choices { flex: 1; display: flex; flex-direction: column; gap: 12px; max-height: 420px; }
+  .choice { flex: 1 1 auto; max-height: 200px; min-height: 112px; display: flex; align-items: center; gap: 16px; text-align: left; padding: 16px 20px; border-radius: 20px; background: var(--surf); border: 2px solid var(--edge); box-shadow: var(--card-shadow); color: var(--ink); font: inherit; }
+  .choice[aria-pressed="true"] { border: 3px solid var(--paper); background: var(--accent); color: var(--paper); }
+  .choice svg { flex: 0 0 64px; width: 64px; height: 64px; }
+  .choice b { display: block; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+  .choice span { display: block; font-size: 15px; line-height: 1.4; margin-top: 4px; opacity: .85; }
+  .setup .name-row { min-height: 60px; } .setup .name-row input.seat-name { font-size: 18px; padding: 12px 16px; }
+  .setup .add { min-height: 56px; font-size: 17px; }
+  .setup .seat-row { min-height: 64px; } .setup .seat-name { font-size: 19px; }
+  .setup .chips { display: grid; grid-template-columns: repeat(var(--lc, 1), 1fr); gap: 8px; }
+  .setup .chip { min-height: 60px; font-size: 19px; font-weight: 600; border-radius: 16px; }
+  .setup .seg button { min-height: 52px; font-size: 16px; }
+  .setup .check { font-size: 17px; align-items: center; min-height: 48px; margin-top: 0; }
+  .setup .check input { width: 24px; height: 24px; margin-top: 0; }
+  .setup .panel h2 { font-size: 18px; }
+  .setup.crowd .name-row { min-height: 44px; } .setup.crowd .name-row input.seat-name { padding: 8px 12px; font-size: 17px; }
+  .setup.crowd .seat-row { min-height: 46px; padding: 0; }
+  .setup.crowd .seating-hint { display: none; }
+  .setup.crowd .seg button { min-height: 44px; } .setup.crowd .seat-name { font-size: 17px; }
+  .setup.crowd .add { min-height: 48px; }
+  .setup .panel.fill .name-list, .setup .panel.fill .seat-list { flex: 1; display: flex; flex-direction: column; gap: 0; }
+  .setup .panel.fill .name-row, .setup .panel.fill .seat-row { flex: 1 1 auto; }
+  .setup .panel.fill .seating { flex: 1; display: flex; flex-direction: column; }
+  .setup .panel.fill .chips { flex: 1; grid-auto-rows: minmax(60px, 1fr); }
+  .setup .panel.fill.stepper-panel { justify-content: center; }
+  .setup .stepper-panel .sval { font-size: 96px; } .setup .stepper-panel .sbtn { width: 72px; height: 72px; }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
   .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -435,6 +477,8 @@ const SUIT_PATH = {
 };
 const suitIcon = s => s.k === "nt" ? '<span class="nt">NT</span>' : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg>`;
 const ICON = {
+  oneCard: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="52" rx="6" style="fill:var(--paper);stroke:var(--edge);stroke-width:1.5"/><g transform="translate(20 20) scale(1)" style="fill:var(--suit-red)"><path d="M12 21.3s-8.6-5.2-9.9-10.6C1.2 6.9 3.6 3.6 7 3.6c2.1 0 3.9 1.2 5 3 1.1-1.8 2.9-3 5-3 3.4 0 5.8 3.3 4.9 7.1C20.6 16.1 12 21.3 12 21.3z"/></g></svg>',
+  trophy: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24v14a12 12 0 0 1-24 0z" style="fill:var(--gold);stroke:var(--gold-lo);stroke-width:2"/><path d="M20 12h-8a8 8 0 0 0 9 10M44 12h8a8 8 0 0 1-9 10" style="fill:none;stroke:var(--gold-lo);stroke-width:3;stroke-linecap:round"/><path d="M28 34h8v10h-8z" style="fill:var(--gold-lo)"/><rect x="18" y="44" width="28" height="8" rx="2" style="fill:var(--gold);stroke:var(--gold-lo);stroke-width:2"/></svg>',
   install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
   minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
@@ -884,23 +928,25 @@ function viewSetup() {
   if (S.editing && step === first) body += `<div class="heads-up" role="note">You're changing a game in progress. Scores so far are kept.</div>`;
   if (step === 0) {
     const tour = S.tour && S.tour.mode;
-    body += `<section class="panel">
-      <div class="seg" role="group" aria-label="Game type">
-        <button data-a="gametype" data-v="single" aria-pressed="${!tour}">Single game</button>
-        <button data-a="gametype" data-v="tour" aria-pressed="${!!tour}">Tournament</button></div>
-      ${tour ? tourPicker() : `<p class="hint" style="margin:12px 0 0">A tournament keeps a table of wins and points across games with the same players.</p>`}
-    </section>`;
+    body += tour ? `<div class="seg big" role="group" aria-label="Game type">
+        <button data-a="gametype" data-v="single" aria-pressed="false">Single game</button>
+        <button data-a="gametype" data-v="tour" aria-pressed="true">Tournament</button></div>
+      <section class="panel">${tourPicker().replace('style="margin-top:16px"', 'style="margin-top:0"')}</section>`
+    : `<div class="choices" role="group" aria-label="Game type">
+        <button class="choice" data-a="gametype" data-v="single" aria-pressed="true">${ICON.oneCard}<div><b>Single game</b><span>Play one game and see who wins.</span></div></button>
+        <button class="choice" data-a="gametype" data-v="tour" aria-pressed="false">${ICON.trophy}<div><b>Tournament</b><span>Keep a table of wins and points across games with the same players.</span></div></button>
+      </div>`;
   }
-  if (step === 1) body += `<section class="panel">${playersBlock()}</section>`;
-  if (step === 2) body += `<section class="panel"><p class="hint">Go round the table clockwise. Drag to move someone.</p>${seatsBlock(false)}</section>`;
-  if (step === 3) body += `<section class="panel">
+  if (step === 1) body += `<section class="panel fill" style="--fill-max:${(lockedPlayers() || S.editing ? 96 : 104) + n() * 76}px">${playersBlock()}</section>`;
+  if (step === 2) body += `<section class="panel fill" style="--fill-max:${150 + n() * 78}px"><p class="hint seating-hint">Go round the table clockwise. Drag to move someone.</p>${seatsBlock(false)}</section>`;
+  if (step === 3) body += `<section class="panel fill" style="--fill-max:${140 + Math.ceil(n() / (n() <= 4 ? 1 : 2)) * 84}px">
       <p class="hint">${S.editing ? "Who leads this round. It moves one place clockwise each round." : "They guess and play first. It moves one place clockwise each round."}</p>
       <div class="chips" role="radiogroup" aria-label="Leads" id="leadchips">${leaderChips()}</div>
       <button class="btn btn-ghost" style="margin-top:12px" data-a="randlead">${ICON.dice}&nbsp; Pick someone at random</button>
       <p class="hint center" aria-live="polite" id="pickmsg" style="margin:12px 0 0">${ui.pick ? esc(ui.pick) : ""}</p>
     </section>`;
   if (step === 4) body += `
-    <section class="panel center"><h2>Total rounds</h2>
+    <section class="panel center fill stepper-panel" style="--fill-max:300px"><h2>Total rounds</h2>
       ${stepper("cards", S.startCards, S.startCards > minRounds, S.startCards < max, "Total rounds")}
       <p class="hint" style="margin:0">Most for ${n()} players with one deck: ${max}</p>
     </section>
@@ -919,7 +965,7 @@ function viewSetup() {
     </section>`;
   const nextBtn = step < 4 ? `<button class="btn btn-primary" data-a="setupnext" ${setupBlocked(step) ? "disabled" : ""}>Next</button>`
     : S.editing ? `<button class="btn btn-primary" data-a="finishedit">Save changes</button>` : `<button class="btn btn-primary" data-a="start">Start game</button>`;
-  return plainHead(SETUP_TITLES[step], S.editing ? `Editing your game, ${num} of ${total}` : `Step ${num} of ${total}`) + `<div class="body">${body}
+  return plainHead(SETUP_TITLES[step], S.editing ? `Editing your game, ${num} of ${total}` : `Step ${num} of ${total}`) + `<div class="body setup${n() > 5 ? " crowd" : ""}" style="--lc:${n() <= 4 ? 1 : 2}">${body}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="setupback">${S.editing && step === first ? "Cancel" : "Back"}</button>${nextBtn}</div></div>`;
 }
 function setupBlocked(step) {
@@ -927,6 +973,8 @@ function setupBlocked(step) {
   return false;
 }
 
+// Tallest the number panel should get: enough for tiles up to 128px high.
+function pickPanelMax(max) { const rows = Math.ceil((max + 1) / pickCols(max + 1)); return 150 + rows * 158; }
 function viewBid() {
   const r = S.round, x = rd(r), order = orderFor(r), p = order[S.bidStep];
   const forb = forbidden(r, x.bids, p.id), max = cardsFor(r), v = S.draft;
@@ -937,9 +985,9 @@ function viewBid() {
       const has = x.bids[q.id] != null, shown = k === S.bidStep ? (v ?? "–") : has ? x.bids[q.id] : "–";
       return `<button class="${k === S.bidStep ? "now" : has ? "" : "wait"}" data-a="gotobid" data-k="${k}" ${k === S.bidStep || has ? "" : "disabled"} aria-current="${k === S.bidStep}" aria-label="${esc(q.name)}, guess ${shown}"><span>${esc(q.name)}</span><b>${shown}</b></button>`;
     }).join("")}</div>
-    <section class="panel bid${ui.anim ? " swap" : ""}">
-      <div class="who">${esc(p.name)}</div>
-      <div class="q">How many hands will you win?</div>
+    <section class="panel bid fill${ui.anim ? " swap" : ""}" style="--fill-max:${pickPanelMax(max)}px">
+      <div><div class="who">${esc(p.name)}</div>
+      <div class="q">How many hands will you win?</div></div>
       ${numberInput("bid", v, max, forb, `${p.name}'s guess`)}
       ${forb !== null ? `<div class="cant">You can't say <b>${forb}</b></div>` : `<div class="meta">${S.bidStep ? `${sofar} guessed so far` : "First to guess"}</div>`}
     </section>
@@ -957,7 +1005,7 @@ function viewPlay() {
       ${liveCards()}
       <div><b>Round in play</b><span>Tap Finish round after the last hand.</span></div></section>` : "";
   return gameHead() + `<div class="body">${scoresBox()}${banner}
-    <section class="panel swap">
+    <section class="panel fill swap" style="--fill-max:${76 + n() * 76}px">
       <div class="panel-head"><h2>Guesses</h2><span class="sum ${diff > 0 ? "over" : "under"}">${diff > 0 ? `${diff} over` : `${-diff} under`}</span></div>
       ${orderList(r, false)}
     </section>
@@ -978,9 +1026,9 @@ function viewTricks() {
   if (step) {
     const k = Math.min(S.trickStep || 0, n() - 1), p = order[k], t = x.tricks[p.id] ?? 0, last = k === n() - 1;
     return gameHead() + `<div class="body">${scoresBox()}${seg}
-      <section class="panel bid${ui.anim ? " swap" : ""}">
-        <div class="who">${esc(p.name)}</div>
-        <div class="q">How many hands did you win?</div>
+      <section class="panel bid fill${ui.anim ? " swap" : ""}" style="--fill-max:${pickPanelMax(max)}px">
+        <div><div class="who">${esc(p.name)}</div>
+        <div class="q">How many hands did you win?</div></div>
         ${numberInput("trick", t, max, null, `${p.name}'s hands won`, `data-p="${p.id}"`)}
         <div class="meta-row"><span class="meta">Guessed ${x.bids[p.id]}${t === x.bids[p.id] ? " ✓" : ""}</span>
         ${last ? totalLine.replace('<div class="total', '<span class="total').replace(/<\/div>$/, "</span>") : `<span class="left">${Math.max(0, max - order.slice(0, k + 1).reduce((a, q) => a + (x.tricks[q.id] ?? 0), 0))} left after ${esc(p.name)}</span>`}</div>
@@ -993,12 +1041,12 @@ function viewTricks() {
       </div></div>`;
   }
   return gameHead() + `<div class="body">${scoresBox()}${seg}
-    <section class="panel swap" style="padding-top:8px;padding-bottom:12px">
+    <section class="panel fill swap" style="padding-top:8px;padding-bottom:12px;--fill-max:${64 + n() * 84}px"><div class="rows">
       ${order.map(p => {
         const t = x.tricks[p.id] ?? 0, hit = t === x.bids[p.id];
         return `<div class="trow"><div class="info"><div class="n">${esc(p.name)}</div><div class="sm${hit ? " hit" : ""}">Guessed ${x.bids[p.id]}${hit ? " ✓" : ""}</div></div>
           ${stepper("trick", t, t > 0, t < max, `${p.name}'s hands won`, "mini", `data-p="${p.id}"`)}</div>`;
-      }).join("")}
+      }).join("")}</div>
       ${totalLine}
     </section>
     <div class="btn-row actions">
@@ -1010,12 +1058,12 @@ function viewTricks() {
 function viewResult() {
   const r = S.round, x = rd(r), last = r === S.startCards - 1, next = r + 1;
   return plainHead("Round results", last ? "That was the last round" : "", true) + `<div class="body">
-    <section class="panel swap"><h2>Scores this round</h2>
+    <section class="panel fill swap" style="--fill-max:${72 + n() * 80}px"><h2>Scores this round</h2><div class="rows">
       ${ranked().map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
         const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
         return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
-      }).join("")}
+      }).join("")}</div>
     </section>
     ${last ? "" : `<p class="hint center on-felt">${esc(orderFor(next)[0].name)} leads next round</p>`}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="resultback">Back</button>
@@ -1031,10 +1079,10 @@ function viewDone() {
         <div class="cel-name" id="celname">${winners.map(p => esc(p.name)).join(" & ")}</div>
         <p class="cel-pts">${top} points</p></div></div>` : "";
   return plainHead("Game over", `${S.startCards} rounds played`, true) + `<div class="body">
-    <section class="panel standings swap">${list.map((p, i) => {
+    <section class="panel standings fill swap" style="--fill-max:${32 + n() * 92}px"><div class="rows">${list.map((p, i) => {
       const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
       return `<div class="res">${medal(pos, ui.celebrate ? "" : "pop", 200 + i * 80)}<span class="n"${i === 0 ? ' id="winrow"' : ""}>${esc(p.name)}</span><span class="tot">${total(p.id)}</span></div>`;
-    }).join("")}</section>
+    }).join("")}</div></section>
     ${S.tournamentId && tourById(S.tournamentId) ? `<button class="btn btn-outline" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">${esc(tourById(S.tournamentId).name)} table</button>` : ""}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="sheet" data-v="scores">Scores</button>
       <button class="btn btn-primary" data-a="again">New game</button></div></div>${overlay}`;
@@ -1101,8 +1149,6 @@ function viewSheet() {
         ${S.tournamentId ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">Tournament table</button>` : ""}
       </div>
       ${fsSupported() ? "" : `<p class="hint">For full screen on iPhone, tap Share then Add to Home Screen, and open Trumps from there.</p>`}
-      <div class="sec"><h2>Names</h2>${S.players.map(p => `<input class="name-input" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Name" autocomplete="off" />`).join("")}
-        </div>
       ${ui.confirm
         ? `<div class="panel" style="background:var(--surf2)"><h2>End this game?</h2><p class="hint">This clears every score in this game and can't be undone.</p>
             <div class="btn-row" style="margin:0"><button class="btn btn-ghost" data-a="noend">Cancel</button><button class="btn btn-danger" data-a="yesend">End game</button></div></div>`
