@@ -411,6 +411,8 @@
   .hp.crowd .hp-tile span { font-size: 19px; } .hp.crowd .hp-tile b { font-size: 38px; }
   @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp.crowd .hp-lead { font-size: 21px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
   @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } .hp.crowd .hp-lead { font-size: 16px; } }
+  .round-intro .ri-app { position: absolute; inset: 0; margin: 0 auto; pointer-events: none; }
+  .round-intro .ri-app .actions { position: absolute; }
   .removed { margin-top: 16px; } .removed h2 { font-size: 16px; margin: 0 0 4px; }
   .removed-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; border-top: 1px solid var(--line); font-size: 17px; }
   .removed-row .btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 8px 16px; font-size: 15px; }
@@ -486,6 +488,8 @@
   @keyframes fall { to { transform: translateY(120vh); } }
   @keyframes sway { from { transform: rotate(var(--r1)) translateX(-4px); } to { transform: rotate(var(--r2)) translateX(4px); } }
   @media (prefers-reduced-motion: reduce) { .rain { display: none; } }
+  .intro .by { margin: 6px 0 0; font-size: 14px; color: var(--on-felt); text-shadow: 0 1px 8px var(--felt-deep); }
+  .intro .by a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .intro .tag { text-shadow: 0 1px 8px var(--felt-deep); font-size: 17px; color: var(--on-felt); margin: 12px 0 0; }
   .intro .art { flex: 1; width: 100%; display: grid; place-items: center; padding: 20px 0; }
   .intro .art svg { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(0 14px 24px var(--lift)); }
@@ -559,6 +563,7 @@
     .body { padding-top: 8px; }
     .stepper-panel .sval, .setup .stepper-panel .sval { font-size: 56px; } .setup .stepper-panel .sbtn { width: 48px; height: 48px; }
     .live-banner span { display: none; }
+    .intro .art svg { width: min(100%, 250px); } .intro .art { padding: 8px 0; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -1012,6 +1017,7 @@ function viewIntro() {
   return `<section class="intro">${cardRain()}
     <h1>${logoMark()}<span>Trumps</span></h1>
     <p class="tag">Be the best, trump the rest</p>
+    <p class="by">by <a href="https://nickthompsondesign.co.uk/" target="_blank" rel="noopener">Nick Thompson</a></p>
     <div class="art" aria-hidden="true"><svg viewBox="0 10 320 250">
       ${card(100, -21, "J", "clubs", false)}${card(100, -7, "Q", "diamonds", true)}${card(100, 7, "K", "spades", false)}${card(100, 21, "A", "hearts", true)}
     </svg></div>
@@ -1177,6 +1183,7 @@ function viewPlayHero() {
         <button class="btn btn-primary" data-a="totricks">Finish round</button>
       </div></div>`;
 }
+function viewPlayHeroFor() { return viewPlayHero().replace(/ data-a="[^"]*"/g, ""); }
 function viewPlay() {
   return viewPlayHero();
   const r = S.round, x = rd(r), max = cardsFor(r);
@@ -1444,34 +1451,41 @@ function sweepShapes(el, H) {
   const closed = h => `inset(0 0 ${Math.max(0, H - h)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 0px 0px)";
   return { fill, edge, closed, open, edgeAt: y => `translateY(${y - 40}px)` };
 }
+// Exactly the round-start slide's motion. The panel carries a copy of the in-play screen as its content:
+// going in, the panel grows from the header while that content rises in; then the real screen takes over
+// underneath and the panel is removed (they match, so nothing moves). Coming out is the reverse.
 function playTakeover(entering, commit) {
   if (taking) return;
   const band = document.querySelector(".band");
   if (reduceMotion.matches || !band || !document.body.animate) { commit(); return; }
   taking = true;
   const H = innerHeight, done = () => { taking = false; };
+  const ease = "cubic-bezier(.2,.8,.2,1)", easeIn = "cubic-bezier(.6,0,.8,.2)";
+  const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H);
+  const offEdge = edgeAt(H + 14); // fully open: the white edge sits just below the screen, so nothing pops when the panel goes
   if (entering) {
-    const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H), bandH = band.getBoundingClientRect().height;
-    const opts = { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" };
-    edge.animate([{ transform: edgeAt(bandH) }, { transform: edgeAt(H) }], opts);
-    fill.animate([{ clipPath: closed(bandH) }, { clipPath: open }], opts).finished.then(() => {
-      commit(); // the in-play screen is the same colour underneath; fade the panel off as its content rises in
-      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).finished.then(() => el.remove());
-      done();
+    const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(true); el.appendChild(app);
+    centreSuitNumbers();
+    const bandH = band.getBoundingClientRect().height;
+    const go = (n, f, o) => n.animate(f, { fill: "forwards", ...o });
+    go(edge, [{ transform: edgeAt(bandH) }, { transform: offEdge }], { duration: 480, easing: ease });
+    app.style.opacity = "0";
+    const rise = go(app, [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 260, easing: ease, fill: "both" });
+    const grow = go(fill, [{ clipPath: closed(bandH) }, { clipPath: open }], { duration: 480, easing: ease });
+    Promise.all([rise.finished, grow.finished]).then(() => {
+      ui.noEntrance = true; commit(); el.remove(); done();
     }).catch(() => { el.remove(); done(); });
   } else {
-    // content lifts away first, like the round-start slide closing
-    const parts = document.querySelectorAll(".hp-band .bar, .hp-top, .hp-grid");
-    const outs = [...parts].map(p => p.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: "cubic-bezier(.6,0,.8,.2)", fill: "forwards" }));
-    Promise.all(outs.map(a => a.finished)).catch(() => {}).then(() => {
-      const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H);
-      fill.style.clipPath = open; edge.style.transform = edgeAt(H);
-      commit();
-      const nb = document.querySelector(".band"), toH = nb ? nb.getBoundingClientRect().height : 200;
-      const opts = { duration: 440, easing: "cubic-bezier(.6,0,.8,.2)", fill: "forwards" };
-      edge.animate([{ transform: edgeAt(H) }, { transform: edgeAt(toH) }], opts);
-      fill.animate([{ clipPath: open }, { clipPath: closed(toH) }], opts).finished.then(() => { el.remove(); done(); }).catch(() => { el.remove(); done(); });
-    });
+    const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(false); el.appendChild(app);
+    centreSuitNumbers();
+    fill.style.clipPath = open; edge.style.transform = offEdge;
+    commit(); // the next screen goes in underneath, hidden by the panel
+    const nb = document.querySelector(".band"), toH = nb ? nb.getBoundingClientRect().height : 200;
+    const go = (n, f, o) => n.animate(f, { fill: "forwards", ...o });
+    go(app, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: easeIn });
+    go(edge, [{ transform: offEdge }, { transform: edgeAt(toH) }], { duration: 440, delay: 120, easing: easeIn });
+    go(fill, [{ clipPath: open }, { clipPath: closed(toH) }], { duration: 440, delay: 120, easing: easeIn })
+      .finished.then(() => { el.remove(); done(); }).catch(() => { el.remove(); done(); });
   }
 }
 // Called after every render: keeps the background in step if a screen was reached another way (a reload, a menu).
@@ -1499,36 +1513,38 @@ function screenOf() {
 }
 const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
 function screenTransition() {
+  const APP = document.getElementById("app");
   const now = screenOf(), prev = lastScreen; lastScreen = now;
   if (!prev || !document.body.animate) return;
   const changed = prev.key !== now.key, step = !changed && prev.sub !== now.sub;
   if (!changed && !step) return;
   const dir = now.order >= prev.order ? 1 : -1;
   if (reduceMotion.matches) {
-    document.querySelectorAll(changed ? ".body > :not(.actions), .intro > *" : ".panel.bid").forEach(el =>
+    APP.querySelectorAll(changed ? ".body > :not(.actions), .intro > *" : ".panel.bid").forEach(el =>
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "linear" }));
     return;
   }
   if (step) {
-    const card = document.querySelector(".panel.bid");
+    const card = APP.querySelector(".panel.bid");
     card?.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: EASE_OUT });
     return;
   }
   if (S.phase === "play") {
-    document.querySelectorAll(".hp-band .bar, .hp-top, .hp-grid, .actions").forEach((el, i) => el.animate(
+    if (ui.noEntrance) { ui.noEntrance = false; return; }
+    APP.querySelectorAll(".hp-band .bar, .hp-top, .hp-grid, .actions").forEach((el, i) => el.animate(
       [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }],
       { duration: 340, delay: i * 60, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
     return;
   }
-  const parts = S.phase === "intro" ? document.querySelectorAll(".intro > :not(.rain)") : document.querySelectorAll(".body > :not(.actions)");
+  const parts = S.phase === "intro" ? APP.querySelectorAll(".intro > :not(.rain)") : APP.querySelectorAll(".body > :not(.actions)");
   parts.forEach((el, i) => el.animate(
     [{ opacity: 0, transform: S.phase === "intro" ? "translateY(18px)" : `translateX(${dir * 32}px)` }, { opacity: 1, transform: "none" }],
     { duration: 340, delay: Math.min(i, 5) * 45, easing: EASE_OUT, fill: "backwards" }));
   // header text settles in; the colour itself already fades between suits
-  document.querySelectorAll(".band h1, .band .sub, .hero > div:last-child").forEach(el =>
+  APP.querySelectorAll(".band h1, .band .sub, .hero > div:last-child").forEach(el =>
     el.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: 40, easing: EASE_OUT, fill: "backwards" }));
   // scores count up to their new totals
-  document.querySelectorAll(".res .tot[data-from]").forEach((el, i) => countUp(el, +el.dataset.from, +el.textContent, 250 + i * 70));
+  APP.querySelectorAll(".res .tot[data-from]").forEach((el, i) => countUp(el, +el.dataset.from, +el.textContent, 250 + i * 70));
 }
 function countUp(el, from, to, delay) {
   if (from === to) return;
