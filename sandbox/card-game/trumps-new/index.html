@@ -56,6 +56,9 @@
   .role { flex: 1; min-width: 0; background: rgba(0,0,0,0.2); border-radius: 14px; padding: 9px 12px; }
   .role span { display: block; font-size: 12px; opacity: 0.8; }
   .role b { display: block; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .role.lead { background: rgba(255,255,255,0.95); color: #15120e; padding: 10px 16px; }
+  .role.lead span { font-size: 13px; font-weight: 600; opacity: 0.7; }
+  .role.lead b { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
   .role-btn { flex: 0 0 66px; border: 0; background: rgba(0,0,0,0.2); color: #fff; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; }
   .role-btn svg { width: 20px; height: 20px; }
   .band h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 22px 0 6px; }
@@ -148,7 +151,7 @@
   .seat-list { list-style: none; margin: 0; padding: 0; }
   .seat-row { display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--line); transition: transform .25s var(--ease), background .2s, box-shadow .2s; }
   .seat-row:last-child { border-bottom-color: transparent; }
-  .seat-row.drag { transition: none; position: relative; z-index: 2; background: #34302a; border-radius: 14px; border-bottom-color: transparent; box-shadow: 0 14px 30px rgba(0,0,0,0.5); }
+  .seat-row.drag { transition: none; position: relative; z-index: 2; background: rgba(255,255,255,0.14); border-radius: 14px; border-bottom-color: transparent; box-shadow: 0 14px 30px rgba(0,0,0,0.5); }
   .grip { flex: 0 0 auto; width: 40px; height: 48px; border: 0; background: transparent; color: var(--mut); display: grid; place-items: center; cursor: grab; touch-action: none; }
   .grip svg { width: 20px; height: 20px; }
   .seat-row.drag .grip { color: var(--ink); cursor: grabbing; }
@@ -157,7 +160,7 @@
   input.seat-name, .name-input { background: var(--surf2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 16px; font-weight: 400; width: 100%; }
   input.seat-name:focus, .name-input:focus { outline: none; border-color: rgba(245,240,230,0.5); }
   .role-tag { flex: 0 0 auto; font-size: 13px; color: var(--mut); }
-  .role-tag.lead { color: var(--ink); font-weight: 600; } .role-tag.deal { color: var(--warn); }
+  .role-tag.lead { color: #15120e; background: var(--ink); font-weight: 700; padding: 4px 10px; border-radius: 8px; } .role-tag.deal { color: var(--warn); }
   .sq { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; }
   .sq:disabled { opacity: 0.25; cursor: default; }
   .sq svg { width: 18px; height: 18px; }
@@ -165,6 +168,8 @@
   .table { position: relative; width: 100%; max-width: 290px; aspect-ratio: 1; margin: 0 auto 8px; touch-action: none; }
   .felt { position: absolute; inset: 24%; border-radius: 50%; background: var(--surf2); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--mut); }
   .felt svg { width: 22px; height: 22px; color: var(--ink); }
+  .sheet .seat { background: rgba(30,27,24,0.7); }
+  .sheet .seat.lead { background: var(--ink); }
   .seat { position: absolute; transform: translate(-50%, -50%); max-width: 110px; min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surf2); color: var(--ink); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: grab; touch-action: none; transition: left .3s var(--ease), top .3s var(--ease), background .2s, box-shadow .2s; }
   .seat.lead { background: var(--ink); color: #15120e; font-weight: 600; }
   .seat.deal { border-color: rgba(242,169,100,0.8); }
@@ -175,10 +180,15 @@
   .heads-up { padding: 12px 14px; border-radius: 14px; background: rgba(242,169,100,0.1); border: 1px solid rgba(242,169,100,0.4); color: var(--warn); font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
 
   /* Sheets */
-  .overlay { position: fixed; inset: 0; background: rgba(10,9,8,0.75); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,9,8,0.3); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
   .overlay.enter { animation: fade .2s ease; }
   .overlay.enter .sheet { animation: up .3s var(--ease); }
-  .sheet { background: var(--surf); width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .sheet { --surf2: rgba(255,255,255,0.09); --line: rgba(255,255,255,0.14);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--suit) 38%, rgba(28,25,22,0.55)) 0%, rgba(28,25,22,0.74) 260px);
+    -webkit-backdrop-filter: blur(44px) saturate(1.6); backdrop-filter: blur(44px) saturate(1.6);
+    border: 1px solid rgba(255,255,255,0.28); border-bottom: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 -12px 40px rgba(0,0,0,0.35);
+    width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .sheet-head h2 { margin: 0; font-size: 24px; }
   .sheet-head .ib { background: var(--surf2); color: var(--ink); }
@@ -342,8 +352,7 @@ function gameHead() {
         <div class="hand">Hand ${r + 1} of ${S.startCards}</div></div>
     </div>
     <div class="roles">
-      <div class="role"><span>Leads</span><b>${esc(orderFor(r)[0].name)}</b></div>
-      <div class="role"><span>Deals</span><b>${esc(dealerFor(r).name)}</b></div>
+      <div class="role lead"><span>Leads this hand</span><b>${esc(orderFor(r)[0].name)}</b></div>
       <button class="role-btn" data-a="sheet" data-v="seats" aria-label="Change seats">${ICON.seats}Seats</button>
     </div>
   </header>`;
@@ -362,7 +371,7 @@ function orderList(r, live) {
   return `<ul class="order">${order.map((q, k) => {
     const cls = live ? (k === S.bidStep ? "now" : k > S.bidStep ? "wait" : "") : "";
     const b = live && k === S.bidStep ? S.draft : (live && k > S.bidStep ? null : x.bids[q.id]);
-    const tag = k === 0 ? '<span class="tag">leads</span>' : k === order.length - 1 ? '<span class="tag">deals</span>' : "";
+    const tag = k === 0 ? '<span class="tag">leads</span>' : "";
     return `<li class="${cls}"><span class="n">${esc(q.name)}</span>${tag}<span class="b">${b == null ? "–" : b}</span></li>`;
   }).join("")}</ul>`;
 }
@@ -373,8 +382,8 @@ function roleIdx() {
   return { lead, deal: (lead - 1 + n()) % n() };
 }
 function seatPos(i, count = n()) { const a = (-90 + i * 360 / count) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) }; }
-const roleName = (i, r) => i === r.lead ? "lead" : i === r.deal ? "deal" : "";
-const roleText = role => role === "lead" ? "Leads" : role === "deal" ? "Deals" : "";
+const roleName = (i, r) => i === r.lead ? "lead" : "";
+const roleText = role => role === "lead" ? "Leads" : "";
 
 // editable = setup screen: names can be typed, players removed, tap a seat on the table to lead first.
 function seatsBlock(editable) {
@@ -403,7 +412,7 @@ function seatsBlock(editable) {
         <div class="felt">${ICON.turn}<span>Clockwise</span></div>
         ${S.players.map((p, i) => { const { x, y } = seatPos(i); return `<div class="seat ${roleName(i, r)}" data-sid="${p.id}" style="left:${x}%;top:${y}%">${esc(p.name)}</div>`; }).join("")}
       </div>
-      <p class="key"><span><i class="k-lead"></i>Leads</span><span><i class="k-deal"></i>Deals</span></p>
+      <p class="key"><span><i class="k-lead"></i>Leads</span></p>
     </div>
   </div>`;
 }
@@ -603,7 +612,7 @@ function viewResult() {
       }).join("")}
     </section>
     <button class="btn btn-primary" data-a="nextround">${last ? "See final scores" : `Next hand: ${plural(cardsFor(next), "card")}, ${suitFor(next).n}`}</button>
-    ${last ? "" : `<p class="hint center" style="margin-top:10px">${esc(orderFor(next)[0].name)} leads, ${esc(dealerFor(next).name)} deals</p>`}</div>`;
+    ${last ? "" : `<p class="hint center" style="margin-top:10px">${esc(orderFor(next)[0].name)} leads next</p>`}</div>`;
 }
 
 function viewDone() {
