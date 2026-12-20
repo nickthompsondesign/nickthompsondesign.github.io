@@ -1390,7 +1390,7 @@ function playBackdrop() {
   const done = () => { document.body.classList.remove("pb-moving"); if (!playOpen) bg.classList.remove("on"); };
   if (reduceMotion.matches) { bg.classList.toggle("on", want); edge.style.transform = edgeAt(offscreen); done(); return; }
   bg.classList.add("on");
-  const opts = want ? { duration: 520, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" } : { duration: 400, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" };
+  const opts = want ? { duration: 460, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" } : { duration: 400, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" };
   const from = want ? [closed, edgeAt(bandH)] : [open, edgeAt(offscreen)], to = want ? [open, edgeAt(offscreen)] : [closed, edgeAt(bandH)];
   edge.animate([{ transform: from[1] }, { transform: to[1] }], opts);
   fill.animate([{ clipPath: from[0] }, { clipPath: to[0] }], opts).finished.then(() => { if (playOpen === want) done(); }).catch(() => {});
@@ -1559,7 +1559,9 @@ const A = {
   pickbid(el) {
     if (ui.advancing) return;
     S.draft = +el.dataset.v; render();
-    ui.advancing = true; ui.advanceTimer = setTimeout(() => { ui.advancing = false; if (S.phase === "bid") A.bidnext(); }, 260);
+    // the last guess moves straight on so the header starts growing almost as soon as it is tapped
+    const wait = S.bidStep === n() - 1 ? 90 : 260;
+    ui.advancing = true; ui.advanceTimer = setTimeout(() => { ui.advancing = false; if (S.phase === "bid") A.bidnext(); }, wait);
   },
   picktrick(el) {
     if (ui.advancing) return;
