@@ -203,7 +203,7 @@
   .strip button.now { background: var(--accent); color: var(--paper); border: 2px solid var(--paper); }
   .strip button:disabled { cursor: default; }
   .strip button.wait { color: var(--mut); }
-  .leads { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 4px 12px; min-height: 32px; border-radius: 10px; background: var(--shade); font-size: 15px; }
+  .leads { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 18px; line-height: 1.2; }
   .leads b { font-weight: 800; }
   .scores { display: flex; overflow-x: auto; scrollbar-width: none; gap: 4px; background: var(--surf); border: 1px solid var(--edge); border-radius: 16px; padding: 8px 12px; margin-bottom: 8px; box-shadow: var(--card-shadow); }
   .scores::-webkit-scrollbar { display: none; }
@@ -279,7 +279,7 @@
   .name-row input.seat-name { flex: 1; }
   /* Round in play: A pill in the header */
   .live-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; margin-left: 8px; padding: 4px 12px 4px 8px; border-radius: 999px; background: var(--paper); color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
-  .leads + .live-pill { margin-left: 4px; }
+  .leads + .live-pill { margin-left: 12px; }
   .live-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 var(--live); animation: livepulse 1.6s ease-out infinite; }
   @keyframes livepulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
   /* Round in play: B banner on the felt */
