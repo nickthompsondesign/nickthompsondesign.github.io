@@ -89,21 +89,33 @@
   .ibtn:disabled { opacity: 0.25; cursor: default; }
   .ibtn.x { color: var(--red); }
   .ibtn svg { width: 18px; height: 18px; }
-  .seats { position: relative; }
-  .seats .prow { transition: transform .2s var(--ease); background: transparent; }
-  .seats .prow.drag { transition: none; z-index: 2; position: relative; background: #14175a; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
-  .grip { flex: 0 0 auto; width: 36px; height: 44px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: grab; touch-action: none; }
-  .grip svg { width: 18px; height: 18px; }
-  .prow.drag .grip { cursor: grabbing; color: #fff; }
-  .seatno { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
-  .table { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1; margin: 6px auto 14px; }
-  .table .felt { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(91,63,192,0.35), rgba(91,63,192,0.08)); border: 1px solid var(--line); display: grid; place-items: center; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.4; }
-  .table .felt b { display: block; font-size: 22px; color: var(--lav-light); font-weight: 400; }
-  .seat { position: absolute; transform: translate(-50%, -50%); max-width: 104px; min-height: 36px; padding: 6px 12px; border-radius: 100px; border: 1px solid var(--line); background: #0c0f45; color: #fff; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seating .table { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 4px auto 10px; }
+  .felt { position: absolute; inset: 24%; border-radius: 50%; background: radial-gradient(circle, rgba(91,63,192,0.3), rgba(91,63,192,0.06)); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--muted); }
+  .felt svg { width: 22px; height: 22px; color: var(--lav-light); }
+  .seat { position: absolute; transform: translate(-50%, -50%); max-width: 108px; min-height: 36px; padding: 7px 13px; border-radius: 100px; border: 1px solid var(--line); background: #0c0f45; color: #fff; font: inherit; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: left .3s var(--ease), top .3s var(--ease), background .2s, border-color .2s; }
   button.seat { cursor: pointer; }
-  .seat.lead { background: var(--grad); border-color: transparent; }
-  .seat.deal { border-color: rgba(255,184,107,0.6); }
-  .note { font-size: 14px; color: var(--warn); margin: 8px 0 0; }
+  .seat.lead { background: #5b3fc0; border-color: #8f76f0; }
+  .seat.deal { border-color: rgba(255,184,107,0.7); }
+  .key { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .key .k-lead { background: #5b3fc0; border: 1px solid #8f76f0; }
+  .key .k-deal { border: 1.5px solid rgba(255,184,107,0.8); }
+  .seat-list { list-style: none; margin: 0; padding: 0; }
+  .seat-row { display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid rgba(167,139,250,0.12); background: transparent; transition: transform .25s var(--ease), background .2s, box-shadow .2s; }
+  .seat-row:last-child { border-bottom-color: transparent; }
+  .seat-row.drag { border-radius: 14px; border-bottom-color: transparent; transition: none; position: relative; z-index: 2; background: #161a5e; box-shadow: 0 14px 30px rgba(0,0,0,0.45); }
+  .grip { flex: 0 0 auto; width: 40px; height: 48px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: grab; touch-action: none; border-radius: 10px; }
+  .grip svg { width: 20px; height: 20px; }
+  .seat-row.drag .grip { cursor: grabbing; color: #fff; }
+  .seatno { flex: 0 0 auto; width: 26px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .seat-name { flex: 1; min-width: 0; font-size: 17px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  input.seat-name { background: var(--field); border: 1px solid rgba(167,139,250,0.3); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 16px; }
+  input.seat-name:focus { outline: none; border-color: var(--lav); }
+  .role-tag { flex: 0 0 auto; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .role-tag.lead { color: var(--lav-light); } .role-tag.deal { color: var(--warn); }
+  .heads-up { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: rgba(255,184,107,0.1); border: 1px solid rgba(255,184,107,0.4); color: var(--warn); font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
+  .seats-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: #fff; font-size: 13px; cursor: pointer; }
+  .seats-btn svg { width: 20px; height: 20px; }
   .add { width: 100%; background: transparent; border: 1.5px dashed rgba(167,139,250,0.4); color: var(--muted); border-radius: 14px; padding: 12px; margin-top: 10px; cursor: pointer; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .chip { min-height: 42px; padding: 8px 16px; border-radius: 100px; border: 1px solid var(--line); background: transparent; color: #fff; cursor: pointer; }
@@ -125,7 +137,7 @@
   .suit.gold { font-size: 18px; font-weight: 700; letter-spacing: 0.1em; color: var(--lav-light); }
   .round .ibtn { width: 44px; height: 44px; background: var(--panel); }
 
-  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .roles { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 12px; }
   .role { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; }
   .role .k { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
   .role .v { font-size: 17px; font-weight: 400; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -197,8 +209,10 @@
   .winner .who { font-family: var(--font-heading); font-size: 40px; font-weight: 600; letter-spacing: var(--tight); margin: 6px 0; }
 
   /* Sheets */
-  .overlay { position: fixed; inset: 0; background: rgba(0,1,19,0.8); backdrop-filter: blur(6px); z-index: 50; display: flex; align-items: flex-end; justify-content: center; animation: fade .2s ease; }
-  .sheet { background: #0a0c3a; border: 1px solid rgba(167,139,250,0.4); border-bottom: 0; border-radius: 24px 24px 0 0; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)); animation: up .35s var(--ease); }
+  .overlay { position: fixed; inset: 0; background: rgba(0,1,19,0.8); backdrop-filter: blur(6px); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .overlay.enter { animation: fade .2s ease; }
+  .overlay.enter .sheet { animation: up .3s var(--ease); }
+  .sheet { background: #0a0c3a; border: 1px solid rgba(167,139,250,0.4); border-bottom: 0; border-radius: 24px 24px 0 0; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .sheet-head h2 { margin: 0; font-size: 22px; }
   .sheet .sec { margin-bottom: 18px; }
@@ -239,6 +253,10 @@ const RULES = {
   tricksOnly: "Tricks won only, no bonus",
 };
 const ICON = {
+  grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>',
+  seats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
   minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>',
@@ -361,51 +379,90 @@ function header() {
     <div class="roles">
       <div class="role lead"><div class="k">Leads</div><div class="v">${esc(orderFor(r)[0].name)}</div></div>
       <div class="role"><div class="k">Deals</div><div class="v">${esc(dealerFor(r).name)}</div></div>
+      <button class="seats-btn" data-a="sheet" data-v="seats" aria-label="Change seats">${ICON.seats}Seats</button>
     </div>`;
 }
 
-const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function inGame() { return ["bid", "play", "tricks", "result"].includes(S.phase); }
-function tableView() {
-  const game = inGame();
-  const leadI = game ? S.players.indexOf(orderFor(S.round)[0]) : S.firstLeader;
-  const dealI = (leadI - 1 + n()) % n();
-  return `<div class="table" aria-label="Seating, clockwise">
-    <div class="felt"><div><b>↻</b>Clockwise</div></div>
-    ${S.players.map((p, i) => {
-      const a = (-90 + i * 360 / n()) * Math.PI / 180;
-      const x = 50 + 40 * Math.cos(a), y = 50 + 40 * Math.sin(a);
-      const cls = "seat" + (i === leadI ? " lead" : i === dealI ? " deal" : "");
-      const label = `${esc(p.name)}`;
-      return game
-        ? `<span class="${cls}" style="left:${x}%;top:${y}%" data-seatname="${i}">${label}</span>`
-        : `<button class="${cls}" style="left:${x}%;top:${y}%" data-a="leader" data-i="${i}" data-seatname="${i}" aria-label="${label}${i === leadI ? ", leads first" : ""}">${label}</button>`;
-    }).join("")}
-  </div>
-  <p class="hint" style="text-align:center;margin-top:-4px"><span style="color:var(--lav-light)">●</span> Leads &nbsp; <span style="color:var(--warn)">○</span> Deals</p>`;
+function roleIdx() {
+  const lead = inGame() ? S.players.indexOf(orderFor(S.round)[0]) : S.firstLeader;
+  return { lead, deal: (lead - 1 + n()) % n() };
 }
-function seatList(canRemove) {
-  return `<div class="seats">${S.players.map((p, i) => `<div class="prow">
-      <button class="grip" data-grip aria-label="Drag to move ${esc(p.name)}">${GRIP}</button>
-      <span class="seatno" aria-hidden="true">${i + 1}</span>
-      <input value="${esc(p.name)}" data-a="name" data-i="${i}" aria-label="Seat ${i + 1} name" autocomplete="off" />
-      <button class="ibtn" data-a="move" data-i="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(p.name)} up">${ICON.up}</button>
-      <button class="ibtn" data-a="move" data-i="${i}" data-d="1" ${i === n() - 1 ? "disabled" : ""} aria-label="Move ${esc(p.name)} down">${ICON.down}</button>
-      ${canRemove ? `<button class="ibtn x" data-a="remove" data-i="${i}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">✕</button>` : ""}
-    </div>`).join("")}</div>`;
+function seatPos(i) { const a = (-90 + i * 360 / n()) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) }; }
+const roleName = (i, r) => i === r.lead ? "lead" : i === r.deal ? "deal" : "";
+
+// One seating block: a live table plus a list you can drag or step through.
+// editable = setup screen (names can be typed, players removed, tap a seat to lead first).
+function seatsBlock(editable) {
+  const r = roleIdx(), tag = editable ? "button" : "span";
+  return `<div class="seating" data-seating="${editable ? 1 : 0}">
+    <div class="table" aria-hidden="true">
+      <div class="felt">${ICON.turn}<span>Clockwise</span></div>
+      ${S.players.map((p, i) => { const { x, y } = seatPos(i); return `<${tag} class="seat ${roleName(i, r)}" data-sid="${p.id}" style="left:${x}%;top:${y}%" ${editable ? `data-a="seatlead" data-id="${p.id}" tabindex="-1"` : ""}>${esc(p.name)}</${tag}>`; }).join("")}
+    </div>
+    <p class="key"><span><i class="k-lead"></i>Leads</span><span><i class="k-deal"></i>Deals</span></p>
+    <ol class="seat-list">${S.players.map((p, i) => {
+      const role = roleName(i, r);
+      return `<li class="seat-row" data-id="${p.id}">
+        <button class="grip" data-grip aria-label="Drag to move ${esc(p.name)}">${ICON.grip}</button>
+        <span class="seatno">${i + 1}</span>
+        ${editable
+          ? `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Seat ${i + 1} name" autocomplete="off" />`
+          : `<span class="seat-name">${esc(p.name)}</span><span class="role-tag ${role}">${role === "lead" ? "Leads" : role === "deal" ? "Deals" : ""}</span>`}
+        <button class="ibtn" data-a="seatmove" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(p.name)} up">${ICON.up}</button>
+        <button class="ibtn" data-a="seatmove" data-d="1" ${i === n() - 1 ? "disabled" : ""} aria-label="Move ${esc(p.name)} down">${ICON.down}</button>
+        ${editable ? `<button class="ibtn x" data-a="remove" data-id="${p.id}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">${ICON.close}</button>` : ""}
+      </li>`;
+    }).join("")}</ol>
+  </div>`;
 }
+
 // Move a player to a new seat. Mid-game, the person leading this hand stays the same.
 function reorder(from, to) {
-  if (from === to) return;
+  if (from === to) return false;
   const game = inGame();
   const lead = game ? orderFor(S.round)[0] : S.players[S.firstLeader];
   const [p] = S.players.splice(from, 1); S.players.splice(to, 0, p);
   const li = S.players.indexOf(lead);
   S.firstLeader = game ? (((li - S.round) % n()) + n()) % n() : li;
-  if (game && S.phase === "bid" && (S.bidStep > 0 || Object.keys(rd(S.round).bids).length)) {
-    rd(S.round).bids = {}; S.bidStep = 0; enterBidStep();
-    ui.note = "Seats changed, so guessing for this hand starts again.";
+  if (game && S.phase === "bid") { rd(S.round).bids = {}; S.bidStep = 0; enterBidStep(); }
+  save();
+  return true;
+}
+
+// Update seating blocks in place (no re-render), sliding rows and seats to their new spots.
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function patchSeats() {
+  const r = roleIdx(), focused = document.activeElement;
+  document.querySelectorAll("[data-seating]").forEach(root => {
+    const list = root.querySelector(".seat-list");
+    const rows = new Map([...list.children].map(el => [el.dataset.id, el]));
+    const before = new Map([...rows].map(([id, el]) => [id, el.getBoundingClientRect().top]));
+    rows.forEach(el => { el.classList.remove("drag"); el.style.transition = "none"; el.style.transform = ""; });
+    S.players.forEach(p => list.appendChild(rows.get(p.id)));
+    S.players.forEach((p, i) => {
+      const el = rows.get(p.id), role = roleName(i, r);
+      el.querySelector(".seatno").textContent = i + 1;
+      const [up, down] = el.querySelectorAll('[data-a="seatmove"]');
+      up.disabled = i === 0; down.disabled = i === n() - 1;
+      const t = el.querySelector(".role-tag");
+      if (t) { t.className = "role-tag " + role; t.textContent = role === "lead" ? "Leads" : role === "deal" ? "Deals" : ""; }
+      const input = el.querySelector("input.seat-name"); if (input) input.setAttribute("aria-label", `Seat ${i + 1} name`);
+      const dy = before.get(p.id) - el.getBoundingClientRect().top;
+      if (dy && !reduceMotion.matches) el.style.transform = `translateY(${dy}px)`;
+      const seat = root.querySelector(`.seat[data-sid="${p.id}"]`), { x, y } = seatPos(i);
+      seat.style.left = x + "%"; seat.style.top = y + "%"; seat.className = "seat " + role;
+    });
+    list.getBoundingClientRect();
+    rows.forEach(el => { el.style.transition = ""; el.style.transform = ""; });
+  });
+  if (focused && document.activeElement !== focused && document.contains(focused)) {
+    (focused.disabled ? focused.parentElement.querySelector('[data-a="seatmove"]:not(:disabled)') : focused)?.focus();
   }
+  const chips = document.getElementById("leadchips"); if (chips) chips.innerHTML = leaderChips();
+}
+function leaderChips() {
+  return S.players.map((p, i) => `<button class="chip${i === S.firstLeader ? " sel" : ""}" role="radio" aria-checked="${i === S.firstLeader}" data-a="leader" data-i="${i}">${esc(p.name)}</button>`).join("");
 }
 
 function viewSetup() {
@@ -414,14 +471,13 @@ function viewSetup() {
   if (S.firstLeader >= n()) S.firstLeader = 0;
   return `<span class="eyebrow">Card game · New version</span><h1>Trumps</h1>
   <section class="panel"><h2>Where you're sat</h2>
-    <p class="hint">Go round the table clockwise. Drag the dots or use the arrows to move someone. Tap a name on the table to make them lead first.</p>
-    ${tableView()}
-    ${seatList(true)}
+    <p class="hint">Start with anyone and go round the table clockwise. Drag the dots or use the arrows to move someone.</p>
+    ${seatsBlock(true)}
     <button class="add" data-a="add" ${n() >= 8 ? "disabled" : ""}>+ Add player</button>
   </section>
   <section class="panel"><h2>Who leads first?</h2>
-    <p class="hint">They guess first and play the first card. It moves one seat clockwise each hand, and the person before them deals.</p>
-    <div class="chips" role="radiogroup">${S.players.map((p, i) => `<button class="chip${i === S.firstLeader ? " sel" : ""}" role="radio" aria-checked="${i === S.firstLeader}" data-a="leader" data-i="${i}">${esc(p.name)}</button>`).join("")}</div>
+    <p class="hint">They guess first and play the first card. You can also tap their name on the table. It moves one seat clockwise each hand.</p>
+    <div class="chips" role="radiogroup" id="leadchips">${leaderChips()}</div>
     <button class="link" data-a="randlead">Pick at random</button>${ui.pick ? `<span class="hint" aria-live="polite"> ${esc(ui.pick)}</span>` : ""}
   </section>
   <section class="panel"><h2>Cards in the first hand</h2>
@@ -531,7 +587,7 @@ function viewSheet() {
   if (!ui.sheet) return "";
   let body = "";
   if (ui.sheet === "scores") {
-    body = `<div class="sheet-head"><h2>Scoreboard</h2><button class="ibtn" data-a="close" aria-label="Close">✕</button></div>
+    body = `<div class="sheet-head"><h2>Scoreboard</h2><button class="ibtn" data-a="close" aria-label="Close">${ICON.close}</button></div>
       <p class="hint">Each cell shows guess / won, then points. Tap a finished hand to fix it.</p>
       <div class="tbl-wrap"><table><thead><tr><th>Hand</th>${S.players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>
       ${Array.from({ length: S.startCards }, (_, r) => {
@@ -542,19 +598,25 @@ function viewSheet() {
       }).join("")}</tbody>
       <tfoot><tr><td>Total</td>${S.players.map(p => `<td>${total(p.id)}</td>`).join("")}</tr></tfoot></table></div>`;
   } else if (ui.sheet === "menu") {
-    body = `<div class="sheet-head"><h2>Game menu</h2><button class="ibtn" data-a="close" aria-label="Close">✕</button></div>
-      <div class="sec"><h2>Seating and names</h2>
-        <p class="hint">Swapped seats? Drag or use the arrows. ${esc(orderFor(S.round)[0].name)} still leads this hand.</p>
-        ${tableView()}${seatList(false)}${ui.note ? `<p class="note" aria-live="polite">${esc(ui.note)}</p>` : ""}</div>
+    body = `<div class="sheet-head"><h2>Game menu</h2><button class="ibtn" data-a="close" aria-label="Close">${ICON.close}</button></div>
+      <div class="sec"><h2>Names</h2>${S.players.map(p => `<div class="prow"><input value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Name" autocomplete="off" /></div>`).join("")}
+        <button class="btn btn-ghost" style="margin-top:10px" data-a="sheet" data-v="seats">Change seats</button></div>
       <div class="sec"><h2>Scoring</h2><select data-a="rule" aria-label="Scoring rule">${Object.entries(RULES).map(([k, v]) => `<option value="${k}" ${S.scoringRule === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       ${ui.confirm
         ? `<div class="sec panel"><h2>End this game?</h2><p class="hint">All scores for this game will be cleared. This can't be undone.</p>
             <div class="btn-row"><button class="btn btn-ghost" data-a="noend">Cancel</button><button class="btn btn-danger" data-a="yesend">End game</button></div></div>`
         : `<button class="btn btn-danger" data-a="askend">End game and start again</button>`}`;
+  } else if (ui.sheet === "seats") {
+    const guessing = S.phase === "bid" && S.bidStep > 0;
+    body = `<div class="sheet-head"><h2>Seats</h2><button class="ibtn" data-a="close" aria-label="Close">${ICON.close}</button></div>
+      <p class="hint">If someone moves, drag them to their new seat. ${esc(orderFor(S.round)[0].name)} still leads this hand.</p>
+      ${guessing ? `<div class="heads-up" role="note">Guessing has started. Moving anyone means this hand's guesses start again.</div>` : ""}
+      ${seatsBlock(false)}
+      <button class="btn btn-grad" style="margin-top:14px" data-a="close">Done</button>`;
   } else if (ui.sheet === "edit") {
     const r = ui.editRound, d = ui.editDraft, max = cardsFor(r);
     const tsum = S.players.reduce((t, p) => t + d.tricks[p.id], 0);
-    body = `<div class="sheet-head"><h2>Fix hand ${r + 1}</h2><button class="ibtn" data-a="close" aria-label="Close">✕</button></div>
+    body = `<div class="sheet-head"><h2>Fix hand ${r + 1}</h2><button class="ibtn" data-a="close" aria-label="Close">${ICON.close}</button></div>
       <p class="hint">${plural(max, "card")} · ${suitFor(r).n}</p>
       ${orderFor(r).map(p => `<div class="trow wrap"><div class="info"><div class="n">${esc(p.name)}</div></div>
         <div style="text-align:center"><div class="bidtxt">Guess</div>${stepper("eb", d.bids[p.id], d.bids[p.id] > 0, d.bids[p.id] < max, "Guess", "mini").replace(/data-a="eb"/g, `data-a="eb" data-p="${p.id}"`)}</div>
@@ -562,13 +624,15 @@ function viewSheet() {
       <div class="total ${tsum === max ? "ok" : "off"}" style="margin:12px 0">Tricks: ${tsum} of ${max}</div>
       <button class="btn btn-grad" data-a="saveedit" ${tsum === max ? "" : "disabled"}>Save changes</button>`;
   }
-  return `<div class="overlay" data-a="overlay"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="overlay${ui.enter ? " enter" : ""}" data-a="overlay"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 function render() {
   const v = { setup: viewSetup, bid: viewBid, play: viewPlay, tricks: viewTricks, result: viewResult, done: viewDone }[S.phase] || viewSetup;
+  const top = document.querySelector(".sheet")?.scrollTop || 0;
   document.getElementById("app").innerHTML = v() + viewSheet();
-  ui.anim = false;
+  const sh = document.querySelector(".sheet"); if (sh && !ui.enter) sh.scrollTop = top;
+  ui.anim = false; ui.enter = false;
   save();
 }
 
@@ -585,13 +649,15 @@ function startRound(r) {
 }
 const A = {
   name(el) {
-    const i = +el.dataset.i; S.players[i].name = el.value; save();
-    app.querySelectorAll(`[data-a="leader"][data-i="${i}"], [data-seatname="${i}"]`).forEach(c => c.textContent = el.value);
+    const i = S.players.findIndex(p => p.id === el.dataset.id); if (i < 0) return;
+    S.players[i].name = el.value; save();
+    app.querySelectorAll(`[data-a="leader"][data-i="${i}"], .seat[data-sid="${el.dataset.id}"]`).forEach(c => c.textContent = el.value);
   },
-  move(el) { const i = +el.dataset.i; reorder(i, i + +el.dataset.d); render(); },
-  remove(el) { const i = +el.dataset.i; const lead = S.players[S.firstLeader]; S.players.splice(i, 1); S.firstLeader = Math.max(0, S.players.indexOf(lead)); render(); },
+  seatmove(el) { const i = S.players.findIndex(p => p.id === el.closest(".seat-row").dataset.id); if (reorder(i, i + +el.dataset.d)) patchSeats(); },
+  seatlead(el) { S.firstLeader = S.players.findIndex(p => p.id === el.dataset.id); ui.pick = ""; patchSeats(); save(); },
+  remove(el) { const i = S.players.findIndex(p => p.id === el.dataset.id); const lead = S.players[S.firstLeader]; S.players.splice(i, 1); S.firstLeader = Math.max(0, S.players.indexOf(lead)); render(); },
   add() { S.players.push({ id: "p" + Date.now(), name: "Player " + (n() + 1) }); S.startCards = Math.min(S.startCards, maxCards(n())); render(); },
-  leader(el) { S.firstLeader = +el.dataset.i; ui.pick = ""; render(); },
+  leader(el) { S.firstLeader = +el.dataset.i; ui.pick = ""; patchSeats(); save(); },
   randlead() { S.firstLeader = Math.floor(Math.random() * n()); ui.pick = `${S.players[S.firstLeader].name} leads first.`; render(); },
   cards(el) { S.startCards = Math.max(1, Math.min(maxCards(n()), S.startCards + +el.dataset.d)); render(); },
   rule(el) { S.scoringRule = el.value; render(); },
@@ -622,7 +688,7 @@ const A = {
   savetricks() { rd(S.round).saved = true; S.phase = "result"; ui.anim = true; render(); },
   nextround() { if (S.round >= S.startCards - 1) { S.phase = "done"; ui.anim = true; } else startRound(S.round + 1); render(); },
   again() { const keep = S; S = fresh(); Object.assign(S, { players: keep.players, scoringRule: keep.scoringRule, randomTrumps: keep.randomTrumps, startCards: keep.startCards, keepAwake: keep.keepAwake, firstLeader: (keep.firstLeader + 1) % keep.players.length }); render(); },
-  sheet(el) { ui.sheet = el.dataset.v; ui.confirm = false; ui.note = ""; render(); },
+  sheet(el) { ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.confirm = false; render(); },
   close() { ui.sheet = null; render(); },
   overlay(el, e) { if (e.target === el) { ui.sheet = null; render(); } },
   askend() { ui.confirm = true; render(); },
@@ -643,7 +709,7 @@ app.addEventListener("click", e => {
 app.addEventListener("pointerdown", e => {
   const g = e.target.closest("[data-grip]"); if (!g) return;
   e.preventDefault();
-  const row = g.closest(".prow"), rows = [...row.parentElement.children];
+  const row = g.closest(".seat-row"), rows = [...row.parentElement.children];
   const from = rows.indexOf(row), h = row.getBoundingClientRect().height, startY = e.clientY;
   let to = from;
   row.classList.add("drag");
@@ -660,7 +726,8 @@ app.addEventListener("pointerdown", e => {
   };
   const end = () => {
     g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", end); g.removeEventListener("pointercancel", end);
-    reorder(from, to); render();
+    if (!reorder(from, to)) { rows.forEach(r => { r.style.transform = ""; }); row.classList.remove("drag"); return; }
+    patchSeats();
   };
   g.addEventListener("pointermove", move); g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
 });
