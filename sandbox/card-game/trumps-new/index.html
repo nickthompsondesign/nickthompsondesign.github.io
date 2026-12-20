@@ -1097,10 +1097,8 @@ function viewPlay() {
 function viewTricks() {
   const r = S.round, x = rd(r), max = cardsFor(r), order = orderFor(r);
   const sum = S.players.reduce((t, p) => t + (x.tricks[p.id] ?? 0), 0);
-  const step = S.tricksView === "step";
-  const seg = `<div class="seg" role="group" aria-label="How to enter hands won">
-      <button data-a="tricksview" data-v="list" aria-pressed="${!step}">All at once</button>
-      <button data-a="tricksview" data-v="step" aria-pressed="${step}">One by one</button></div>`;
+  const step = false; // hands won is always the all-at-once list
+  const seg = "";
   const totalLine = `<div class="total ${sum === max ? "ok" : "off"}">${sum} of ${max} hands${sum === max ? " ✓" : sum > max ? ", too many" : ""}</div>`;
   if (step) {
     const k = Math.min(S.trickStep || 0, n() - 1), p = order[k], t = x.tricks[p.id] ?? 0, last = k === n() - 1;
