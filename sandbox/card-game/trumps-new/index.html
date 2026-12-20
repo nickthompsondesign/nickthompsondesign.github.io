@@ -42,9 +42,6 @@
   .band { background: var(--suit); padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 18px; border-radius: 0 0 28px 28px; transition: background-color .45s ease; color: #fff; }
   .bar { display: flex; align-items: center; gap: 8px; }
   .word { flex: 1; font-weight: 750; font-size: 21px; letter-spacing: -0.02em; }
-  .wake { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 18px; border: 0; background: rgba(0,0,0,0.2); font-size: 13px; color: #fff; }
-  .wake .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.45); }
-  .wake.on .dot { background: #9ff0bf; }
   .ib { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,0.2); color: #fff; display: grid; place-items: center; }
   .ib svg { width: 20px; height: 20px; }
   .hero { display: flex; align-items: center; gap: 14px; margin: 18px 0; }
@@ -262,7 +259,7 @@ function fresh() {
     if (old && Array.isArray(old.players) && old.players.length >= 2) players = old.players.map(p => ({ id: p.id, name: p.name }));
     if (old && RULES[old.scoringRule]) scoringRule = old.scoringRule;
   } catch (e) {}
-  return { phase: "setup", players, firstLeader: 0, startCards: maxCards(players.length), scoringRule, randomTrumps: true, trumps: [], round: 0, rounds: [], bidStep: 0, draft: 0, keepAwake: true, seatView: "list" };
+  return { phase: "setup", players, firstLeader: 0, startCards: maxCards(players.length), scoringRule, randomTrumps: true, trumps: [], round: 0, rounds: [], bidStep: 0, draft: 0, seatView: "list" };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { S = null; }
@@ -310,24 +307,14 @@ const ranked = () => [...S.players].sort((a, b) => total(b.id) - total(a.id));
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
 
-/* ---------- Screen wake lock ---------- */
+/* ---------- Keep the screen on ---------- */
 let lock = null;
-const wakeSupported = "wakeLock" in navigator;
 async function lockOn() {
-  if (!wakeSupported || !S.keepAwake || document.visibilityState !== "visible" || lock) return paintWake();
+  if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || lock) return;
   try {
     lock = await navigator.wakeLock.request("screen");
-    lock.addEventListener("release", () => { lock = null; paintWake(); });
+    lock.addEventListener("release", () => { lock = null; });
   } catch (e) { lock = null; }
-  paintWake();
-}
-async function lockOff() { try { await lock?.release(); } catch (e) {} lock = null; paintWake(); }
-function paintWake() {
-  const b = document.getElementById("wake"); if (!b) return;
-  if (!wakeSupported) { b.className = "wake"; b.innerHTML = '<span class="dot"></span>Screen may lock'; return; }
-  b.className = "wake" + (lock ? " on" : "");
-  b.innerHTML = `<span class="dot"></span>${lock ? "Screen on" : "Keep screen on"}`;
-  b.setAttribute("aria-pressed", !!lock);
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lockOn(); });
 // Some browsers only grant the lock after a tap.
@@ -341,12 +328,11 @@ function stepper(action, value, canDown, canUp, label, cls = "stepper", extra = 
     <button class="sbtn" data-a="${action}" data-d="1" ${extra} ${canUp ? "" : "disabled"} aria-label="One more">${ICON.plus}</button>
   </div>`;
 }
-const wakeBtn = () => `<button class="wake" id="wake" data-a="wake" type="button"></button>`;
 
 function gameHead() {
   const r = S.round, s = suitFor(r), c = cardsFor(r);
   return `<header class="band">
-    <div class="bar"><span class="word">Trumps</span>${wakeBtn()}
+    <div class="bar"><span class="word">Trumps</span>
       <button class="ib" data-a="sheet" data-v="scores" aria-label="Scoreboard">${ICON.table}</button>
       <button class="ib" data-a="sheet" data-v="menu" aria-label="Game menu">${ICON.menu}</button></div>
     <div class="hero">
@@ -364,7 +350,7 @@ function gameHead() {
 }
 function plainHead(title, sub, scores) {
   return `<header class="band">
-    <div class="bar"><span class="word">Trumps</span>${wakeBtn()}${scores ? `<button class="ib" data-a="sheet" data-v="scores" aria-label="Scoreboard">${ICON.table}</button>` : ""}</div>
+    <div class="bar"><span class="word">Trumps</span>${scores ? `<button class="ib" data-a="sheet" data-v="scores" aria-label="Scoreboard">${ICON.table}</button>` : ""}</div>
     <h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}
   </header>`;
 }
@@ -684,7 +670,6 @@ function render() {
   document.getElementById("app").innerHTML = v() + viewSheet();
   const sh = document.querySelector(".sheet"); if (sh && !ui.enter) sh.scrollTop = top;
   ui.anim = false; ui.enter = false;
-  paintWake();
   save();
 }
 
@@ -697,14 +682,10 @@ function enterBidStep() {
 function startRound(r) { S.round = r; S.bidStep = 0; S.rounds[r] = { bids: {}, tricks: {} }; S.phase = "bid"; enterBidStep(); }
 function newGameKeeping(keep, leaderShift) {
   S = fresh();
-  Object.assign(S, { players: keep.players, scoringRule: keep.scoringRule, randomTrumps: keep.randomTrumps, startCards: keep.startCards, keepAwake: keep.keepAwake, seatView: keep.seatView, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
+  Object.assign(S, { players: keep.players, scoringRule: keep.scoringRule, randomTrumps: keep.randomTrumps, startCards: keep.startCards, seatView: keep.seatView, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
 }
 const clampCard = (v, r) => Math.max(0, Math.min(cardsFor(r), v));
 const A = {
-  wake() {
-    if (!wakeSupported) { alert("This browser can't keep the screen on. Turn off auto-lock in your phone settings while you play."); return; }
-    if (lock) { S.keepAwake = false; save(); lockOff(); } else { S.keepAwake = true; save(); lockOn(); }
-  },
   name(el) {
     const i = S.players.findIndex(p => p.id === el.dataset.id); if (i < 0) return;
     S.players[i].name = el.value; save();
