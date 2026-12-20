@@ -113,7 +113,7 @@
   .sum.under { color: var(--ok); } .sum.over { color: var(--warn); }
   .body > * { flex-shrink: 0; }
   .actions .hint { color: var(--on-felt); }
-  .strip div { box-shadow: var(--card-shadow); }
+  .strip button { box-shadow: var(--card-shadow); }
   .actions { position: sticky; bottom: 0; z-index: 5; margin: auto -16px 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: none; }
   h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
   .hint { font-size: 14px; color: var(--mut); line-height: 1.5; margin: 0 0 12px; }
@@ -172,6 +172,8 @@
   .order .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .order .tag { font-size: 13px; color: var(--mut); }
   .order .b { font-size: 22px; font-weight: 750; min-width: 28px; text-align: right; }
+  .order-btn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; cursor: pointer; border-radius: 8px; }
+  .order-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .order li.now .n { font-weight: 700; }
   .order li.wait { color: var(--mut); }
   .total { text-align: center; font-size: 16px; margin: 8px 0 0; }
@@ -179,11 +181,12 @@
 
   .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -16px 8px; padding: 2px 16px; scrollbar-width: none; }
   .strip::-webkit-scrollbar { display: none; }
-  .strip div { flex: 0 0 auto; scroll-snap-align: center; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; background: var(--surf); border: 1px solid var(--edge); }
+  .strip button { font: inherit; color: var(--ink); cursor: pointer; flex: 0 0 auto; scroll-snap-align: center; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; background: var(--surf); border: 1px solid var(--edge); }
   .strip span { font-size: 15px; white-space: nowrap; }
   .strip b { font-size: 20px; font-weight: 750; min-width: 12px; text-align: center; }
-  .strip div.now { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .strip div.wait { color: var(--mut); }
+  .strip button.now { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .strip button:disabled { cursor: default; }
+  .strip button.wait { color: var(--mut); }
   .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 12px 8px; border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px; margin-bottom: 12px; }
   .scores div { min-width: 0; }
   .scores span { display: block; font-size: 14px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -475,14 +478,8 @@ function picks(action, value, max, forb, extra = "") {
     `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
 }
 function numberInput(action, value, max, forb, label, extra = "") {
-  if (S.pickMode !== "step") return picks(action === "bid" ? "pickbid" : "picktrick", value, max, forb, extra);
-  const canDown = action === "bid" ? stepValue(value, -1, max, forb) !== value : value > 0;
-  const canUp = action === "bid" ? stepValue(value, 1, max, forb) !== value : value < max;
-  return stepper(action, value, canDown, canUp, label, "stepper", extra);
+  return picks(action === "bid" ? "pickbid" : "picktrick", value, max, forb, extra);
 }
-const pickModeSeg = () => `<div class="seg" role="group" aria-label="How to pick numbers">
-    <button data-a="pickmode" data-v="step" aria-pressed="${S.pickMode === "step"}">Plus and minus</button>
-    <button data-a="pickmode" data-v="grid" aria-pressed="${S.pickMode !== "step"}">Numbers</button></div>`;
 // The logo mark: a little fan of four cards, one per suit.
 function logoMark() {
   const cards = [["clubs", "black", -21], ["diamonds", "red", -7], ["spades", "black", 7], ["hearts", "red", 21]];
@@ -541,8 +538,8 @@ function orderList(r, live) {
   return `<ul class="order">${order.map((q, k) => {
     const cls = live ? (k === S.bidStep ? "now" : k > S.bidStep ? "wait" : "") : "";
     const b = live && k === S.bidStep ? S.draft : (live && k > S.bidStep ? null : x.bids[q.id]);
-    const tag = "";
-    return `<li class="${cls}"><span class="n">${esc(q.name)}</span>${tag}<span class="b">${b == null ? "–" : b}</span></li>`;
+    const row = `<span class="n">${esc(q.name)}</span><span class="b">${b == null ? "–" : b}</span>`;
+    return live ? `<li class="${cls}">${row}</li>` : `<li><button class="order-btn" data-a="gotobid" data-k="${k}" aria-label="Change ${esc(q.name)}'s guess of ${b}">${row}</button></li>`;
   }).join("")}</ul>`;
 }
 
@@ -740,9 +737,7 @@ function viewSetup() {
         ${stepper("cards", S.startCards, S.startCards > 1, S.startCards < max, "Cards in the first round", "mini")}</div>
     </section>
     <section class="panel">
-      <h2>Entering numbers</h2>
-      ${pickModeSeg()}
-      <label class="check"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>
+      <label class="check" style="margin-top:0"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>
     </section>`;
   return plainHead(titles[step], `Step ${step + 1} of 3`) + `<div class="body">${body}
     <div class="btn-row actions">
@@ -757,7 +752,10 @@ function viewBid() {
   const isLast = S.bidStep === n() - 1;
   const sofar = order.slice(0, S.bidStep).reduce((t, q) => t + (x.bids[q.id] ?? 0), 0);
   return gameHead() + `<div class="body">
-    <div class="strip" id="strip" aria-label="Guesses">${order.map((q, k) => `<div class="${k === S.bidStep ? "now" : k > S.bidStep ? "wait" : ""}"><span>${esc(q.name)}</span><b>${k === S.bidStep ? v : k > S.bidStep ? "–" : x.bids[q.id]}</b></div>`).join("")}</div>
+    <div class="strip" id="strip" role="group" aria-label="Guesses, tap a name to change it">${order.map((q, k) => {
+      const has = x.bids[q.id] != null, shown = k === S.bidStep ? v : has ? x.bids[q.id] : "–";
+      return `<button class="${k === S.bidStep ? "now" : has ? "" : "wait"}" data-a="gotobid" data-k="${k}" ${k === S.bidStep || has ? "" : "disabled"} aria-current="${k === S.bidStep}" aria-label="${esc(q.name)}, guess ${shown}"><span>${esc(q.name)}</span><b>${shown}</b></button>`;
+    }).join("")}</div>
     <section class="panel bid${ui.anim ? " swap" : ""}">
       <div class="who">${esc(p.name)}</div>
       <div class="q">How many hands will you win?</div>
@@ -915,7 +913,6 @@ function viewSheet() {
       <div class="sec"><button class="btn btn-ghost" data-a="sheet" data-v="seats">Player order</button></div>
       <div class="sec"><h2>Names</h2>${S.players.map(p => `<input class="name-input" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Name" autocomplete="off" />`).join("")}
         </div>
-      <div class="sec"><h2>Entering numbers</h2>${pickModeSeg()}</div>
       ${ui.confirm
         ? `<div class="panel" style="background:var(--surf2)"><h2>End this game?</h2><p class="hint">This clears every score in this game and can't be undone.</p>
             <div class="btn-row" style="margin:0"><button class="btn btn-ghost" data-a="noend">Cancel</button><button class="btn btn-danger" data-a="yesend">End game</button></div></div>`
@@ -976,7 +973,7 @@ function enterBidStep() {
 function startRound(r) { S.round = r; S.bidStep = 0; S.rounds[r] = { bids: {}, tricks: {} }; S.phase = "bid"; enterBidStep(); }
 function newGameKeeping(keep, leaderShift) {
   S = fresh();
-  Object.assign(S, { players: keep.players, randomTrumps: keep.randomTrumps, startCards: keep.startCards, seatView: keep.seatView, tricksView: keep.tricksView, pickMode: keep.pickMode, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
+  Object.assign(S, { players: keep.players, randomTrumps: keep.randomTrumps, startCards: keep.startCards, seatView: keep.seatView, tricksView: keep.tricksView, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
 }
 const clampCard = (v, r) => Math.max(0, Math.min(cardsFor(r), v));
 const A = {
@@ -1024,15 +1021,17 @@ const A = {
     startRound(0); render(); lockOn();
   },
   bid(el) { const r = S.round, p = orderFor(r)[S.bidStep]; S.draft = stepValue(S.draft, +el.dataset.d, cardsFor(r), forbidden(r, rd(r).bids, p.id)); render(); },
-  pickmode(el) { S.pickMode = el.dataset.v; render(); },
   pickbid(el) { S.draft = +el.dataset.v; render(); },
   picktrick(el) { rd(S.round).tricks[el.dataset.p] = +el.dataset.v; render(); },
   bidnext() {
     const r = S.round, x = rd(r), order = orderFor(r);
     x.bids[order[S.bidStep].id] = S.draft;
-    order.slice(S.bidStep + 1).forEach(q => delete x.bids[q.id]); // later guesses are redone so the dealer's limit stays right
     if (S.bidStep === n() - 1) { S.phase = "play"; ui.anim = true; } else { S.bidStep++; enterBidStep(); }
     render();
+  },
+  gotobid(el) {
+    if (S.phase === "bid") rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; // keep what the current person picked
+    S.phase = "bid"; S.bidStep = +el.dataset.k; enterBidStep(); render();
   },
   bidback() { S.bidStep--; enterBidStep(); render(); },
   playback() { S.phase = "bid"; S.bidStep = n() - 1; enterBidStep(); render(); },
