@@ -449,7 +449,7 @@ function viewBid() {
       <div class="q">How many tricks will you win?</div>
       ${stepper("bid", v, canDown, canUp, `${p.name}'s guess`)}
       ${forb !== null
-        ? `<div class="cant">You can't say <b>${forb}</b><br><span style="font-size:14px">The guesses would add up to ${max}</span></div>`
+        ? `<div class="cant">You can't say <b>${forb}</b></div>`
         : `<div class="sofar">Guessed so far: ${bidSoFar} of ${max}</div>`}
     </section>
     <div class="btn-row">
