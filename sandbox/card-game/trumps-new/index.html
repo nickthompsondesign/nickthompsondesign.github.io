@@ -54,6 +54,7 @@
     --warn: #7A5200;
     --warn-bg: #FFD84D;
     --live: #3FD27F;
+    --tile-glass: rgba(255,255,255,.13); --tile-glass-hi: rgba(255,255,255,.2); --tile-edge: rgba(255,255,255,.4);
     --warn-ink: #2E2200;
     --warn-edge: #D9A800;
     --ok: #1F7A4C;
@@ -394,24 +395,27 @@
   .in-play.pb-moving .band { box-shadow: none; }
   .in-play .actions { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--suit) 70%, black) 60%); }
   .in-play .live-banner { background: color-mix(in srgb, black 22%, var(--suit)); }
-  /* in-play mock-up */
+  /* in-play screen */
   .hp-band { box-shadow: none !important; padding-bottom: 4px; }
   .hp { color: var(--on-band); text-align: center; }
-  .hp-top { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; }
-  .hp-top .suit-big { width: 128px; height: 128px; margin-bottom: 4px; }
+  .hp-top { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 4px; }
+  .hp-top .suit-big { width: 120px; height: 120px; margin-bottom: 4px; }
   .hp-suit { font-size: 17px; font-weight: 600; }
-  .hp-title { display: flex; align-items: center; gap: 10px; font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; }
+  .hp-title { display: flex; align-items: center; gap: 10px; font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2px; }
   .hp-title .live-cards { flex: 0 0 48px; width: 48px; height: 40px; }
   .hp-lead { font-size: 19px; } .hp-lead b { font-weight: 800; }
-  .hp-guess { flex: 1; display: flex; flex-direction: column; margin-top: 16px; text-align: left; }
-  .hp-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 0 4px 8px; }
-  .hp-pill { text-transform: none; letter-spacing: 0; font-size: 15px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--on-band); }
-  .hp-list { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
-  .hp-list li { flex: 1 1 auto; max-height: 64px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; border-top: 1.5px solid rgba(255,255,255,.28); font-size: 22px; }
-  .hp-list li b { font-size: 34px; font-weight: 800; }
-  .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .hp-grid div { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; border-radius: 18px; background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.35); }
-  .hp-grid span { font-size: 18px; font-weight: 600; } .hp-grid b { font-size: 44px; font-weight: 800; line-height: 1.05; }
+  .hp-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 10px; margin: auto 0; min-height: 0; max-height: calc(var(--rows) * 150px + (var(--rows) - 1) * 10px); }
+  .hp-top { margin-bottom: 16px; }
+  .hp-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
+    background: var(--tile-glass); border: 1.5px solid var(--tile-edge); transition: transform .12s var(--ease), background-color .2s; }
+  .hp-tile:active { transform: scale(.97); background: var(--tile-glass-hi); }
+  .hp-tile:focus-visible { outline: 2px solid var(--on-band); outline-offset: 2px; }
+  .hp-tile span { max-width: 100%; font-size: 24px; font-weight: 650; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hp-tile b { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .hp.crowd .hp-grid { gap: 8px; max-height: none; } .hp.crowd .hp-tile { padding: 4px 8px; border-radius: 16px; }
+  .hp.crowd .hp-tile span { font-size: 19px; } .hp.crowd .hp-tile b { font-size: 38px; }
+  @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
+  @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
   .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -1150,30 +1154,26 @@ function viewBid() {
     </div>`;
 }
 
-// Mock-ups for review: ?play=a or ?play=b shows the in-play screen styled like the round-start slide.
-const PLAYMOCK = new URLSearchParams(location.search).get("play");
+// Round in play: styled like the round-start slide, on the trump colour, with everyone's guess as a big tile.
 function viewPlayHero() {
   const r = S.round, x = rd(r), max = cardsFor(r), s = suitFor(r), order = orderFor(r);
-  const sum = S.players.reduce((t, p) => t + (x.bids[p.id] ?? 0), 0), diff = sum - max;
-  const guesses = PLAYMOCK === "b"
-    ? `<div class="hp-grid">${order.map(q => `<div><span>${esc(q.name)}</span><b>${x.bids[q.id]}</b></div>`).join("")}</div>`
-    : `<ul class="hp-list">${order.map(q => `<li><span>${esc(q.name)}</span><b>${x.bids[q.id]}</b></li>`).join("")}</ul>`;
   return `<header class="band hp-band"><div class="bar">${wordmark()}
       <button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>
       <button class="ib" data-a="sheet" data-v="menu" aria-label="Settings">${ICON.cog}</button></div></header>
-    <div class="body hp">
+    <div class="body hp${n() > 6 ? " crowd" : ""}">
       <div class="hp-top">${suitBadge(s, max)}
         <div class="hp-suit">${s.n} · Round ${r + 1} of ${S.startCards}</div>
         <div class="hp-title">${liveCards()}Round in play</div>
         <div class="hp-lead">Leads: <b>${esc(order[0].name)}</b></div></div>
-      <div class="hp-guess"><div class="hp-head"><span>Guesses</span><span class="hp-pill">${diff > 0 ? `${diff} over` : `${-diff} under`}</span></div>${guesses}</div>
+      <div class="hp-grid" role="list" aria-label="Guesses" style="--rows:${Math.ceil(n() / 2)}">${order.map((q, k) =>
+        `<button class="hp-tile" role="listitem" data-a="gotobid" data-k="${k}" aria-label="${esc(q.name)} guessed ${x.bids[q.id]}, tap to change"><span>${esc(q.name)}</span><b>${x.bids[q.id]}</b></button>`).join("")}</div>
       <div class="btn-row actions">
         <button class="btn btn-ghost" data-a="playback">Back</button>
         <button class="btn btn-primary" data-a="totricks">Finish round</button>
       </div></div>`;
 }
 function viewPlay() {
-  if (PLAYMOCK) return viewPlayHero();
+  return viewPlayHero();
   const r = S.round, x = rd(r), max = cardsFor(r);
   const sum = S.players.reduce((t, p) => t + (x.bids[p.id] ?? 0), 0), diff = sum - max;
   const banner = LIVE === "b" ? `<section class="live-banner" role="status">
