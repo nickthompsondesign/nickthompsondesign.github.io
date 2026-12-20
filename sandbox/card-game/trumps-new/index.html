@@ -382,10 +382,15 @@
   .ri-lead { margin-top: 16px; } .ri-lead span { display: block; font-size: 18px; font-weight: 600; }
   .ri-lead b { display: block; font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; overflow-wrap: anywhere; padding: 0 16px; }
   /* Round in play: the header colour fills the whole screen behind the content */
-  .play-bg { position: fixed; inset: 0; z-index: 0; background: var(--suit); pointer-events: none; display: none; transition: background-color .45s ease; }
+  .play-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; }
   .play-bg.on { display: block; }
+  .play-bg .pb-fill { position: absolute; inset: 0; background: var(--suit); transition: background-color .45s ease; }
+  /* the header's white bottom edge, carried down and up with the colour */
+  .play-bg .pb-edge { position: absolute; left: 0; right: 0; top: 0; height: 60px; border-radius: 0 0 26px 26px; box-shadow: 0 0 0 2px var(--paper); }
+  .pb-moving .band { box-shadow: none; }
   .app { position: relative; z-index: 1; }
   .in-play .band { box-shadow: none; }
+  .in-play.pb-moving .band { box-shadow: none; }
   .in-play .actions { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--suit) 70%, black) 60%); }
   .in-play .live-banner { background: color-mix(in srgb, black 22%, var(--suit)); }
   .menu-list { display: grid; gap: 8px; }
@@ -1363,25 +1368,34 @@ function render() {
   save();
 }
 
-// Grow the header colour down over the whole screen while a round is being played, and shrink it back after.
+// Grow the header down over the whole screen while a round is being played, and shrink it back after.
+// The colour and the header's white edge move together, so it reads as the header itself stretching.
 let playOpen = false;
 function playBackdrop() {
   let bg = document.querySelector(".play-bg");
-  if (!bg) { bg = document.createElement("div"); bg.className = "play-bg"; bg.setAttribute("aria-hidden", "true"); document.body.prepend(bg); }
+  if (!bg) {
+    bg = document.createElement("div"); bg.className = "play-bg"; bg.setAttribute("aria-hidden", "true");
+    bg.innerHTML = '<div class="pb-fill"></div><div class="pb-edge"></div>'; document.body.prepend(bg);
+  }
   const want = S.phase === "play", band = document.querySelector(".band");
   document.body.classList.toggle("in-play", want);
   if (want === playOpen) return;
   playOpen = want;
+  const fill = bg.querySelector(".pb-fill"), edge = bg.querySelector(".pb-edge");
   const H = innerHeight, bandH = band ? band.getBoundingClientRect().height : 200;
-  const closed = `inset(0 0 ${Math.max(0, H - bandH)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 0px 0px)";
-  bg.getAnimations().forEach(a => a.cancel());
-  if (want) {
-    bg.classList.add("on");
-    if (!reduceMotion.matches) bg.animate([{ clipPath: closed }, { clipPath: open }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" });
-  } else if (reduceMotion.matches) bg.classList.remove("on");
-  else bg.animate([{ clipPath: open }, { clipPath: closed }], { duration: 380, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" })
-    .finished.then(() => { if (!playOpen) { bg.classList.remove("on"); bg.getAnimations().forEach(a => a.cancel()); } }).catch(() => {});
+  const closed = `inset(0 0 ${Math.max(0, H - bandH)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 26px 26px)";
+  const edgeAt = y => `translateY(${y - 60}px)`, offscreen = H + 30;
+  [fill, edge].forEach(n => n.getAnimations().forEach(a => a.cancel()));
+  document.body.classList.add("pb-moving");
+  const done = () => { document.body.classList.remove("pb-moving"); if (!playOpen) bg.classList.remove("on"); };
+  if (reduceMotion.matches) { bg.classList.toggle("on", want); edge.style.transform = edgeAt(offscreen); done(); return; }
+  bg.classList.add("on");
+  const opts = want ? { duration: 520, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" } : { duration: 400, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" };
+  const from = want ? [closed, edgeAt(bandH)] : [open, edgeAt(offscreen)], to = want ? [open, edgeAt(offscreen)] : [closed, edgeAt(bandH)];
+  edge.animate([{ transform: from[1] }, { transform: to[1] }], opts);
+  fill.animate([{ clipPath: from[0] }, { clipPath: to[0] }], opts).finished.then(() => { if (playOpen === want) done(); }).catch(() => {});
 }
+
 
 /* ---------- Screen transitions ----------
    Forward slides content in from the right, back from the left; panels arrive one after another.
