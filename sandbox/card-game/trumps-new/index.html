@@ -385,7 +385,7 @@
   /* Round in play: the header colour fills the whole screen behind the content */
   .play-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; }
   .pb-top .play-bg { z-index: 30; pointer-events: auto; }
-  .pb-top .band { position: relative; z-index: 31; }
+
   .play-bg.on { display: block; }
   .play-bg .pb-fill { position: absolute; inset: 0; background: var(--suit); transition: background-color .45s ease; }
   /* the header's white bottom edge, carried down and up with the colour */
@@ -1433,15 +1433,25 @@ function playTakeover(entering, commit) {
   const closed = `inset(0 0 ${Math.max(0, H - bandH)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 26px 26px)";
   const edgeAt = y => `translateY(${y - 60}px)`, off = H + 30;
   [fill, edge].forEach(n => n.getAnimations().forEach(a => a.cancel()));
+  // hold the shapes where they are now (closed when entering, full screen when leaving) before animating
+  edge.style.transform = edgeAt(entering ? bandH : off); fill.style.clipPath = entering ? closed : open;
   bg.classList.add("on"); document.body.classList.add("pb-top", "pb-moving");
   const finish = () => { document.body.classList.remove("pb-top", "pb-moving"); taking = false; };
   if (entering) {
-    const opts = { duration: 440, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" };
+    const opts = { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" };
     edge.animate([{ transform: edgeAt(bandH) }, { transform: edgeAt(off) }], opts);
     fill.animate([{ clipPath: closed }, { clipPath: open }], opts).finished.then(() => {
       playOpen = true; commit(); finish();
     }).catch(finish);
   } else {
+    // like the round-start slide closing: the content lifts away first, then the colour shrinks back
+    const parts = document.querySelectorAll(".hp-band .bar, .hp-top, .hp-grid");
+    document.body.classList.remove("pb-top");
+    const outs = [...parts].map(el => el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: "cubic-bezier(.6,0,.8,.2)", fill: "forwards" }));
+    Promise.all(outs.map(a => a.finished)).catch(() => {}).then(() => { document.body.classList.add("pb-top"); shrink(); });
+    return;
+  }
+  function shrink() {
     // the colour is already full screen: swap the screen underneath, then shrink back up
     edge.animate([{ transform: edgeAt(off) }, { transform: edgeAt(off) }], { duration: 1, fill: "forwards" });
     fill.animate([{ clipPath: open }, { clipPath: open }], { duration: 1, fill: "forwards" });
@@ -1498,6 +1508,12 @@ function screenTransition() {
   if (step) {
     const card = document.querySelector(".panel.bid");
     card?.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: EASE_OUT });
+    return;
+  }
+  if (S.phase === "play") {
+    document.querySelectorAll(".hp-band .bar, .hp-top, .hp-grid, .actions").forEach((el, i) => el.animate(
+      [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }],
+      { duration: 340, delay: i * 60, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
     return;
   }
   const parts = S.phase === "intro" ? document.querySelectorAll(".intro > :not(.rain)") : document.querySelectorAll(".body > :not(.actions)");
