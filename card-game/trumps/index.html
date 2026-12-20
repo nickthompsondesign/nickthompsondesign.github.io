@@ -81,6 +81,7 @@
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
     min-height: 100dvh;
+    min-height: var(--app-h, 100dvh);
   }
   ::selection { background: var(--ink); color: var(--paper); }
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -88,7 +89,7 @@
   button, input, select { font: inherit; color: inherit; }
   button { touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; min-height: var(--app-h, 100dvh); display: flex; flex-direction: column; }
 
   /* Band */
   .band { background: var(--suit); padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 16px; border-radius: 0 0 26px 26px; box-shadow: 0 0 0 2px var(--paper); transition: background-color .45s ease; color: var(--on-band); }
@@ -315,8 +316,9 @@
   .panel.fill .trow .n { font-size: 19px; } .panel.fill .sm { font-size: 14px; }
   .panel.bid.fill { justify-content: space-between; }
   .panel.bid.fill .picks { flex: 1; align-content: stretch; align-items: stretch; margin: 12px 0; }
-  .panel.bid.fill .pick { max-height: 150px; container-type: size; }
-  .panel.bid.fill .pick { font-size: clamp(34px, 46cqh, 64px); }
+  .panel.bid.fill .pick { max-height: 150px; container-type: size; display: grid; place-items: center; padding: 0; }
+  .panel.bid.fill .pick > span { font-size: clamp(26px, min(58cqh, 70cqw), 72px); line-height: 1; }
+  .panel.bid.fill .pick.two > span { font-size: clamp(20px, min(58cqh, 44cqw), 72px); letter-spacing: -0.04em; }
   .panel.bid.fill .who { font-size: clamp(38px, 6vh, 48px); }
   .panel.bid.fill:has(.picks.many) .who { font-size: 34px; }
   .panel.bid.fill .picks.many { margin: 4px 0; }
@@ -371,7 +373,7 @@
     -webkit-backdrop-filter: blur(44px) saturate(1.6); backdrop-filter: blur(44px) saturate(1.6);
     border: 1px solid var(--glass-edge); border-bottom: 0;
     box-shadow: inset 0 1px 0 var(--glass-edge);
-    width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 16px 16px calc(12px + var(--bottom-gap)); }
+    width: 100%; max-width: 520px; max-height: 90dvh; max-height: calc(var(--app-h, 100dvh) * .9); overflow-y: auto; border-radius: 24px 24px 0 0; padding: 16px 16px calc(12px + var(--bottom-gap)); }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .sheet-head h2 { margin: 0; font-size: 24px; }
   .sheet-head .ib { background: var(--surf2); color: var(--ink); }
@@ -458,6 +460,39 @@
     .trow { min-height: 50px; } .res { min-height: 46px; } .order li { min-height: 40px; }
     .btn { min-height: 50px; }
     .panel { padding: 16px; }
+  }
+  /* Short screens: tighten the setup steps and number tiles so every screen still fits without scrolling */
+  @media (max-height: 720px) {
+    .band h1 { font-size: 36px; margin: 12px 0 4px; }
+    .setup .name-row { min-height: 48px; } .setup .name-row input.seat-name { padding: 8px 12px; }
+    .setup .seat-row { min-height: 48px; padding: 0; } .setup .seg button { min-height: 44px; }
+    .setup .chip { min-height: 48px; } .setup .panel.fill .chips { grid-auto-rows: minmax(48px, 1fr); }
+    .setup .add { min-height: 48px; } .setup .check { min-height: 44px; }
+    .setup .stepper-panel .sval { font-size: 68px; } .setup .stepper-panel .sbtn { width: 56px; height: 56px; }
+    .setup .panel { padding: 12px 16px; margin-bottom: 8px; } .setup .hint { margin-bottom: 8px; }
+    .pick { min-height: 52px; } .picks.many .pick { min-height: 44px; } .picks.few .pick { min-height: 64px; }
+    .panel.bid.fill .who, .panel.bid.fill:has(.picks.many) .who { font-size: 30px; }
+    .panel.bid.fill .picks { margin: 8px 0; } .q { margin-top: 4px; font-size: 15px; }
+    .strip button { min-height: 44px; padding: 4px 12px; } .strip { margin-bottom: 8px; }
+    .scores { padding: 4px 12px; } .scores b { font-size: 18px; }
+    .mini .sbtn { width: 44px; height: 44px; } .mini .sval { font-size: 26px; }
+    .live-banner { padding: 8px 16px; } .live-cards { height: 40px; }
+    .choice { min-height: 88px; }
+  }
+  @media (max-height: 660px) {
+    .band { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
+    .band h1 { font-size: 30px; margin: 8px 0 4px; }
+    .suit-big { width: 56px; height: 56px; } .round-line { font-size: 22px; } .leads { font-size: 16px; margin-top: 4px; }
+    .seating-hint, .setup .hint { display: none; }
+    .seat-row, .setup .seat-row { min-height: 44px; } .order li { min-height: 36px; } .trow { min-height: 46px; } .res { min-height: 42px; }
+    .pick { min-height: 46px; font-size: 28px; } .picks.many .pick { min-height: 40px; font-size: 26px; }
+
+    .panel.bid.fill .who, .panel.bid.fill:has(.picks.many) .who { font-size: 26px; }
+    .meta, .cant { font-size: 14px; } .cant { padding: 4px 12px; }
+    .panel { padding: 12px; margin-bottom: 8px; } .panel-head { margin-bottom: 4px; }
+    .body { padding-top: 8px; }
+    .stepper-panel .sval, .setup .stepper-panel .sval { font-size: 56px; } .setup .stepper-panel .sbtn { width: 48px; height: 48px; }
+    .live-banner span { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -565,6 +600,16 @@ const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
 
 /* ---------- Keep the screen on ---------- */
 let lock = null;
+// Size the app to the height that is actually visible. Installed apps can report 100dvh wrongly after a refresh,
+// which made the page taller than the screen.
+function setAppH() {
+  const h = Math.round(Math.min(innerHeight, (window.visualViewport && visualViewport.height) || innerHeight));
+  if (h > 200) document.documentElement.style.setProperty("--app-h", h + "px");
+}
+setAppH();
+addEventListener("resize", setAppH); addEventListener("orientationchange", () => setTimeout(setAppH, 250));
+addEventListener("pageshow", setAppH); addEventListener("load", () => { setAppH(); setTimeout(setAppH, 400); });
+if (window.visualViewport) visualViewport.addEventListener("resize", setAppH);
 // Installing: use the browser's own prompt where there is one (Android, desktop Chrome), otherwise show the steps.
 let installEvt = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
@@ -612,7 +657,7 @@ function pickCols(n) { return n <= 4 ? n : n <= 10 ? Math.ceil(n / 2) : Math.cei
 function picks(action, value, max, forb, extra = "") {
   const n = max + 1;
   return `<div class="picks${n <= 4 ? " few" : n >= 12 ? " many" : ""}" style="--cols:${pickCols(n)}" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
-    `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
+    `<button class="pick${v > 9 ? " two" : ""}" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}><span>${v}</span></button>`).join("")}</div>`;
 }
 function numberInput(action, value, max, forb, label, extra = "") {
   return picks(action === "bid" ? "pickbid" : "picktrick", value, max, forb, extra);
