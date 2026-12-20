@@ -995,13 +995,10 @@ function viewSetup() {
   if (S.editing && step === first) body += `<div class="heads-up" role="note">You're changing a game in progress. Scores so far are kept.</div>`;
   if (step === 0) {
     const tour = S.tour && S.tour.mode;
-    body += tour ? `<div class="seg big" role="group" aria-label="Game type">
-        <button data-a="gametype" data-v="single" aria-pressed="false">Single game</button>
-        <button data-a="gametype" data-v="tour" aria-pressed="true">Tournament</button></div>
-      <section class="panel">${tourPicker().replace('style="margin-top:16px"', 'style="margin-top:0"')}</section>`
+    body += S.tourPage ? `<section class="panel">${tourPicker().replace('style="margin-top:16px"', 'style="margin-top:0"')}</section>`
     : `<div class="choices" role="group" aria-label="Game type">
-        <button class="choice" data-a="gametype" data-v="single" aria-pressed="true">${ICON.oneCard}<div><b>Single game</b><span>Play one game and see who wins.</span></div></button>
-        <button class="choice" data-a="gametype" data-v="tour" aria-pressed="false">${ICON.trophy}<div><b>Tournament</b><span>Keep a table of wins and points across games with the same players.</span></div></button>
+        <button class="choice" data-a="gametype" data-v="single">${ICON.oneCard}<div><b>Single game</b><span>Play one game and see who wins.</span></div></button>
+        <button class="choice" data-a="gametype" data-v="tour">${ICON.trophy}<div><b>Tournament</b><span>Keep a table of wins and points across games with the same players.</span></div></button>
       </div>`;
   }
   if (step === 1) body += `<section class="panel fill" style="--fill-max:${(lockedPlayers() || S.editing ? 96 : 104) + n() * 76}px">${playersBlock()}</section>`;
@@ -1030,9 +1027,10 @@ function viewSetup() {
         ${ui.trumpMode && ui.trumpMode !== "keep" ? `<div class="heads-up" role="note" style="margin:12px 0 0">This changes the trump suit for ${S.returnPhase === "bid" ? "this round and" : ""} every round after it.</div>` : ""}`
       : `<label class="check" style="margin-top:0"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>`}
     </section>`;
-  const nextBtn = step < 4 ? `<button class="btn btn-primary" data-a="setupnext" ${setupBlocked(step) ? "disabled" : ""}>Next</button>`
+  const nextBtn = step === 0 && !S.tourPage ? `<button class="btn btn-primary" style="visibility:hidden" tabindex="-1" aria-hidden="true">Next</button>`
+    : step < 4 ? `<button class="btn btn-primary" data-a="setupnext" ${setupBlocked(step) ? "disabled" : ""}>Next</button>`
     : S.editing ? `<button class="btn btn-primary" data-a="finishedit">Save changes</button>` : `<button class="btn btn-primary" data-a="start">Start game</button>`;
-  return plainHead(SETUP_TITLES[step], S.editing ? `Editing your game, ${num} of ${total}` : `Step ${num} of ${total}`) + `<div class="body setup${n() > 5 ? " crowd" : ""}" style="--lc:${n() <= 4 ? 1 : 2}">${body}
+  return plainHead(step === 0 && S.tourPage ? "Tournament" : SETUP_TITLES[step], S.editing ? `Editing your game, ${num} of ${total}` : `Step ${num} of ${total}`) + `<div class="body setup${n() > 5 ? " crowd" : ""}" style="--lc:${n() <= 4 ? 1 : 2}">${body}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="setupback">${S.editing && step === first ? "Cancel" : "Back"}</button>${nextBtn}</div></div>`;
 }
 function setupBlocked(step) {
@@ -1353,7 +1351,7 @@ const A = {
   cards(el) { S.startCards = Math.max(S.editing ? S.round + 1 : 1, Math.min(maxCards(n()), S.startCards + +el.dataset.d)); render(); },
   randtrump(el) { S.randomTrumps = el.checked; save(); },
   countup(el) { S.countUp = el.dataset.v === "1"; render(); },
-  tosetup() { S.phase = "setup"; S.setupStep = 0; render(); scrollTo(0, 0); },
+  tosetup() { S.phase = "setup"; S.setupStep = 0; S.tourPage = !!S.tour; render(); scrollTo(0, 0); },
   setupnext() { if (setupBlocked(S.setupStep || 0)) return; S.setupStep = Math.min(4, (S.setupStep || 0) + 1); ui.pick = ""; render(); scrollTo(0, 0); },
   setupback() {
     const step = S.setupStep || 0;
@@ -1361,10 +1359,15 @@ const A = {
       if (ui.editSnap) S = ui.editSnap; else { S.editing = false; S.phase = S.returnPhase || "bid"; }
       ui.editSnap = null; ui.trumpMode = null; render(); return;
     }
-    if (!step) S.phase = "intro"; else S.setupStep = step - 1;
+    if (!step && S.tourPage) { S.tourPage = false; S.tour = null; }
+    else if (!step) S.phase = "intro"; else S.setupStep = step - 1;
     render(); scrollTo(0, 0);
   },
-  gametype(el) { S.tour = el.dataset.v === "tour" ? { mode: "new", name: "" } : null; render(); },
+  gametype(el) {
+    if (el.dataset.v === "tour") { if (!S.tour) S.tour = { mode: "new", name: "" }; S.tourPage = true; }
+    else { S.tour = null; S.tourPage = false; S.setupStep = 1; }
+    render(); scrollTo(0, 0);
+  },
   picktour(el) {
     const t = tourById(el.dataset.id); if (!t) return;
     S.tour = { mode: "existing", id: t.id };
@@ -1392,7 +1395,7 @@ const A = {
     ui.editSnap = null; ui.trumpMode = null; render(); scrollTo(0, 0);
   },
   start() {
-    S.setupStep = 0; S.recorded = false; S.tournamentId = null;
+    S.setupStep = 0; S.tourPage = false; S.recorded = false; S.tournamentId = null;
     if (S.tour && S.tour.mode === "new") {
       const tours = loadTours(), t = { id: "t" + Date.now(), name: S.tour.name.trim(), players: S.players.map(p => ({ id: p.id, name: p.name })), games: [] };
       tours.push(t); saveTours(tours); S.tournamentId = t.id; S.tour = { mode: "existing", id: t.id };
