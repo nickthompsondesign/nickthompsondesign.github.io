@@ -4,7 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex" />
-<meta name="theme-color" content="#2b2722" />
+<meta name="theme-color" content="#0E4129" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Trumps" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Trumps</title>
@@ -46,6 +50,7 @@
     --lead-box: rgba(253,250,244,0.96);
     --warn: #7A5200;
     --warn-bg: #FFD84D;
+    --live: #3FD27F;
     --warn-ink: #2E2200;
     --warn-edge: #D9A800;
     --ok: #1F7A4C;
@@ -82,7 +87,7 @@
   .app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
   /* Band */
-  .band { background: var(--suit); padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 16px; border-radius: 0 0 26px 26px; box-shadow: 0 2px 0 var(--paper); transition: background-color .45s ease; color: var(--on-band); }
+  .band { background: var(--suit); padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 16px; border-radius: 0 0 26px 26px; box-shadow: 0 0 0 2px var(--paper); transition: background-color .45s ease; color: var(--on-band); }
   .bar { display: flex; align-items: center; gap: 8px; }
   .word { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 22px; letter-spacing: -0.04em; }
   .logo-mark { flex: 0 0 auto; width: 36px; height: 27px; overflow: visible; filter: drop-shadow(0 2px 2px var(--lift)); }
@@ -150,8 +155,9 @@
   .meta { color: var(--mut); font-size: 14px; }
   .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
   .picks .pick { flex: 0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols)); }
-  .picks.few .pick { min-height: 72px; font-size: 32px; }
-  .pick { min-height: 56px; border-radius: 16px; border: 0; background: var(--surf2); color: var(--ink); font-size: 26px; font-weight: 750; letter-spacing: -0.02em; transition: background-color .15s, color .15s, transform .15s var(--ease); }
+  .picks.few .pick { min-height: 80px; font-size: 40px; }
+  .picks.many .pick { min-height: 56px; }
+  .pick { min-height: 64px; border-radius: 16px; border: 0; background: var(--surf2); color: var(--ink); font-size: 34px; font-weight: 750; letter-spacing: -0.02em; transition: background-color .15s, color .15s, transform .15s var(--ease); }
   .pick:active:not(:disabled) { transform: scale(0.94); }
   .pick[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
   .pick:disabled { background: transparent; color: var(--disabled-soft); border: 1.5px dashed var(--line); text-decoration: line-through; text-decoration-thickness: 2px; cursor: not-allowed; }
@@ -161,6 +167,8 @@
   .medal { flex: 0 0 auto; display: inline-grid; place-items: center; width: 36px; height: 44px; }
   .medal svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px var(--lift)); }
   .medal.big { width: 56px; height: 68px; }
+  .medal.sm { width: 20px; height: 24px; }
+  table.tour th:first-child { color: var(--ink); width: auto; font-weight: 600; white-space: nowrap; }
   .winner-row { display: flex; align-items: center; gap: 16px; text-align: left; }
   .winner-row .who { font-size: 36px; }
   .medal.pop { animation: pop .55s var(--ease) both; }
@@ -197,8 +205,9 @@
   .strip button.wait { color: var(--mut); }
   .leads { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 4px 12px; min-height: 32px; border-radius: 10px; background: var(--shade); font-size: 15px; }
   .leads b { font-weight: 800; }
-  .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 4px; background: var(--surf); border: 1px solid var(--edge); border-radius: 16px; padding: 8px 12px; margin-bottom: 8px; box-shadow: var(--card-shadow); }
-  .scores div { min-width: 0; text-align: center; }
+  .scores { display: flex; overflow-x: auto; scrollbar-width: none; gap: 4px; background: var(--surf); border: 1px solid var(--edge); border-radius: 16px; padding: 8px 12px; margin-bottom: 8px; box-shadow: var(--card-shadow); }
+  .scores::-webkit-scrollbar { display: none; }
+  .scores div { flex: 1 0 64px; min-width: 64px; text-align: center; }
   .scores span { display: block; font-size: 13px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scores b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 
@@ -264,6 +273,41 @@
   .key { display: flex; justify-content: center; gap: 16px; font-size: 13px; color: var(--mut); margin: 0; }
   .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
   .key .k-lead { background: var(--accent); }
+  .name-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .name-row { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+  .name-row span.seat-name { flex: 1; font-size: 17px; font-weight: 600; padding: 8px 0; }
+  .name-row input.seat-name { flex: 1; }
+  /* Round in play: A pill in the header */
+  .live-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; margin-left: 8px; padding: 4px 12px 4px 8px; border-radius: 999px; background: var(--paper); color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
+  .leads + .live-pill { margin-left: 4px; }
+  .live-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 var(--live); animation: livepulse 1.6s ease-out infinite; }
+  @keyframes livepulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+  /* Round in play: B banner on the felt */
+  .live-banner { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 12px 16px; border-radius: 18px; background: var(--accent); color: var(--paper); border: 2px solid var(--paper); }
+  .live-banner b { display: block; font-size: 18px; } .live-banner span { font-size: 14px; opacity: .9; }
+  .live-cards { position: relative; flex: 0 0 40px; height: 36px; }
+  .live-cards span { position: absolute; left: 10px; top: 2px; width: 22px; height: 31px; border-radius: 4px; background: var(--paper); border: 1px solid var(--edge); transform-origin: 50% 120%; animation: deal 2.4s var(--ease) infinite; }
+  .live-cards span:nth-child(2) { animation-delay: .25s; } .live-cards span:nth-child(3) { animation-delay: .5s; }
+  @keyframes deal { 0%, 15% { transform: rotate(0); } 45%, 70% { transform: rotate(var(--r, -18deg)); } 100% { transform: rotate(0); } }
+  .live-cards span:nth-child(1) { --r: -20deg; } .live-cards span:nth-child(3) { --r: 20deg; } .live-cards span:nth-child(2) { --r: 0deg; }
+  /* Round in play: C stage track along the header */
+  .stages { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stages li { position: relative; padding-top: 8px; font-size: 13px; font-weight: 600; text-align: center; color: color-mix(in srgb, var(--paper) 65%, transparent); }
+  .stages li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--paper) 28%, transparent); }
+  .stages li.done::before, .stages li.now::before { background: var(--paper); }
+  .stages li.now { color: var(--paper); }
+  .stages li.now::after { content: ""; position: absolute; top: 0; left: 0; height: 5px; width: 40%; border-radius: 3px; background: var(--live); animation: sweep 1.8s ease-in-out infinite; }
+  @keyframes sweep { 0% { transform: translateX(0); } 50% { transform: translateX(150%); } 100% { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .live-pill .dot, .live-cards span, .stages li.now::after { animation: none; } }
+  .menu-list { display: grid; gap: 8px; }
+  .link-btn { background: none; border: 0; color: var(--paper); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 12px; min-height: 44px; }
+  .tour-list { display: grid; gap: 8px; }
+  .tour-row { display: grid; gap: 2px; text-align: left; width: 100%; padding: 12px 16px; border-radius: 14px; background: var(--surf2); border: 1px solid var(--line); font: inherit; color: inherit; }
+  .tour-row b { font-size: 16px; } .tour-row span { font-size: 13px; color: var(--mut); }
+  .tour-row.sel, .name-input.sel { border: 2px solid var(--accent); }
+  .tmed { display: inline-block; width: 26px; vertical-align: middle; }
+  .games { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .games li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .heads-up { padding: 12px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn-ink); font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
 
   /* Sheets */
@@ -488,7 +532,7 @@ function medal(pos, cls = "", delay = 0) {
 function pickCols(n) { return n <= 4 ? n : n <= 10 ? Math.ceil(n / 2) : Math.ceil(n / 3); }
 function picks(action, value, max, forb, extra = "") {
   const n = max + 1;
-  return `<div class="picks${n <= 4 ? " few" : ""}" style="--cols:${pickCols(n)}" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
+  return `<div class="picks${n <= 4 ? " few" : n >= 12 ? " many" : ""}" style="--cols:${pickCols(n)}" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
     `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
 }
 function numberInput(action, value, max, forb, label, extra = "") {
@@ -521,8 +565,16 @@ function centreSuitNumbers() {
     t.setAttribute("y", (+t.dataset.cy + dy).toFixed(2)); t.setAttribute("x", (+t.dataset.cx + dx).toFixed(2));
   });
 }
+// "Round in play" indicator: three designs under review, picked with ?live=a|b|c
+const LIVE = (new URLSearchParams(location.search).get("live") || "a").toLowerCase();
+const STAGES = [["bid", "Guess"], ["play", "Play"], ["tricks", "Score"]];
+function stageTrack() {
+  const at = STAGES.findIndex(([p]) => p === S.phase);
+  return `<ol class="stages" aria-label="Round progress">${STAGES.map(([p, l], i) =>
+    `<li class="${i < at ? "done" : i === at ? "now" : ""}"${i === at ? ' aria-current="step"' : ""}>${l}</li>`).join("")}</ol>`;
+}
 function gameHead() {
-  const r = S.round, s = suitFor(r), c = cardsFor(r);
+  const r = S.round, s = suitFor(r), c = cardsFor(r), live = S.phase === "play";
   return `<header class="band">
     <div class="bar">${wordmark()}
       <button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>
@@ -531,13 +583,15 @@ function gameHead() {
       ${suitBadge(s, c)}
       <div><div class="trump">${s.n}</div>
         <div class="round-line">Round ${r + 1} of ${S.startCards}</div>
-        <div class="leads">Leads: <b>${esc(orderFor(r)[0].name)}</b></div></div>
+        <div class="leads">Leads: <b>${esc(orderFor(r)[0].name)}</b></div>
+        ${live && LIVE === "a" ? `<div class="live-pill" role="status"><span class="dot" aria-hidden="true"></span>In play</div>` : ""}</div>
     </div>
+    ${LIVE === "c" ? stageTrack() : ""}
   </header>`;
 }
 function plainHead(title, sub, scores) {
   return `<header class="band">
-    <div class="bar">${wordmark()}${scores ? `<button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>` : ""}</div>
+    <div class="bar">${wordmark()}${scores ? `<button class="ib" data-a="sheet" data-v="scores" aria-label="Scores">${ICON.table}</button>` : ""}${inGame() ? `<button class="ib" data-a="sheet" data-v="menu" aria-label="Settings">${ICON.cog}</button>` : ""}</div>
     <h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}
   </header>`;
 }
@@ -556,7 +610,7 @@ function orderList(r, live) {
 
 /* ---------- Seating ---------- */
 function roleIdx() {
-  const lead = inGame() ? S.players.indexOf(orderFor(S.round)[0]) : S.firstLeader;
+  const lead = inGame() || S.editing ? S.players.indexOf(orderFor(S.round)[0]) : S.firstLeader;
   return { lead, deal: (lead - 1 + n()) % n() };
 }
 function seatPos(i, count = n()) { const a = (-90 + i * 360 / count) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) }; }
@@ -598,12 +652,12 @@ function seatsBlock(editable) {
 // Move a player to a new seat. Mid-game, the person leading this hand stays the same.
 function reorder(from, to) {
   if (from === to || from < 0) return false;
-  const game = inGame();
+  const game = inGame() || S.editing;
   const lead = game ? orderFor(S.round)[0] : S.players[S.firstLeader];
   const [p] = S.players.splice(from, 1); S.players.splice(to, 0, p);
   const li = S.players.indexOf(lead);
   S.firstLeader = game ? (((li - S.round) % n()) + n()) % n() : li;
-  if (game && S.phase === "bid") { rd(S.round).bids = {}; S.bidStep = 0; enterBidStep(); }
+  if (inGame() && S.phase === "bid") { rd(S.round).bids = {}; S.bidStep = 0; enterBidStep(); }
   save();
   return true;
 }
@@ -639,7 +693,8 @@ function patchSeats() {
   const chips = document.getElementById("leadchips"); if (chips) chips.innerHTML = leaderChips();
 }
 function leaderChips() {
-  return S.players.map((p, i) => `<button class="chip${i === S.firstLeader ? " sel" : ""}" role="radio" aria-checked="${i === S.firstLeader}" data-a="leader" data-i="${i}">${esc(p.name)}</button>`).join("");
+  const lead = setupLeadIdx();
+  return S.players.map((p, i) => `<button class="chip${i === lead ? " sel" : ""}" role="radio" aria-checked="${i === lead}" data-a="leader" data-i="${i}">${esc(p.name)}</button>`).join("");
 }
 
 // Drag a list row by its dots
@@ -719,45 +774,112 @@ function viewIntro() {
     <div class="go">
       <button class="btn btn-light" data-a="tosetup">Start game</button>
       <button class="btn btn-outline" data-a="sheet" data-v="rules">How to play</button>
+      ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}
     </div>
   </section>`;
 }
+const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+/* ---------- Tournaments ---------- */
+const TKEY = "trumps-tournaments-v1";
+function loadTours() { try { return JSON.parse(localStorage.getItem(TKEY) || "[]"); } catch (e) { return []; } }
+function saveTours(t) { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) {} }
+const tourById = id => loadTours().find(t => t.id === id);
+function tourStandings(t) {
+  const rows = t.players.map(p => ({ id: p.id, name: p.name, wins: 0, points: 0, games: 0 }));
+  t.games.forEach(g => {
+    const top = Math.max(...g.results.map(x => x.score));
+    g.results.forEach(x => { const row = rows.find(r => r.id === x.id); if (!row) return; row.games++; row.points += x.score; if (x.score === top) row.wins++; });
+  });
+  return rows.sort((a, b) => b.wins - a.wins || b.points - a.points);
+}
+// Save the finished game into its tournament, once.
+function recordTournament() {
+  if (!S.tournamentId || S.recorded) return;
+  const tours = loadTours(), t = tours.find(x => x.id === S.tournamentId); if (!t) return;
+  t.games.push({ date: Date.now(), rounds: S.startCards, results: S.players.map(p => ({ id: p.id, name: p.name, score: total(p.id) })) });
+  S.players.forEach(p => { const tp = t.players.find(x => x.id === p.id); if (tp) tp.name = p.name; });
+  saveTours(tours); S.recorded = true; save();
+}
+
+/* ---------- Setup wizard ---------- */
+// Steps: 0 game type, 1 players, 2 where you're sat, 3 who leads, 4 options. Editing a game in progress skips step 0.
+const SETUP_TITLES = ["Game type", "Players", "Where you're sat", "Who leads first?", "Game options"];
+const lockedPlayers = () => !!(S.tour && S.tour.mode === "existing");
+function playersBlock() {
+  const locked = lockedPlayers() || (S.editing && S.tournamentId);
+  return `<ol class="name-list">${S.players.map((p, i) => `<li class="name-row">
+      <span class="seatno">${i + 1}</span>
+      ${locked ? `<span class="seat-name">${esc(p.name)}</span>`
+        : `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" />`}
+      ${locked || S.editing ? "" : `<button class="sq x" data-a="remove" data-id="${p.id}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">${ICON.close}</button>`}
+    </li>`).join("")}</ol>
+    ${locked ? `<p class="hint" style="margin:12px 0 0">These are the tournament's players. For different players, start a new tournament.</p>`
+      : S.editing ? `<p class="hint" style="margin:12px 0 0">You can rename players during a game, but not add or remove them.</p>`
+      : `<button class="add" data-a="add" ${n() >= 8 ? "disabled" : ""}>Add player</button>`}`;
+}
+function tourPicker() {
+  const tours = loadTours(), t = S.tour || {};
+  return `${tours.length ? `<h2 style="margin-top:16px">Carry on a tournament</h2><div class="tour-list">${tours.map(x => `
+      <button class="tour-row${t.mode === "existing" && t.id === x.id ? " sel" : ""}" data-a="picktour" data-id="${x.id}" aria-pressed="${t.mode === "existing" && t.id === x.id}">
+        <b>${esc(x.name)}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("")}</div>` : ""}
+    <h2 style="margin-top:16px">Start a new tournament</h2>
+    <input class="name-input${t.mode === "new" ? " sel" : ""}" data-a="tourname" value="${esc(t.mode === "new" ? t.name || "" : "")}" placeholder="Tournament name" aria-label="New tournament name" autocomplete="off" />`;
+}
+function setupLeadIdx() { return S.editing ? leaderIdx(S.round) : S.firstLeader; }
+function setLeadIdx(i) { S.firstLeader = S.editing ? (((i - S.round) % n()) + n()) % n() : i; }
 function viewSetup() {
   const max = maxCards(n());
   if (S.startCards > max) S.startCards = max;
   if (S.firstLeader >= n()) S.firstLeader = 0;
-  const step = Math.min(S.setupStep || 0, 2);
-  const titles = ["Players", "Who leads first?", "Game options"];
+  const first = S.editing ? 1 : 0, step = Math.max(first, Math.min(S.setupStep || 0, 4));
+  const total = S.editing ? 4 : 5, num = S.editing ? step : step + 1;
+  const minRounds = S.editing ? S.round + 1 : 1;
   let body = "";
-  if (step === 0) body = `
-    <section class="panel">
-      <p class="hint">Put them in the order you're sat, going clockwise.</p>
-      ${seatsBlock(true)}
-      <button class="add" data-a="add" ${n() >= 8 ? "disabled" : ""}>Add player</button>
+  if (S.editing && step === first) body += `<div class="heads-up" role="note">You're changing a game in progress. Scores so far are kept.</div>`;
+  if (step === 0) {
+    const tour = S.tour && S.tour.mode;
+    body += `<section class="panel">
+      <div class="seg" role="group" aria-label="Game type">
+        <button data-a="gametype" data-v="single" aria-pressed="${!tour}">Single game</button>
+        <button data-a="gametype" data-v="tour" aria-pressed="${!!tour}">Tournament</button></div>
+      ${tour ? tourPicker() : `<p class="hint" style="margin:12px 0 0">A tournament keeps a table of wins and points across games with the same players.</p>`}
     </section>`;
-  if (step === 1) body = `
-    <section class="panel">
-      <p class="hint">They guess and play first. It moves one place clockwise each round.</p>
-      <div class="chips" role="radiogroup" aria-label="Leads first" id="leadchips">${leaderChips()}</div>
+  }
+  if (step === 1) body += `<section class="panel">${playersBlock()}</section>`;
+  if (step === 2) body += `<section class="panel"><p class="hint">Go round the table clockwise. Drag to move someone.</p>${seatsBlock(false)}</section>`;
+  if (step === 3) body += `<section class="panel">
+      <p class="hint">${S.editing ? "Who leads this round. It moves one place clockwise each round." : "They guess and play first. It moves one place clockwise each round."}</p>
+      <div class="chips" role="radiogroup" aria-label="Leads" id="leadchips">${leaderChips()}</div>
       <button class="btn btn-ghost" style="margin-top:12px" data-a="randlead">${ICON.dice}&nbsp; Pick someone at random</button>
       <p class="hint center" aria-live="polite" id="pickmsg" style="margin:12px 0 0">${ui.pick ? esc(ui.pick) : ""}</p>
     </section>`;
-  if (step === 2) body = `
-    <section class="panel">
-      <div class="opt-row"><div><div class="n">Most cards in a round</div><div class="sm">Most for ${n()} players with one deck: ${max}</div></div>
-        ${stepper("cards", S.startCards, S.startCards > 1, S.startCards < max, "Most cards in a round", "mini")}</div>
-      <div class="seg" role="group" aria-label="Order of rounds" style="margin:12px 0 0">
-        <button data-a="countup" data-v="0" aria-pressed="${!S.countUp}">${S.startCards} down to 1</button>
-        <button data-a="countup" data-v="1" aria-pressed="${!!S.countUp}">1 up to ${S.startCards}</button></div>
+  if (step === 4) body += `
+    <section class="panel center"><h2>Total rounds</h2>
+      ${stepper("cards", S.startCards, S.startCards > minRounds, S.startCards < max, "Total rounds")}
+      <p class="hint" style="margin:0">Most for ${n()} players with one deck: ${max}</p>
     </section>
-    <section class="panel">
-      <label class="check" style="margin-top:0"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>
+    <section class="panel"><h2>Order of rounds</h2>
+      <div class="seg" role="group" aria-label="Order of rounds">
+        <button data-a="countup" data-v="0" aria-pressed="${!S.countUp}">${S.startCards} cards down to 1</button>
+        <button data-a="countup" data-v="1" aria-pressed="${!!S.countUp}">1 card up to ${S.startCards}</button></div>
+    </section>
+    <section class="panel"><h2>Trump suits</h2>
+      ${S.editing ? `<div class="seg" role="group" aria-label="Trump suits">
+          <button data-a="trumpmode" data-v="keep" aria-pressed="${(ui.trumpMode || "keep") === "keep"}">Keep</button>
+          <button data-a="trumpmode" data-v="shuffle" aria-pressed="${ui.trumpMode === "shuffle"}">Shuffle</button>
+          <button data-a="trumpmode" data-v="standard" aria-pressed="${ui.trumpMode === "standard"}">In order</button></div>
+        ${ui.trumpMode && ui.trumpMode !== "keep" ? `<div class="heads-up" role="note" style="margin:12px 0 0">This changes the trump suit for ${S.returnPhase === "bid" ? "this round and" : ""} every round after it.</div>` : ""}`
+      : `<label class="check" style="margin-top:0"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>`}
     </section>`;
-  return plainHead(titles[step], `Step ${step + 1} of 3`) + `<div class="body">${body}
-    <div class="btn-row actions">
-      <button class="btn btn-ghost" data-a="setupback">Back</button>
-      ${step < 2 ? `<button class="btn btn-primary" data-a="setupnext">Next</button>` : `<button class="btn btn-primary" data-a="start">Start game</button>`}
-    </div></div>`;
+  const nextBtn = step < 4 ? `<button class="btn btn-primary" data-a="setupnext" ${setupBlocked(step) ? "disabled" : ""}>Next</button>`
+    : S.editing ? `<button class="btn btn-primary" data-a="finishedit">Save changes</button>` : `<button class="btn btn-primary" data-a="start">Start game</button>`;
+  return plainHead(SETUP_TITLES[step], S.editing ? `Editing your game, ${num} of ${total}` : `Step ${num} of ${total}`) + `<div class="body">${body}
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="setupback">${S.editing && step === first ? "Cancel" : "Back"}</button>${nextBtn}</div></div>`;
+}
+function setupBlocked(step) {
+  if (step === 0 && S.tour) return S.tour.mode === "new" ? !(S.tour.name || "").trim() : !S.tour.id;
+  return false;
 }
 
 function viewBid() {
@@ -767,7 +889,7 @@ function viewBid() {
   const sofar = order.slice(0, S.bidStep).reduce((t, q) => t + (x.bids[q.id] ?? 0), 0);
   return gameHead() + `<div class="body">${scoresBox()}
     <div class="strip" id="strip" role="group" aria-label="Guesses, tap a name to change it">${order.map((q, k) => {
-      const has = x.bids[q.id] != null, shown = k === S.bidStep ? v : has ? x.bids[q.id] : "–";
+      const has = x.bids[q.id] != null, shown = k === S.bidStep ? (v ?? "–") : has ? x.bids[q.id] : "–";
       return `<button class="${k === S.bidStep ? "now" : has ? "" : "wait"}" data-a="gotobid" data-k="${k}" ${k === S.bidStep || has ? "" : "disabled"} aria-current="${k === S.bidStep}" aria-label="${esc(q.name)}, guess ${shown}"><span>${esc(q.name)}</span><b>${shown}</b></button>`;
     }).join("")}</div>
     <section class="panel bid${ui.anim ? " swap" : ""}">
@@ -778,7 +900,7 @@ function viewBid() {
     </section>
     <div class="btn-row actions">
       <button class="btn btn-ghost" data-a="bidback" ${S.bidStep > 0 || S.round > 0 ? "" : "disabled"}>Back</button>
-      <button class="btn btn-primary" data-a="bidnext">${isLast ? "Start playing" : `Next: ${esc(order[S.bidStep + 1].name)}`}</button>
+      <button class="btn btn-primary" data-a="bidnext" ${v == null ? "disabled" : ""}>${isLast ? "Start playing" : `Next: ${esc(order[S.bidStep + 1].name)}`}</button>
     </div>
     </div>`;
 }
@@ -786,14 +908,17 @@ function viewBid() {
 function viewPlay() {
   const r = S.round, x = rd(r), max = cardsFor(r);
   const sum = S.players.reduce((t, p) => t + (x.bids[p.id] ?? 0), 0), diff = sum - max;
-  return gameHead() + `<div class="body">${scoresBox()}
+  const banner = LIVE === "b" ? `<section class="live-banner" role="status">
+      <div class="live-cards" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div><b>Round in play</b><span>Tap Finish round after the last hand.</span></div></section>` : "";
+  return gameHead() + `<div class="body">${scoresBox()}${banner}
     <section class="panel swap">
       <div class="panel-head"><h2>Guesses</h2><span class="sum ${diff > 0 ? "over" : "under"}">${diff > 0 ? `${diff} over` : `${-diff} under`}</span></div>
       ${orderList(r, false)}
     </section>
     <div class="btn-row actions">
       <button class="btn btn-ghost" data-a="playback">Back</button>
-      <button class="btn btn-primary" data-a="totricks">Enter hands won</button>
+      <button class="btn btn-primary" data-a="totricks">Finish round</button>
     </div></div>`;
 }
 
@@ -839,8 +964,8 @@ function viewTricks() {
 
 function viewResult() {
   const r = S.round, x = rd(r), last = r === S.startCards - 1, next = r + 1;
-  return gameHead() + `<div class="body">
-    <section class="panel swap"><h2>Round ${r + 1}</h2>
+  return plainHead("Round results", last ? "That was the last round" : "", true) + `<div class="body">
+    <section class="panel swap"><h2>Scores this round</h2>
       ${ranked().map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
         const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
@@ -865,6 +990,7 @@ function viewDone() {
       const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
       return `<div class="res">${medal(pos, ui.celebrate ? "" : "pop", 200 + i * 80)}<span class="n"${i === 0 ? ' id="winrow"' : ""}>${esc(p.name)}</span><span class="tot">${total(p.id)}</span></div>`;
     }).join("")}</section>
+    ${S.tournamentId && tourById(S.tournamentId) ? `<button class="btn btn-outline" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">${esc(tourById(S.tournamentId).name)} table</button>` : ""}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="sheet" data-v="scores">Scores</button>
       <button class="btn btn-primary" data-a="again">New game</button></div></div>${overlay}`;
 }
@@ -923,7 +1049,13 @@ function viewSheet() {
       ${played.length ? `<p class="hint" style="margin:10px 0 0">${g ? "Guess / won under each score. " : ""}Tap a round to fix it.</p>` : ""}`;
   } else if (ui.sheet === "menu") {
     body = `<div class="sheet-head"><h2>Settings</h2>${close}</div>
-      <div class="sec"><button class="btn btn-ghost" data-a="sheet" data-v="seats">Player order</button></div>
+      <div class="sec menu-list">
+        <button class="btn btn-ghost" data-a="sheet" data-v="seats">Player order</button>
+        <button class="btn btn-ghost" data-a="editsetup">Edit game setup</button>
+        ${fsSupported() ? `<button class="btn btn-ghost" data-a="fullscreen">${isFull() ? "Exit full screen" : "Full screen"}</button>` : ""}
+        ${S.tournamentId ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">Tournament table</button>` : ""}
+      </div>
+      ${fsSupported() ? "" : `<p class="hint">For full screen on iPhone, tap Share then Add to Home Screen, and open Trumps from there.</p>`}
       <div class="sec"><h2>Names</h2>${S.players.map(p => `<input class="name-input" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Name" autocomplete="off" />`).join("")}
         </div>
       ${ui.confirm
@@ -937,6 +1069,27 @@ function viewSheet() {
       ${guessing ? `<div class="heads-up" role="note">Guessing has started. Changing the order means this round's guesses start again.</div>` : ""}
       ${seatsBlock(false)}
       <button class="btn btn-primary" style="margin-top:14px" data-a="close">Done</button>`;
+  } else if (ui.sheet === "tours") {
+    const tours = loadTours(), t = ui.tourId && tours.find(x => x.id === ui.tourId);
+    if (t) {
+      const rows = tourStandings(t);
+      body = `<div class="sheet-head"><h2>${esc(t.name)}</h2>${close}</div>
+        <p class="hint">${plural(t.games.length, "game")} played. A win is the top score in a game.</p>
+        <div class="tbl-wrap"><table class="simple tour"><thead><tr><th scope="col">Player</th><th scope="col">Wins</th><th scope="col">Points</th></tr></thead>
+        <tbody>${rows.map((r, i) => {
+          const pos = rows.findIndex(q => q.wins === r.wins && q.points === r.points) + 1;
+          return `<tr><th scope="row"><span class="tmed">${t.games.length && pos <= 3 ? medal(pos, "sm") : ""}</span>${esc(r.name)}</th><td>${r.wins}</td><td>${r.points}</td></tr>`;
+        }).join("")}</tbody></table></div>
+        ${t.games.length ? `<h2 style="margin-top:16px">Games</h2><ol class="games">${t.games.slice().reverse().map((g, k) => {
+          const top = Math.max(...g.results.map(x => x.score)), w = g.results.filter(x => x.score === top).map(x => esc(x.name)).join(" & ");
+          return `<li><b>Game ${t.games.length - k}</b><span>${w} won with ${top}</span></li>`; }).join("")}</ol>` : ""}
+        <div class="btn-row" style="margin-top:16px">${tours.length > 1 ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours">All tournaments</button>` : ""}
+          <button class="btn btn-danger" data-a="deltour" data-id="${t.id}">${ui.confirmDel === t.id ? "Tap again to delete" : "Delete"}</button></div>`;
+    } else {
+      body = `<div class="sheet-head"><h2>Tournaments</h2>${close}</div>
+        <div class="tour-list">${tours.map(x => `<button class="tour-row" data-a="sheet" data-v="tours" data-id="${x.id}">
+          <b>${esc(x.name)}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>`;
+    }
   } else if (ui.sheet === "rules") {
     body = `<div class="sheet-head"><h2>How to play</h2>${close}</div>
       <ol class="rules">
@@ -980,12 +1133,14 @@ function render() {
 /* ---------- Actions ---------- */
 function enterBidStep() {
   const r = S.round, x = rd(r), p = orderFor(r)[S.bidStep];
-  S.draft = firstAllowed(x.bids[p.id] ?? 0, cardsFor(r), forbidden(r, x.bids, p.id));
+  const had = x.bids[p.id], forb = forbidden(r, x.bids, p.id);
+  S.draft = had == null || had === forb ? null : had; // nobody's number is picked until they choose
   ui.anim = true;
 }
 function startRound(r) { S.round = r; S.bidStep = 0; S.rounds[r] = { bids: {}, tricks: {} }; S.phase = "bid"; enterBidStep(); }
 function newGameKeeping(keep, leaderShift) {
   S = fresh();
+  if (keep.tournamentId) { S.tour = { mode: "existing", id: keep.tournamentId }; }
   Object.assign(S, { players: keep.players, randomTrumps: keep.randomTrumps, startCards: keep.startCards, seatView: keep.seatView, countUp: keep.countUp, tricksView: keep.tricksView, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
 }
 const clampCard = (v, r) => Math.max(0, Math.min(cardsFor(r), v));
@@ -1008,7 +1163,7 @@ const A = {
     S.players.splice(i, 1); S.firstLeader = Math.max(0, S.players.indexOf(lead)); render();
   },
   add() { S.players.push({ id: "p" + Date.now(), name: "Player " + (n() + 1) }); S.startCards = Math.min(S.startCards, maxCards(n())); render(); },
-  leader(el) { S.firstLeader = +el.dataset.i; ui.pick = ""; save(); patchSeats(); },
+  leader(el) { setLeadIdx(+el.dataset.i); ui.pick = ""; save(); patchSeats(); },
   randlead(el) {
     // flick through the names, then land on a random one
     const pick = Math.floor(Math.random() * n());
@@ -1016,20 +1171,59 @@ const A = {
     el.disabled = true;
     let k = 0;
     const tick = () => {
-      if (k >= steps) { S.firstLeader = pick; ui.pick = `${S.players[pick].name} leads first.`; save(); patchSeats(); el.disabled = false; document.getElementById("pickmsg").textContent = ui.pick; return; }
-      S.firstLeader = k % n(); patchSeats(); k++;
+      if (k >= steps) { setLeadIdx(pick); ui.pick = `${S.players[pick].name} leads first.`; save(); patchSeats(); el.disabled = false; document.getElementById("pickmsg").textContent = ui.pick; return; }
+      setLeadIdx(k % n()); patchSeats(); k++;
       setTimeout(tick, 60 + k * 6);
     };
     tick();
   },
-  cards(el) { S.startCards = Math.max(1, Math.min(maxCards(n()), S.startCards + +el.dataset.d)); render(); },
+  cards(el) { S.startCards = Math.max(S.editing ? S.round + 1 : 1, Math.min(maxCards(n()), S.startCards + +el.dataset.d)); render(); },
   randtrump(el) { S.randomTrumps = el.checked; save(); },
   countup(el) { S.countUp = el.dataset.v === "1"; render(); },
   tosetup() { S.phase = "setup"; S.setupStep = 0; render(); scrollTo(0, 0); },
-  setupnext() { S.setupStep = Math.min(2, (S.setupStep || 0) + 1); ui.pick = ""; render(); scrollTo(0, 0); },
-  setupback() { if (!S.setupStep) S.phase = "intro"; else S.setupStep--; render(); scrollTo(0, 0); },
+  setupnext() { if (setupBlocked(S.setupStep || 0)) return; S.setupStep = Math.min(4, (S.setupStep || 0) + 1); ui.pick = ""; render(); scrollTo(0, 0); },
+  setupback() {
+    const step = S.setupStep || 0;
+    if (S.editing && step <= 1) { // cancel editing: put everything back as it was
+      if (ui.editSnap) S = ui.editSnap; else { S.editing = false; S.phase = S.returnPhase || "bid"; }
+      ui.editSnap = null; ui.trumpMode = null; render(); return;
+    }
+    if (!step) S.phase = "intro"; else S.setupStep = step - 1;
+    render(); scrollTo(0, 0);
+  },
+  gametype(el) { S.tour = el.dataset.v === "tour" ? { mode: "new", name: "" } : null; render(); },
+  picktour(el) {
+    const t = tourById(el.dataset.id); if (!t) return;
+    S.tour = { mode: "existing", id: t.id };
+    S.players = t.players.map(p => ({ id: p.id, name: p.name })); S.firstLeader = 0;
+    render();
+  },
+  trumpmode(el) { ui.trumpMode = el.dataset.v; render(); },
+  editsetup() {
+    ui.editSnap = JSON.parse(JSON.stringify(S));
+    ui.snapLead = orderFor(S.round)[0].id; ui.snapOrder = S.players.map(p => p.id).join();
+    S.returnPhase = S.phase; S.editing = true; S.phase = "setup"; S.setupStep = 1; ui.sheet = null; ui.trumpMode = null;
+    render(); scrollTo(0, 0);
+  },
+  finishedit() {
+    const from = S.returnPhase === "bid" ? S.round : S.round + 1;
+    if (S.trumps.length < S.startCards) S.trumps = S.trumps.concat(trumpOrder(S.startCards - S.trumps.length, S.randomTrumps));
+    S.trumps.length = S.startCards;
+    if (ui.trumpMode === "shuffle" || ui.trumpMode === "standard") {
+      S.randomTrumps = ui.trumpMode === "shuffle";
+      S.trumps = S.trumps.slice(0, from).concat(trumpOrder(Math.max(0, S.startCards - from), S.randomTrumps));
+    }
+    S.editing = false; S.phase = S.returnPhase; S.setupStep = 0;
+    const moved = ui.snapOrder !== S.players.map(p => p.id).join() || ui.snapLead !== orderFor(S.round)[0].id;
+    if (moved && S.phase === "bid") { rd(S.round).bids = {}; S.bidStep = 0; enterBidStep(); }
+    ui.editSnap = null; ui.trumpMode = null; render(); scrollTo(0, 0);
+  },
   start() {
-    S.setupStep = 0;
+    S.setupStep = 0; S.recorded = false; S.tournamentId = null;
+    if (S.tour && S.tour.mode === "new") {
+      const tours = loadTours(), t = { id: "t" + Date.now(), name: S.tour.name.trim(), players: S.players.map(p => ({ id: p.id, name: p.name })), games: [] };
+      tours.push(t); saveTours(tours); S.tournamentId = t.id; S.tour = { mode: "existing", id: t.id };
+    } else if (S.tour && S.tour.mode === "existing") S.tournamentId = S.tour.id;
     S.players.forEach((p, i) => { if (!p.name.trim()) p.name = "Player " + (i + 1); });
     S.trumps = trumpOrder(S.startCards, S.randomTrumps); S.rounds = []; ui.pick = "";
     startRound(0); render(); lockOn();
@@ -1039,7 +1233,7 @@ const A = {
   pickbid(el) {
     if (ui.advancing) return;
     S.draft = +el.dataset.v; render();
-    if (S.bidStep < n() - 1) { ui.advancing = true; ui.advanceTimer = setTimeout(() => { ui.advancing = false; if (S.phase === "bid") A.bidnext(); }, 260); }
+    ui.advancing = true; ui.advanceTimer = setTimeout(() => { ui.advancing = false; if (S.phase === "bid") A.bidnext(); }, 260);
   },
   picktrick(el) {
     if (ui.advancing) return;
@@ -1048,16 +1242,17 @@ const A = {
   },
   bidnext() {
     const r = S.round, x = rd(r), order = orderFor(r);
+    if (S.draft == null) return;
     x.bids[order[S.bidStep].id] = S.draft;
     if (S.bidStep === n() - 1) { S.phase = "play"; ui.anim = true; } else { S.bidStep++; enterBidStep(); }
     render();
   },
   gotobid(el) {
-    if (S.phase === "bid") rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; // keep what the current person picked
+    if (S.phase === "bid" && S.draft != null) rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; // keep what the current person picked
     S.phase = "bid"; S.bidStep = +el.dataset.k; enterBidStep(); render();
   },
   bidback() {
-    if (S.bidStep > 0) { rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; S.bidStep--; enterBidStep(); render(); return; }
+    if (S.bidStep > 0) { if (S.draft != null) rd(S.round).bids[orderFor(S.round)[S.bidStep].id] = S.draft; S.bidStep--; enterBidStep(); render(); return; }
     // first guess of a round: step back to the previous round's results
     S.rounds.length = S.round; S.round--; S.phase = "result"; render();
   },
@@ -1079,12 +1274,26 @@ const A = {
   trickback() { S.trickStep = Math.max(0, (S.trickStep || 0) - 1); ui.anim = true; render(); },
   savetricks() { rd(S.round).saved = true; S.phase = "result"; ui.anim = true; render(); },
   nextround() {
-    if (S.round >= S.startCards - 1) { S.phase = "done"; ui.anim = true; ui.celebrate = true; render(); runCelebration(); return; }
+    if (S.round >= S.startCards - 1) { S.phase = "done"; recordTournament(); ui.anim = true; ui.celebrate = true; render(); runCelebration(); return; }
     startRound(S.round + 1); render();
   },
   skipcel() { document.querySelector(".celebrate")?.skip?.(); },
   again() { newGameKeeping(S, 1); render(); },
-  sheet(el) { ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.confirm = false; render(); },
+  sheet(el) { ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.tourId = el.dataset.id || (el.dataset.v === "tours" ? null : ui.tourId); ui.confirm = false; render(); },
+  fullscreen() {
+    const d = document, on = d.fullscreenElement || d.webkitFullscreenElement;
+    try {
+      if (on) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else { const el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: "hide" }); }
+    } catch (e) {}
+    setTimeout(render, 300);
+  },
+  deltour(el) {
+    if (ui.confirmDel !== el.dataset.id) { ui.confirmDel = el.dataset.id; render(); return; }
+    saveTours(loadTours().filter(t => t.id !== el.dataset.id)); ui.confirmDel = null; ui.tourId = null;
+    if (S.tournamentId === el.dataset.id) S.tournamentId = null;
+    if (!loadTours().length) ui.sheet = null; render();
+  },
   close() { ui.sheet = null; render(); },
   overlay(el, e) { if (e.target === el) { ui.sheet = null; render(); } },
   askend() { ui.confirm = true; render(); },
@@ -1106,7 +1315,14 @@ app.addEventListener("pointerdown", e => {
   const g = e.target.closest("[data-grip]"); if (g) return listDrag(e, g);
   const seat = e.target.closest(".table .seat"); if (seat) return tableDrag(e, seat);
 });
-app.addEventListener("input", e => { if (e.target.dataset.a === "name") A.name(e.target); });
+app.addEventListener("input", e => {
+  if (e.target.dataset.a === "name") A.name(e.target);
+  if (e.target.dataset.a === "tourname") {
+    S.tour = { mode: "new", name: e.target.value }; save();
+    document.querySelectorAll(".tour-row.sel").forEach(r => { r.classList.remove("sel"); r.setAttribute("aria-pressed", "false"); });
+    const next = document.querySelector('[data-a="setupnext"]'); if (next) next.disabled = !e.target.value.trim();
+  }
+});
 app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "randtrump") A[a](e.target); if (a === "showguesses") { S.showGuesses = e.target.checked; render(); } });
 
 render();
