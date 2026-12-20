@@ -403,18 +403,16 @@
   .hp-suit { font-size: 17px; font-weight: 600; }
   .hp-title { display: flex; align-items: center; gap: 10px; font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2px; }
   .hp-title .live-cards { flex: 0 0 48px; width: 48px; height: 40px; }
-  .hp-lead { font-size: 19px; } .hp-lead b { font-weight: 800; }
+  .hp-lead { font-size: 26px; margin-top: 2px; } .hp-lead b { font-weight: 800; }
   .hp-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 10px; margin: auto 0; min-height: 0; max-height: calc(var(--rows) * 150px + (var(--rows) - 1) * 10px); }
   .hp-top { margin-bottom: 16px; }
-  .hp-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
+  .hp-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
     background: var(--tile-glass); border: 1.5px solid var(--tile-edge); transition: transform .12s var(--ease), background-color .2s; }
-  .hp-tile:active { transform: scale(.97); background: var(--tile-glass-hi); }
-  .hp-tile:focus-visible { outline: 2px solid var(--on-band); outline-offset: 2px; }
   .hp-tile span { max-width: 100%; font-size: 24px; font-weight: 650; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hp-tile b { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
   .hp.crowd .hp-grid { gap: 8px; max-height: none; } .hp.crowd .hp-tile { padding: 4px 8px; border-radius: 16px; }
   .hp.crowd .hp-tile span { font-size: 19px; } .hp.crowd .hp-tile b { font-size: 38px; }
-  @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
+  @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp.crowd .hp-lead { font-size: 21px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
   @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
@@ -1166,7 +1164,7 @@ function viewPlayHero() {
         <div class="hp-title">${liveCards()}Round in play</div>
         <div class="hp-lead">Leads: <b>${esc(order[0].name)}</b></div></div>
       <div class="hp-grid" role="list" aria-label="Guesses" style="--rows:${Math.ceil(n() / 2)}">${order.map((q, k) =>
-        `<button class="hp-tile" role="listitem" data-a="gotobid" data-k="${k}" aria-label="${esc(q.name)} guessed ${x.bids[q.id]}, tap to change"><span>${esc(q.name)}</span><b>${x.bids[q.id]}</b></button>`).join("")}</div>
+        `<div class="hp-tile" role="listitem" aria-label="${esc(q.name)} guessed ${x.bids[q.id]}"><span>${esc(q.name)}</span><b>${x.bids[q.id]}</b></div>`).join("")}</div>
       <div class="btn-row actions">
         <button class="btn btn-ghost" data-a="playback">Back</button>
         <button class="btn btn-primary" data-a="totricks">Finish round</button>
