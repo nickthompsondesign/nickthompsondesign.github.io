@@ -37,7 +37,7 @@
   button, input, select { font: inherit; color: inherit; }
   button { touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .app { max-width: 520px; margin: 0 auto; }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
   /* Band */
   .band { background: var(--suit); padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 14px; border-radius: 0 0 26px 26px; transition: background-color .45s ease; color: #fff; }
@@ -64,13 +64,14 @@
   .band .sub { font-size: 15px; opacity: 0.85; margin: 0; }
 
   /* Body */
-  .body { padding: 12px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .body { flex: 1; display: flex; flex-direction: column; padding: 12px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
   .panel { background: var(--surf); border: 1px solid rgba(29,26,22,0.18); box-shadow: 0 1px 2px rgba(60,45,20,0.06); border-radius: 20px; padding: 18px; margin-bottom: 12px; }
   .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
   .panel-head h2 { margin: 0; }
   .sum { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid currentColor; }
   .sum.under { color: var(--ok); } .sum.over { color: var(--warn); }
-  .actions { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(236,230,218,0), var(--bg) 22%); }
+  .body > * { flex-shrink: 0; }
+  .actions { position: sticky; bottom: 0; z-index: 5; margin: auto -16px 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(236,230,218,0), var(--bg) 22%); }
   h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; }
   .hint { font-size: 14px; color: var(--mut); line-height: 1.5; margin: 0 0 12px; }
   .center { text-align: center; }
@@ -83,6 +84,7 @@
   .btn-ghost { background: var(--surf); color: var(--ink); border: 1.5px solid rgba(29,26,22,0.3); }
   .btn-danger { background: transparent; color: #A3202F; border: 1.5px solid rgba(163,32,47,0.5); }
   .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .btn-row.actions { margin-bottom: 0; }
   .btn-row .btn-ghost { flex: 0 0 auto; width: auto; }
   .link { background: none; border: 0; color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 10px 0; }
 
@@ -670,8 +672,10 @@ function viewResult() {
         return `<div class="res"><div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
       }).join("")}
     </section>
-    <button class="btn btn-primary" data-a="nextround">${last ? "See final scores" : `Next round: ${plural(cardsFor(next), "card")}, ${suitFor(next).n}`}</button>
-    ${last ? "" : `<p class="hint center" style="margin-top:10px">${esc(orderFor(next)[0].name)} leads next</p>`}</div>`;
+    <div class="actions">
+      ${last ? "" : `<p class="hint center" style="margin:0 0 8px">${esc(orderFor(next)[0].name)} leads next</p>`}
+      <button class="btn btn-primary" data-a="nextround">${last ? "See final scores" : `Next round: ${plural(cardsFor(next), "card")}, ${suitFor(next).n}`}</button>
+    </div></div>`;
 }
 
 function viewDone() {
