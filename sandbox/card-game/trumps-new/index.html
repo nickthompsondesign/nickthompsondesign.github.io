@@ -30,8 +30,8 @@
     --disabled-soft: #b3ab9f;
     --ink: #1d1a16;
     --paper: #FFFDF8;
-    --accent: #1F4E8C;
-    --accent-deep: #163B6B;
+    --accent: #0B3D24;
+    --accent-deep: #072B19;
     --on-band: #FDFAF4;
     --mut: #5f574c;
     --line: rgba(29,26,22,0.16);
@@ -108,16 +108,16 @@
   .band .sub { font-size: 15px; opacity: 0.85; margin: 0; }
 
   /* Body */
-  .body { flex: 1; display: flex; flex-direction: column; padding: 12px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .body { flex: 1; display: flex; flex-direction: column; padding: 12px 16px calc(104px + env(safe-area-inset-bottom, 0px)); }
   .panel { background: var(--surf); border: 1px solid var(--edge); box-shadow: var(--card-shadow); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
   .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
   .panel-head h2 { margin: 0; }
   .sum { font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 10px; border: 1px solid currentColor; }
   .sum.under { color: var(--ok); } .sum.over { color: var(--warn); }
   .body > * { flex-shrink: 0; }
-  .actions .hint { color: var(--on-felt); }
+  .actions .hint, .hint.on-felt { color: var(--on-felt); }
   .strip button { box-shadow: var(--card-shadow); }
-  .actions { position: sticky; bottom: 0; z-index: 5; margin: auto -16px 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: none; }
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: 520px; margin: 0 auto; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--felt-dark) 45%); }
   h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
   .hint { font-size: 14px; color: var(--mut); line-height: 1.5; margin: 0 0 12px; }
   .center { text-align: center; }
@@ -127,12 +127,12 @@
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled, .add:disabled { background: var(--disabled-bg); color: var(--disabled-ink); border-color: transparent; cursor: not-allowed; opacity: 1; }
   .sbtn:disabled, .sq:disabled { background: transparent; color: var(--disabled-soft); border: 1px solid var(--line); cursor: not-allowed; }
-  .btn-primary { background: var(--accent); color: var(--paper); }
+  .btn-primary { background: var(--accent); color: var(--paper); box-shadow: inset 0 0 0 1px var(--glass-top), 0 4px 12px var(--lift); }
   .btn-ghost { background: var(--surf); color: var(--ink); border: 1.5px solid var(--edge-strong); }
   .btn-danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger-edge); }
   .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .btn-row.actions { margin-bottom: 0; }
-  .btn-row .btn-ghost { flex: 0 0 auto; width: auto; }
+  .btn-row .btn-ghost { flex: 0 0 112px; width: 112px; padding-left: 8px; padding-right: 8px; }
   .link { background: none; border: 0; color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; }
 
   /* Bid card */
@@ -770,7 +770,7 @@ function viewBid() {
       ${forb !== null ? `<div class="cant">You can't say <b>${forb}</b></div>` : `<div class="meta">${S.bidStep ? `${sofar} guessed so far` : "First to guess"}</div>`}
     </section>
     <div class="btn-row actions">
-      ${S.bidStep > 0 || S.round > 0 ? `<button class="btn btn-ghost" data-a="bidback">Back</button>` : ""}
+      <button class="btn btn-ghost" data-a="bidback" ${S.bidStep > 0 || S.round > 0 ? "" : "disabled"}>Back</button>
       <button class="btn btn-primary" data-a="bidnext">${isLast ? "Start playing" : `Next: ${esc(order[S.bidStep + 1].name)}`}</button>
     </div>
     </div>`;
@@ -840,11 +840,9 @@ function viewResult() {
         return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
       }).join("")}
     </section>
-    <div class="actions">
-      ${last ? "" : `<p class="hint center" style="margin:0 0 8px">${esc(orderFor(next)[0].name)} leads next</p>`}
-      <div class="btn-row" style="margin:0"><button class="btn btn-ghost" data-a="resultback">Back</button>
-      <button class="btn btn-primary" data-a="nextround">${last ? "See the winner" : `Next: ${suitFor(next).n}`}</button></div>
-    </div></div>`;
+    ${last ? "" : `<p class="hint center on-felt">${esc(orderFor(next)[0].name)} leads next round</p>`}
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="resultback">Back</button>
+      <button class="btn btn-primary" data-a="nextround">${last ? "See the winner" : `Next: ${suitFor(next).n}`}</button></div></div>`;
 }
 
 function viewDone() {
@@ -860,8 +858,8 @@ function viewDone() {
       const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
       return `<div class="res">${medal(pos, ui.celebrate ? "" : "pop", 200 + i * 80)}<span class="n"${i === 0 ? ' id="winrow"' : ""}>${esc(p.name)}</span><span class="tot">${total(p.id)}</span></div>`;
     }).join("")}</section>
-    <div class="actions"><div class="btn-row" style="margin-bottom:8px"><button class="btn btn-primary" data-a="again">New game, same players</button></div>
-    <button class="btn btn-ghost" data-a="sheet" data-v="scores">All scores</button></div></div>${overlay}`;
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="sheet" data-v="scores">Scores</button>
+      <button class="btn btn-primary" data-a="again">New game</button></div></div>${overlay}`;
 }
 
 // Confetti burst plus the winner's name flying into the table.
