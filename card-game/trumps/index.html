@@ -386,15 +386,10 @@
   .ri-lead b { display: block; font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; overflow-wrap: anywhere; padding: 0 16px; }
   /* Round in play: the header colour fills the whole screen behind the content */
   .play-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; }
-  .pb-top .play-bg { z-index: 30; pointer-events: auto; }
 
   .play-bg.on { display: block; }
   .play-bg .pb-fill { position: absolute; inset: 0; background: var(--suit); transition: background-color .45s ease; }
-  /* the header's white bottom edge, carried down and up with the colour */
-  .play-bg .pb-edge { position: absolute; left: 0; right: 0; top: 0; height: 60px; border-radius: 0 0 26px 26px; box-shadow: 0 0 0 2px var(--paper); }
-  .pb-moving .band { box-shadow: none; }
   .in-play .band { box-shadow: none; }
-  .in-play.pb-moving .band { box-shadow: none; }
   .in-play .actions { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--suit) 70%, black) 60%); }
   .in-play .live-banner { background: color-mix(in srgb, black 22%, var(--suit)); }
   /* in-play screen */
@@ -415,7 +410,7 @@
   .hp.crowd .hp-grid { gap: 8px; max-height: none; } .hp.crowd .hp-tile { padding: 4px 8px; border-radius: 16px; }
   .hp.crowd .hp-tile span { font-size: 19px; } .hp.crowd .hp-tile b { font-size: 38px; }
   @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp.crowd .hp-lead { font-size: 21px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
-  @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } }
+  @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } .hp.crowd .hp-lead { font-size: 16px; } }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
   .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -577,7 +572,7 @@ const SUITS = [
   { k: "spades", n: "Spades", c: "#1C1B1F", t: "#1C1B1F" },
   { k: "diamonds", n: "Diamonds", c: "#B3263A", t: "#B3263A" },
   { k: "clubs", n: "Clubs", c: "#1C1B1F", t: "#1C1B1F" },
-  { k: "nt", n: "No trumps", c: "#7A5F1E", t: "#e6c56e" },
+  { k: "nt", n: "No trump", c: "#7A5F1E", t: "#e6c56e" },
 ];
 const NEUTRAL = "#0E4129";
 const SUIT_PATH = {
@@ -1372,7 +1367,7 @@ function viewSheet() {
     body = `<div class="sheet-head"><h2>How to play</h2>${close}</div>
       <ol class="rules">
         <li>Each round, deal the cards. Rounds go down by one card each time, to 1, or up from 1, depending on how you set up the game.</li>
-        <li>The app tells you the trump suit. Some rounds have no trumps.</li>
+        <li>The app tells you the trump suit. Some rounds are no trump.</li>
         <li>Going round the table, everyone guesses how many hands they'll win. The dealer guesses last and can't pick the number that makes the guesses add up to the cards dealt.</li>
         <li>The leader plays first. Follow the suit that was led if you can. The highest trump wins the hand, or the highest card of the suit led if no trump was played.</li>
         <li>Guess right and you score 10 plus the hands you won. Guess wrong and you score just the hands you won.</li>
@@ -1419,62 +1414,60 @@ function playBg() {
   let bg = document.querySelector(".play-bg");
   if (!bg) {
     bg = document.createElement("div"); bg.className = "play-bg"; bg.setAttribute("aria-hidden", "true");
-    bg.innerHTML = '<div class="pb-fill"></div><div class="pb-edge"></div>'; document.body.prepend(bg);
+    bg.innerHTML = '<div class="pb-fill"></div>'; document.body.prepend(bg);
   }
   return bg;
 }
+// The same sweep as the round-start slide: a coloured panel with the header's white edge grows down to
+// fill the screen, or shrinks back up to the header.
+function sweepPanel(color) {
+  const el = document.createElement("div");
+  el.className = "round-intro sweep"; el.setAttribute("aria-hidden", "true");
+  el.style.setProperty("--ri-bg", color);
+  el.innerHTML = '<div class="ri-fill"></div><div class="ri-edge"></div>';
+  document.body.appendChild(el);
+  return el;
+}
+function sweepShapes(el, H) {
+  const fill = el.querySelector(".ri-fill"), edge = el.querySelector(".ri-edge");
+  const closed = h => `inset(0 0 ${Math.max(0, H - h)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 0px 0px)";
+  return { fill, edge, closed, open, edgeAt: y => `translateY(${y - 40}px)` };
+}
 function playTakeover(entering, commit) {
   if (taking) return;
-  const bg = playBg(), band = document.querySelector(".band");
+  const band = document.querySelector(".band");
   if (reduceMotion.matches || !band || !document.body.animate) { commit(); return; }
   taking = true;
-  const fill = bg.querySelector(".pb-fill"), edge = bg.querySelector(".pb-edge");
-  const H = innerHeight, bandH = band.getBoundingClientRect().height;
-  const closed = `inset(0 0 ${Math.max(0, H - bandH)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 26px 26px)";
-  const edgeAt = y => `translateY(${y - 60}px)`, off = H + 30;
-  [fill, edge].forEach(n => n.getAnimations().forEach(a => a.cancel()));
-  // hold the shapes where they are now (closed when entering, full screen when leaving) before animating
-  edge.style.transform = edgeAt(entering ? bandH : off); fill.style.clipPath = entering ? closed : open;
-  bg.classList.add("on"); document.body.classList.add("pb-top", "pb-moving");
-  const finish = () => { document.body.classList.remove("pb-top", "pb-moving"); taking = false; };
+  const H = innerHeight, done = () => { taking = false; };
   if (entering) {
+    const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H), bandH = band.getBoundingClientRect().height;
     const opts = { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" };
-    edge.animate([{ transform: edgeAt(bandH) }, { transform: edgeAt(off) }], opts);
-    fill.animate([{ clipPath: closed }, { clipPath: open }], opts).finished.then(() => {
-      playOpen = true; commit(); finish();
-    }).catch(finish);
+    edge.animate([{ transform: edgeAt(bandH) }, { transform: edgeAt(H) }], opts);
+    fill.animate([{ clipPath: closed(bandH) }, { clipPath: open }], opts).finished.then(() => {
+      commit(); // the in-play screen is the same colour underneath; fade the panel off as its content rises in
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).finished.then(() => el.remove());
+      done();
+    }).catch(() => { el.remove(); done(); });
   } else {
-    // like the round-start slide closing: the content lifts away first, then the colour shrinks back
+    // content lifts away first, like the round-start slide closing
     const parts = document.querySelectorAll(".hp-band .bar, .hp-top, .hp-grid");
-    document.body.classList.remove("pb-top");
-    const outs = [...parts].map(el => el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: "cubic-bezier(.6,0,.8,.2)", fill: "forwards" }));
-    Promise.all(outs.map(a => a.finished)).catch(() => {}).then(() => { document.body.classList.add("pb-top"); shrink(); });
-    return;
-  }
-  function shrink() {
-    // the colour is already full screen: swap the screen underneath, then shrink back up
-    edge.animate([{ transform: edgeAt(off) }, { transform: edgeAt(off) }], { duration: 1, fill: "forwards" });
-    fill.animate([{ clipPath: open }, { clipPath: open }], { duration: 1, fill: "forwards" });
-    playOpen = false; commit();
-    const newBand = document.querySelector(".band"), toH = newBand ? newBand.getBoundingClientRect().height : bandH;
-    const to = `inset(0 0 ${Math.max(0, H - toH)}px 0 round 0 0 26px 26px)`;
-    const opts = { duration: 420, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" };
-    edge.animate([{ transform: edgeAt(off) }, { transform: edgeAt(toH) }], opts);
-    fill.animate([{ clipPath: open }, { clipPath: to }], opts).finished.then(() => {
-      if (!playOpen) { bg.classList.remove("on"); [fill, edge].forEach(n => n.getAnimations().forEach(a => a.cancel())); }
-      finish();
-    }).catch(finish);
+    const outs = [...parts].map(p => p.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: "cubic-bezier(.6,0,.8,.2)", fill: "forwards" }));
+    Promise.all(outs.map(a => a.finished)).catch(() => {}).then(() => {
+      const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H);
+      fill.style.clipPath = open; edge.style.transform = edgeAt(H);
+      commit();
+      const nb = document.querySelector(".band"), toH = nb ? nb.getBoundingClientRect().height : 200;
+      const opts = { duration: 440, easing: "cubic-bezier(.6,0,.8,.2)", fill: "forwards" };
+      edge.animate([{ transform: edgeAt(H) }, { transform: edgeAt(toH) }], opts);
+      fill.animate([{ clipPath: open }, { clipPath: closed(toH) }], opts).finished.then(() => { el.remove(); done(); }).catch(() => { el.remove(); done(); });
+    });
   }
 }
 // Called after every render: keeps the background in step if a screen was reached another way (a reload, a menu).
 function playBackdrop() {
   const bg = playBg(), want = S.phase === "play";
   document.body.classList.toggle("in-play", want);
-  if (taking || want === playOpen) return;
   playOpen = want;
-  const fill = bg.querySelector(".pb-fill"), edge = bg.querySelector(".pb-edge");
-  [fill, edge].forEach(n => n.getAnimations().forEach(a => a.cancel()));
-  edge.style.transform = `translateY(${innerHeight + 30 - 60}px)`;
   bg.classList.toggle("on", want);
 }
 
