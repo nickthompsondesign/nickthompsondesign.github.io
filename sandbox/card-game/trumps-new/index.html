@@ -285,11 +285,9 @@
   /* Round in play: B banner on the felt */
   .live-banner { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 12px 16px; border-radius: 18px; background: var(--accent); color: var(--paper); border: 2px solid var(--paper); }
   .live-banner b { display: block; font-size: 18px; } .live-banner span { font-size: 14px; opacity: .9; }
-  .live-cards { position: relative; flex: 0 0 40px; height: 36px; }
-  .live-cards span { position: absolute; left: 10px; top: 2px; width: 22px; height: 31px; border-radius: 4px; background: var(--paper); border: 1px solid var(--edge); transform-origin: 50% 120%; animation: deal 2.4s var(--ease) infinite; }
-  .live-cards span:nth-child(2) { animation-delay: .25s; } .live-cards span:nth-child(3) { animation-delay: .5s; }
-  @keyframes deal { 0%, 15% { transform: rotate(0); } 45%, 70% { transform: rotate(var(--r, -18deg)); } 100% { transform: rotate(0); } }
-  .live-cards span:nth-child(1) { --r: -20deg; } .live-cards span:nth-child(3) { --r: 20deg; } .live-cards span:nth-child(2) { --r: 0deg; }
+  .live-cards { flex: 0 0 64px; width: 64px; height: 52px; overflow: visible; }
+  .live-cards .lc { transform-box: view-box; transform-origin: 24px 38px; animation: fanout 2.6s var(--ease) infinite; }
+  @keyframes fanout { 0%, 10% { transform: rotate(0); } 40%, 75% { transform: rotate(var(--r)); } 100% { transform: rotate(0); } }
   /* Round in play: C stage track along the header */
   .stages { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stages li { position: relative; padding-top: 8px; font-size: 13px; font-weight: 600; text-align: center; color: color-mix(in srgb, var(--paper) 65%, transparent); }
@@ -298,7 +296,8 @@
   .stages li.now { color: var(--paper); }
   .stages li.now::after { content: ""; position: absolute; top: 0; left: 0; height: 5px; width: 40%; border-radius: 3px; background: var(--live); animation: sweep 1.8s ease-in-out infinite; }
   @keyframes sweep { 0% { transform: translateX(0); } 50% { transform: translateX(150%); } 100% { transform: translateX(0); } }
-  @media (prefers-reduced-motion: reduce) { .live-pill .dot, .live-cards span, .stages li.now::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .live-pill .dot, .live-cards .lc, .stages li.now::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .live-cards .lc { transform: rotate(var(--r)); } }
   .menu-list { display: grid; gap: 8px; }
   .link-btn { background: none; border: 0; color: var(--paper); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 12px; min-height: 44px; }
   .tour-list { display: grid; gap: 8px; }
@@ -565,8 +564,14 @@ function centreSuitNumbers() {
     t.setAttribute("y", (+t.dataset.cy + dy).toFixed(2)); t.setAttribute("x", (+t.dataset.cx + dx).toFixed(2));
   });
 }
+// A small fan of four cards that deal out and back while the round is in play.
+function liveCards() {
+  const cards = [["clubs", "black"], ["diamonds", "red"], ["spades", "black"], ["hearts", "red"]];
+  return `<svg class="live-cards" viewBox="6 2 36 30" aria-hidden="true">${cards.map(([k, c], i) =>
+    `<g class="lc" style="--r:${-24 + i * 16}deg;animation-delay:${i * 90}ms"><rect x="17" y="6" width="14" height="20" rx="2.5" style="fill:var(--paper);stroke:var(--edge);stroke-width:.6"/><g transform="translate(18.6 8.4) scale(.42)" style="fill:var(--suit-${c})">${SUIT_PATH[k]}</g></g>`).join("")}</svg>`;
+}
 // "Round in play" indicator: three designs under review, picked with ?live=a|b|c
-const LIVE = (new URLSearchParams(location.search).get("live") || "a").toLowerCase();
+const LIVE = "b";
 const STAGES = [["bid", "Guess"], ["play", "Play"], ["tricks", "Score"]];
 function stageTrack() {
   const at = STAGES.findIndex(([p]) => p === S.phase);
@@ -909,7 +914,7 @@ function viewPlay() {
   const r = S.round, x = rd(r), max = cardsFor(r);
   const sum = S.players.reduce((t, p) => t + (x.bids[p.id] ?? 0), 0), diff = sum - max;
   const banner = LIVE === "b" ? `<section class="live-banner" role="status">
-      <div class="live-cards" aria-hidden="true"><span></span><span></span><span></span></div>
+      ${liveCards()}
       <div><b>Round in play</b><span>Tap Finish round after the last hand.</span></div></section>` : "";
   return gameHead() + `<div class="body">${scoresBox()}${banner}
     <section class="panel swap">
