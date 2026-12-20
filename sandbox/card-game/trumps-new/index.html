@@ -22,7 +22,7 @@
   :root {
     --suit: #0E4129;
     --bg: #1F6B45;
-    --felt: #1F6B45; --felt-dark: #0E4129; --felt-light: #2D8A5B;
+    --felt: #1F6B45; --felt-dark: #0E4129; --felt-light: #2D8A5B; --felt-glow: #4FB07D; --felt-deep: #062A18;
     --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     --felt-shade: rgba(4,24,14,0.55);
     --on-felt: rgba(253,250,244,0.88);
@@ -354,11 +354,22 @@
 
   .intro { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(40px + env(safe-area-inset-top, 0px)) 24px calc(20px + env(safe-area-inset-bottom, 0px)); color: var(--on-band); }
   .intro h1 { display: inline-flex; align-items: center; gap: 12px; font-size: 64px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; margin: 0; }
-  .intro .tag { font-size: 17px; color: var(--on-felt); margin: 12px 0 0; }
+  .intro { position: relative; isolation: isolate; }
+  .intro::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: var(--felt-noise), radial-gradient(ellipse 90% 60% at 50% 40%, var(--felt-glow) 0%, var(--felt-light) 30%, var(--felt-dark) 80%, var(--felt-deep) 100%); }
+  .rain { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .rain .fc { position: absolute; top: 0; left: var(--x); width: var(--w); aspect-ratio: 5 / 7; opacity: var(--o);
+    transform: translateY(-20vh); animation: fall var(--d) linear var(--delay) infinite; }
+  .rain .fc svg { width: 100%; height: 100%; display: block; animation: sway calc(var(--d) / 3) ease-in-out var(--delay) infinite alternate; filter: drop-shadow(0 6px 8px var(--lift)); }
+  @keyframes fall { to { transform: translateY(120vh); } }
+  @keyframes sway { from { transform: rotate(var(--r1)) translateX(-12px); } to { transform: rotate(var(--r2)) translateX(12px); } }
+  @media (prefers-reduced-motion: reduce) { .rain { display: none; } }
+  .intro .tag { text-shadow: 0 1px 8px var(--felt-deep); font-size: 17px; color: var(--on-felt); margin: 12px 0 0; }
   .intro .art { flex: 1; width: 100%; display: grid; place-items: center; padding: 20px 0; }
   .intro .art svg { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(0 14px 24px var(--lift)); }
   .intro .art .fan { animation: deal .7s var(--ease) both; }
   @keyframes deal { from { opacity: 0; transform: translateY(40px); } }
+  .intro .go .btn-outline { background: color-mix(in srgb, var(--felt-dark) 70%, transparent); }
   .intro .go { width: 100%; display: grid; gap: 12px; }
   .btn-light { background: var(--paper); color: var(--ink); }
   .btn-outline { background: transparent; color: var(--on-band); border: 1.5px solid var(--on-felt); }
@@ -769,10 +780,21 @@ function card(x, rot, rank, suitKey, red) {
     <g transform="translate(${x + 30} 95) scale(2.5)" style="fill:${fill}">${SUIT_PATH[suitKey]}</g>
   </g></g>`;
 }
+// Cards drifting down behind the intro screen. Fixed spread so it looks the same each visit.
+function cardRain() {
+  const suits = [["spades", "black"], ["hearts", "red"], ["clubs", "black"], ["diamonds", "red"]];
+  const xs = [4, 78, 30, 60, 14, 88, 44, 70, 22, 52];
+  return `<div class="rain" aria-hidden="true">${xs.map((x, i) => {
+    const [k, c] = suits[i % 4], w = [34, 46, 28, 40, 52][i % 5], d = 11 + (i * 7) % 9;
+    return `<div class="fc" style="--x:${x}%;--w:${w}px;--d:${d}s;--delay:-${(i * 2.3).toFixed(1)}s;--o:${w > 44 ? .5 : .32};--r1:${-30 + (i * 23) % 50}deg;--r2:${(i * 37) % 60 - 10}deg">
+      <svg viewBox="0 0 50 70"><rect x="1" y="1" width="48" height="68" rx="6" style="fill:var(--paper);stroke:var(--edge);stroke-width:1"/>
+      <g transform="translate(13 23) scale(1)" style="fill:var(--suit-${c})">${SUIT_PATH[k]}</g></svg></div>`;
+  }).join("")}</div>`;
+}
 function viewIntro() {
-  return `<section class="intro">
+  return `<section class="intro">${cardRain()}
     <h1>${logoMark()}<span>Trumps</span></h1>
-    <p class="tag">Keep score while you play</p>
+    <p class="tag">Be the best, trump the rest</p>
     <div class="art" aria-hidden="true"><svg viewBox="0 10 320 250">
       ${card(100, -21, "J", "clubs", false)}${card(100, -7, "Q", "diamonds", true)}${card(100, 7, "K", "spades", false)}${card(100, 21, "A", "hearts", true)}
     </svg></div>
