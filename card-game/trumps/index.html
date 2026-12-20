@@ -137,7 +137,10 @@
 
   .btn svg { width: 20px; height: 20px; }
   .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 12px 20px; border-radius: 16px; font-size: 18px; font-weight: 650; border: 0; transition: transform .2s var(--ease), opacity .2s; }
-  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:active:not(:disabled) { transform: scale(0.96); }
+  .btn { transition: transform .12s var(--ease), background-color .2s, color .2s, border-color .2s; }
+  .chip:active, .choice:active, .tour-row:active, .strip button:active { transform: scale(0.97); }
+  .chip, .choice, .tour-row, .strip button { transition: transform .12s var(--ease), background-color .2s, color .2s; }
   .btn:disabled, .add:disabled { background: var(--disabled-bg); color: var(--disabled-ink); border-color: transparent; cursor: not-allowed; opacity: 1; }
   .sbtn:disabled, .sq:disabled { background: transparent; color: var(--disabled-soft); border: 1px solid var(--line); cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: var(--paper); border: 2px solid var(--paper); box-shadow: 0 4px 12px var(--lift); }
@@ -191,7 +194,7 @@
   .res.first .rank { background: var(--accent); color: var(--paper); }
   .cant { display: inline-block; padding: 8px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn-ink); font-size: 17px; font-weight: 500; }
   .cant b { font-size: 22px; font-weight: 800; }
-  .swap { animation: swap .3s var(--ease); }
+  .swap { } /* screen entrances are handled by screenTransition() */
   @keyframes swap { from { opacity: 0; transform: translateY(6px); } }
 
   /* Lists */
@@ -1179,7 +1182,7 @@ function viewResult() {
       ${ranked().map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
         const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
-        return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t}${b === t ? '<span class="tick" aria-label="matched"> ✓</span>' : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
+        return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t}${b === t ? '<span class="tick" aria-label="matched"> ✓</span>' : ""}</div></div><span class="pts">+${pts}</span><span class="tot" data-from="${total(p.id) - pts}">${total(p.id)}</span></div>`;
       }).join("")}</div>
     </section>
     ${last ? "" : `<p class="hint center on-felt">${esc(orderFor(next)[0].name)} leads next round</p>`}
@@ -1349,7 +1352,61 @@ function render() {
   centreSuitNumbers();
   const now = document.querySelector("#strip .now");
   if (now) { const st = now.parentElement; st.scrollLeft = now.offsetLeft - (st.clientWidth - now.offsetWidth) / 2; }
+  screenTransition();
   save();
+}
+
+/* ---------- Screen transitions ----------
+   Forward slides content in from the right, back from the left; panels arrive one after another.
+   Moving between players while guessing only slides the number card. Reduced motion gets a short fade. */
+let lastScreen = null;
+function screenOf() {
+  const p = S.phase, base = (S.round || 0) * 100;
+  if (p === "intro") return { key: "intro", order: -1 };
+  if (p === "setup") return { key: `setup${S.setupStep || 0}${S.tourPage ? "t" : ""}${S.editing ? "e" : ""}`, order: (S.setupStep || 0) + (S.tourPage ? 0.5 : 0) };
+  if (p === "bid") return { key: "bid" + S.round, sub: S.bidStep, order: base + S.bidStep };
+  if (p === "play") return { key: "play" + S.round, order: base + 50 };
+  if (p === "tricks") return { key: "tricks" + S.round, order: base + 60 };
+  if (p === "result") return { key: "result" + S.round, order: base + 70 };
+  return { key: "done", order: 1e9 };
+}
+const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
+function screenTransition() {
+  const now = screenOf(), prev = lastScreen; lastScreen = now;
+  if (!prev || !document.body.animate) return;
+  const changed = prev.key !== now.key, step = !changed && prev.sub !== now.sub;
+  if (!changed && !step) return;
+  const dir = now.order >= prev.order ? 1 : -1;
+  if (reduceMotion.matches) {
+    document.querySelectorAll(changed ? ".body > :not(.actions), .intro > *" : ".panel.bid").forEach(el =>
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "linear" }));
+    return;
+  }
+  if (step) {
+    const card = document.querySelector(".panel.bid");
+    card?.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: EASE_OUT });
+    return;
+  }
+  const parts = S.phase === "intro" ? document.querySelectorAll(".intro > :not(.rain)") : document.querySelectorAll(".body > :not(.actions)");
+  parts.forEach((el, i) => el.animate(
+    [{ opacity: 0, transform: S.phase === "intro" ? "translateY(18px)" : `translateX(${dir * 32}px)` }, { opacity: 1, transform: "none" }],
+    { duration: 340, delay: Math.min(i, 5) * 45, easing: EASE_OUT, fill: "backwards" }));
+  // header text settles in; the colour itself already fades between suits
+  document.querySelectorAll(".band h1, .band .sub, .hero > div:last-child").forEach(el =>
+    el.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: 40, easing: EASE_OUT, fill: "backwards" }));
+  // scores count up to their new totals
+  document.querySelectorAll(".res .tot[data-from]").forEach((el, i) => countUp(el, +el.dataset.from, +el.textContent, 250 + i * 70));
+}
+function countUp(el, from, to, delay) {
+  if (from === to) return;
+  el.textContent = from;
+  const start = performance.now() + delay, dur = 600;
+  const tick = t => {
+    const k = Math.min(1, Math.max(0, (t - start) / dur)), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 /* ---------- Actions ---------- */
