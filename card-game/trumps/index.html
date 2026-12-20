@@ -278,6 +278,14 @@
   .seat { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translate(calc(var(--x, 0) * 1cqw), calc(var(--y, 0) * 1cqh)); max-width: 110px; min-height: 40px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surf2); color: var(--ink); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: grab; touch-action: none; transition: transform .3s var(--ease), background-color .2s, box-shadow .2s; }
   .seat.lead { background: var(--accent); color: var(--paper); font-weight: 600; }
   .seat.lift { transition: none; z-index: 3; box-shadow: 0 12px 28px var(--lift); cursor: grabbing; }
+  .turn-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+  .turn-row .turn { flex: 0 1 140px; min-height: 48px; font-size: 16px; gap: 8px; }
+  .turn-row .turn svg { width: 20px; height: 20px; }
+  .turn-row .turn:first-child svg { transform: scaleX(-1); }
+  .seat-step .seat-list { display: none !important; }
+  .seat-step .seating, .seat-step .table-view { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .seat-step .table { max-width: min(340px, 100%); margin-bottom: 0; }
+  .seat-step .seat { font-size: 17px; font-weight: 600; min-height: 44px; }
   .key { display: flex; justify-content: center; gap: 16px; font-size: 13px; color: var(--mut); margin: 0; }
   .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
   .key .k-lead { background: var(--accent); }
@@ -478,6 +486,7 @@
     .mini .sbtn { width: 44px; height: 44px; } .mini .sval { font-size: 26px; }
     .live-banner { padding: 8px 16px; } .live-cards { height: 40px; }
     .choice { min-height: 88px; }
+    .seat-step .table { max-width: 290px; } .turn-row .turn { min-height: 44px; }
   }
   @media (max-height: 660px) {
     .band { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
@@ -743,18 +752,19 @@ function roleIdx() {
   const lead = inGame() || S.editing ? S.players.indexOf(orderFor(S.round)[0]) : S.firstLeader;
   return { lead, deal: (lead - 1 + n()) % n() };
 }
-function seatPos(i, count = n()) { const a = (-90 + i * 360 / count) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) }; }
+// tableRot turns the drawn table so whoever is holding the phone can be at the bottom; it doesn't change the order.
+function seatPos(i, count = n()) { const a = (-90 + (i + (S.tableRot || 0)) * 360 / count) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) }; }
 const roleName = (i, r) => i === r.lead ? "lead" : "";
 const roleText = role => role === "lead" ? "Leads" : "";
 
 // editable = setup screen: names can be typed, players removed, tap a seat on the table to lead first.
-function seatsBlock(editable) {
-  const r = roleIdx(), view = S.seatView === "table" ? "table" : "list";
-  return `<div class="seating" data-seating data-edit="${editable ? 1 : 0}" data-view="${view}">
-    <div class="seg" role="group" aria-label="Player order view">
+function seatsBlock(editable, setup) {
+  const r = setup ? { lead: -1 } : roleIdx(), view = setup ? "table" : S.seatView === "table" ? "table" : "list";
+  return `<div class="seating${setup ? " seat-setup" : ""}" data-seating data-edit="${editable ? 1 : 0}" data-view="${view}"${setup ? ' data-setup="1"' : ""}>
+    ${setup ? "" : `<div class="seg" role="group" aria-label="Player order view">
       <button data-a="seatview" data-v="list" aria-pressed="${view === "list"}">List</button>
       <button data-a="seatview" data-v="table" aria-pressed="${view === "table"}">Table</button>
-    </div>
+    </div>`}
     <ol class="seat-list">${S.players.map((p, i) => {
       const role = roleName(i, r);
       return `<li class="seat-row" data-id="${p.id}">
@@ -769,12 +779,16 @@ function seatsBlock(editable) {
       </li>`;
     }).join("")}</ol>
     <div class="table-view">
-      <p class="hint center">Drag a name to move them.${editable ? " Tap a name to make them lead first." : ""}</p>
+      ${setup ? "" : `<p class="hint center">Drag a name to move them.${editable ? " Tap a name to make them lead first." : ""}</p>`}
       <div class="table" aria-hidden="true">
         <div class="felt">${ICON.turn}<span>Clockwise</span></div>
         ${S.players.map((p, i) => { const { x, y } = seatPos(i); return `<div class="seat ${roleName(i, r)}" data-sid="${p.id}" style="--x:${(x - 50).toFixed(2)};--y:${(y - 50).toFixed(2)}">${esc(p.name)}</div>`; }).join("")}
       </div>
-      <p class="key"><span><i class="k-lead"></i>Leads</span></p>
+      ${setup ? "" : `<p class="key"><span><i class="k-lead"></i>Leads</span></p>`}
+      <div class="turn-row">
+        <button class="btn btn-ghost turn" data-a="rotate" data-d="-1" aria-label="Turn the table anticlockwise">${ICON.turn}Turn</button>
+        <button class="btn btn-ghost turn" data-a="rotate" data-d="1" aria-label="Turn the table clockwise">Turn${ICON.turn}</button>
+      </div>
     </div>
   </div>`;
 }
@@ -803,7 +817,7 @@ function patchSeats() {
     rows.forEach(el => { el.classList.remove("drag"); el.style.transition = "none"; el.style.transform = ""; });
     S.players.forEach(p => list.appendChild(rows.get(p.id)));
     S.players.forEach((p, i) => {
-      const el = rows.get(p.id), role = roleName(i, r);
+      const el = rows.get(p.id), role = root.dataset.setup ? "" : roleName(i, r);
       el.querySelector(".seatno").textContent = i + 1;
       const [up, down] = el.querySelectorAll('[data-a="seatmove"]');
       up.disabled = i === 0; down.disabled = i === n() - 1;
@@ -867,7 +881,7 @@ function tableDrag(e, seat) {
     seat.style.setProperty("--x", ((ev.clientX - rect.left) / rect.width * 100 - 50).toFixed(2));
     seat.style.setProperty("--y", ((ev.clientY - rect.top) / rect.height * 100 - 50).toFixed(2));
     const deg = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90 + 360) % 360;
-    to = Math.round(deg / (360 / n())) % n();
+    to = (((Math.round(deg / (360 / n())) - (S.tableRot || 0)) % n()) + n()) % n();
     const preview = S.players.filter(p => p.id !== id); preview.splice(to, 0, S.players[from]);
     preview.forEach((p, i) => {
       if (p.id === id) return;
@@ -991,7 +1005,7 @@ function viewSetup() {
       </div>`;
   }
   if (step === 1) body += `<section class="panel fill" style="--fill-max:${(lockedPlayers() || S.editing ? 96 : 104) + n() * 76}px">${playersBlock()}</section>`;
-  if (step === 2) body += `<section class="panel fill" style="--fill-max:${150 + n() * 78}px"><p class="hint seating-hint">Go round the table clockwise. Drag to move someone.</p>${seatsBlock(false)}</section>`;
+  if (step === 2) body += `<section class="panel fill seat-step"><p class="hint seating-hint">Drag names to match where everyone is sitting. Turn the table so you're at the bottom.</p>${seatsBlock(false, true)}</section>`;
   if (step === 3) body += `<section class="panel fill" style="--fill-max:${140 + Math.ceil(n() / (n() <= 4 ? 1 : 2)) * 84}px">
       <p class="hint">${S.editing ? "Who leads this round. It moves one place clockwise each round." : "They guess and play first. It moves one place clockwise each round."}</p>
       <div class="chips" role="radiogroup" aria-label="Leads" id="leadchips">${leaderChips()}</div>
@@ -1308,6 +1322,7 @@ const A = {
     S.players[i].name = el.value; save();
     app.querySelectorAll(`[data-a="leader"][data-i="${i}"], .seat[data-sid="${el.dataset.id}"]`).forEach(c => c.textContent = el.value);
   },
+  rotate(el) { S.tableRot = (((S.tableRot || 0) + +el.dataset.d) % n() + n()) % n(); save(); patchSeats(); },
   seatview(el) {
     S.seatView = el.dataset.v; save();
     document.querySelectorAll("[data-seating]").forEach(root => {
