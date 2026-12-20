@@ -105,7 +105,7 @@
   .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 12px 20px; border-radius: 16px; font-size: 18px; font-weight: 650; border: 0; transition: transform .2s var(--ease), opacity .2s; }
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled, .add:disabled { background: var(--disabled-bg); color: var(--disabled-ink); border-color: transparent; cursor: not-allowed; opacity: 1; }
-  .sbtn:disabled, .sq:disabled { background: transparent; color: var(--disabled-soft); border-color: var(--line); cursor: not-allowed; }
+  .sbtn:disabled, .sq:disabled { background: transparent; color: var(--disabled-soft); border: 1px solid var(--line); cursor: not-allowed; }
   .btn-primary { background: var(--suit); color: var(--on-band); }
   .btn-ghost { background: var(--surf); color: var(--ink); border: 1.5px solid var(--edge-strong); }
   .btn-danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger-edge); }
@@ -124,6 +124,16 @@
   .sbtn svg { width: 28px; height: 28px; }
   .sval { font-size: 82px; font-weight: 800; line-height: 1; min-width: 84px; letter-spacing: -0.05em; }
   .meta { color: var(--mut); font-size: 14px; }
+  .picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+  .pick { min-height: 56px; border-radius: 16px; border: 0; background: var(--surf2); color: var(--ink); font-size: 26px; font-weight: 750; letter-spacing: -0.02em; transition: background-color .15s, color .15s, transform .15s var(--ease); }
+  .pick:active:not(:disabled) { transform: scale(0.94); }
+  .pick[aria-pressed="true"] { background: var(--suit); color: var(--on-band); }
+  .pick:disabled { background: transparent; color: var(--disabled-soft); border: 1.5px dashed var(--line); text-decoration: line-through; text-decoration-thickness: 2px; cursor: not-allowed; }
+  .meta-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; }
+  .meta-row .total { margin: 0; }
+  .left { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 10px; background: var(--surf2); }
+  .rank { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--surf2); color: var(--mut); }
+  .res.first .rank { background: var(--ink); color: var(--paper); }
   .cant { display: inline-block; padding: 8px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-edge); color: var(--warn); font-size: 17px; font-weight: 500; }
   .cant b { font-size: 22px; font-weight: 800; }
   .swap { animation: swap .3s var(--ease); }
@@ -299,11 +309,6 @@ const SUIT_PATH = {
   clubs: '<circle cx="12" cy="7.2" r="4.4"/><circle cx="6.6" cy="13.6" r="4.4"/><circle cx="17.4" cy="13.6" r="4.4"/><path d="M10.7 12.5h2.6c.15 4 1.1 6.7 3.1 9.5H7.6c2-2.8 2.95-5.5 3.1-9.5z"/>',
 };
 const suitIcon = s => s.k === "nt" ? '<span class="nt">NT</span>' : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg>`;
-const RULES = {
-  standard10: "Right guess: 10 + hands won. Wrong: hands won",
-  standard5: "Right guess: 5 + hands won. Wrong: 0",
-  tricksOnly: "Hands won only",
-};
 const ICON = {
   minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
@@ -328,13 +333,11 @@ function trumpOrder(len, random) {
 function maxCards(count) { return Math.max(1, Math.min(13, Math.floor(52 / count))); }
 function fresh() {
   let players = [{ id: "p1", name: "Nick" }, { id: "p2", name: "Player 2" }];
-  let scoringRule = "standard10";
   try { // carry player names over from the original tracker
     const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
     if (old && Array.isArray(old.players) && old.players.length >= 2) players = old.players.map(p => ({ id: p.id, name: p.name }));
-    if (old && RULES[old.scoringRule]) scoringRule = old.scoringRule;
   } catch (e) {}
-  return { phase: "setup", players, firstLeader: 0, startCards: maxCards(players.length), scoringRule, randomTrumps: true, trumps: [], round: 0, rounds: [], bidStep: 0, draft: 0, seatView: "list" };
+  return { phase: "setup", players, firstLeader: 0, startCards: maxCards(players.length), randomTrumps: true, trumps: [], round: 0, rounds: [], bidStep: 0, draft: 0, seatView: "list" };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { S = null; }
@@ -369,12 +372,10 @@ function firstAllowed(v, max, forb) {
   if (v !== forb) return Math.min(v, max);
   return v + 1 <= max ? v + 1 : v - 1;
 }
+// Right guess: 10 + hands won. Wrong guess: hands won.
 function score(bid, won) {
   if (bid == null || won == null) return null;
-  const hit = bid === won;
-  if (S.scoringRule === "standard10") return hit ? 10 + won : won;
-  if (S.scoringRule === "standard5") return hit ? 5 + won : 0;
-  return won;
+  return bid === won ? 10 + won : won;
 }
 function roundDone(r) { const x = S.rounds[r]; return !!x && x.saved && S.players.every(p => x.tricks[p.id] != null && x.bids[p.id] != null); }
 function total(pid) { return S.rounds.reduce((t, x, r) => t + (roundDone(r) ? (score(x.bids[pid], x.tricks[pid]) || 0) : 0), 0); }
@@ -404,6 +405,19 @@ function stepper(action, value, canDown, canUp, label, cls = "stepper", extra = 
   </div>`;
 }
 
+function picks(action, value, max, forb, extra = "") {
+  return `<div class="picks" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
+    `<button class="pick" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}>${v}</button>`).join("")}</div>`;
+}
+function numberInput(action, value, max, forb, label, extra = "") {
+  if (S.pickMode === "grid") return picks(action === "bid" ? "pickbid" : "picktrick", value, max, forb, extra);
+  const canDown = action === "bid" ? stepValue(value, -1, max, forb) !== value : value > 0;
+  const canUp = action === "bid" ? stepValue(value, 1, max, forb) !== value : value < max;
+  return stepper(action, value, canDown, canUp, label, "stepper", extra);
+}
+const pickModeSeg = () => `<div class="seg" role="group" aria-label="How to pick numbers">
+    <button data-a="pickmode" data-v="step" aria-pressed="${S.pickMode !== "grid"}">Plus and minus</button>
+    <button data-a="pickmode" data-v="grid" aria-pressed="${S.pickMode === "grid"}">Numbers</button></div>`;
 function gameHead() {
   const r = S.round, s = suitFor(r), c = cardsFor(r);
   return `<header class="band">
@@ -612,8 +626,8 @@ function viewSetup() {
         ${stepper("cards", S.startCards, S.startCards > 1, S.startCards < max, "Cards in the first round", "mini")}</div>
     </section>
     <section class="panel">
-      <h2>Scoring</h2>
-      <select data-a="rule" aria-label="Scoring">${Object.entries(RULES).map(([k, v]) => `<option value="${k}" ${S.scoringRule === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <h2>Entering numbers</h2>
+      ${pickModeSeg()}
       <label class="check"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>
     </section>`;
   return plainHead(titles[step], `Step ${step + 1} of 3`) + `<div class="body">${body}
@@ -633,7 +647,7 @@ function viewBid() {
     <section class="panel bid${ui.anim ? " swap" : ""}">
       <div class="who">${esc(p.name)}</div>
       <div class="q">How many hands will you win?</div>
-      ${stepper("bid", v, stepValue(v, -1, max, forb) !== v, stepValue(v, 1, max, forb) !== v, `${p.name}'s guess`)}
+      ${numberInput("bid", v, max, forb, `${p.name}'s guess`)}
       ${forb !== null ? `<div class="cant">You can't say <b>${forb}</b></div>` : `<div class="meta">${S.bidStep ? `${sofar} guessed so far` : "First to guess"}</div>`}
     </section>
     <div class="btn-row actions">
@@ -671,9 +685,9 @@ function viewTricks() {
       <section class="panel bid${ui.anim ? " swap" : ""}">
         <div class="who">${esc(p.name)}</div>
         <div class="q">How many hands did you win?</div>
-        ${stepper("trick", t, t > 0, t < max, `${p.name}'s hands won`, "stepper", `data-p="${p.id}"`)}
-        <div class="meta">Guessed ${x.bids[p.id]}${t === x.bids[p.id] ? " ✓" : ""}</div>
-        ${last ? totalLine : ""}
+        ${numberInput("trick", t, max, null, `${p.name}'s hands won`, `data-p="${p.id}"`)}
+        <div class="meta-row"><span class="meta">Guessed ${x.bids[p.id]}${t === x.bids[p.id] ? " ✓" : ""}</span>
+        ${last ? totalLine.replace('<div class="total', '<span class="total').replace(/<\/div>$/, "</span>") : `<span class="left">${Math.max(0, max - order.slice(0, k + 1).reduce((a, q) => a + (x.tricks[q.id] ?? 0), 0))} left after ${esc(p.name)}</span>`}</div>
       </section>
       <div class="btn-row actions">
         ${k > 0 ? `<button class="btn btn-ghost" data-a="trickback">Back</button>` : `<button class="btn btn-ghost" data-a="tricksback">Back</button>`}
@@ -701,9 +715,10 @@ function viewResult() {
   const r = S.round, x = rd(r), last = r === S.startCards - 1, next = r + 1;
   return gameHead() + `<div class="body">
     <section class="panel swap"><h2>Round ${r + 1}</h2>
-      ${ranked().map(p => {
+      ${ranked().map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
-        return `<div class="res"><div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
+        const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
+        return `<div class="res${pos === 1 ? " first" : ""}"><span class="rank" aria-label="Position ${pos}">${pos}${["st","nd","rd"][pos - 1] || "th"}</span><div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm${b === t ? " hit" : ""}">Guessed ${b}, won ${t}${b === t ? " ✓" : ""}</div></div><span class="pts">+${pts}</span><span class="tot">${total(p.id)}</span></div>`;
       }).join("")}
     </section>
     <div class="actions">
@@ -743,7 +758,7 @@ function viewSheet() {
       <div class="sec"><button class="btn btn-ghost" data-a="sheet" data-v="seats">Player order</button></div>
       <div class="sec"><h2>Names</h2>${S.players.map(p => `<input class="name-input" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Name" autocomplete="off" />`).join("")}
         </div>
-      <div class="sec"><h2>Scoring</h2><select data-a="rule" aria-label="Scoring">${Object.entries(RULES).map(([k, v]) => `<option value="${k}" ${S.scoringRule === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div class="sec"><h2>Entering numbers</h2>${pickModeSeg()}</div>
       ${ui.confirm
         ? `<div class="panel" style="background:var(--surf2)"><h2>End this game?</h2><p class="hint">This clears every score in this game and can't be undone.</p>
             <div class="btn-row" style="margin:0"><button class="btn btn-ghost" data-a="noend">Cancel</button><button class="btn btn-danger" data-a="yesend">End game</button></div></div>`
@@ -792,7 +807,7 @@ function enterBidStep() {
 function startRound(r) { S.round = r; S.bidStep = 0; S.rounds[r] = { bids: {}, tricks: {} }; S.phase = "bid"; enterBidStep(); }
 function newGameKeeping(keep, leaderShift) {
   S = fresh();
-  Object.assign(S, { players: keep.players, scoringRule: keep.scoringRule, randomTrumps: keep.randomTrumps, startCards: keep.startCards, seatView: keep.seatView, tricksView: keep.tricksView, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
+  Object.assign(S, { players: keep.players, randomTrumps: keep.randomTrumps, startCards: keep.startCards, seatView: keep.seatView, tricksView: keep.tricksView, pickMode: keep.pickMode, firstLeader: (keep.firstLeader + leaderShift) % keep.players.length });
 }
 const clampCard = (v, r) => Math.max(0, Math.min(cardsFor(r), v));
 const A = {
@@ -829,7 +844,6 @@ const A = {
     tick();
   },
   cards(el) { S.startCards = Math.max(1, Math.min(maxCards(n()), S.startCards + +el.dataset.d)); render(); },
-  rule(el) { S.scoringRule = el.value; render(); },
   randtrump(el) { S.randomTrumps = el.checked; save(); },
   setupnext() { S.setupStep = Math.min(2, (S.setupStep || 0) + 1); ui.pick = ""; render(); scrollTo(0, 0); },
   setupback() { S.setupStep = Math.max(0, (S.setupStep || 0) - 1); render(); scrollTo(0, 0); },
@@ -840,6 +854,9 @@ const A = {
     startRound(0); render(); lockOn();
   },
   bid(el) { const r = S.round, p = orderFor(r)[S.bidStep]; S.draft = stepValue(S.draft, +el.dataset.d, cardsFor(r), forbidden(r, rd(r).bids, p.id)); render(); },
+  pickmode(el) { S.pickMode = el.dataset.v; render(); },
+  pickbid(el) { S.draft = +el.dataset.v; render(); },
+  picktrick(el) { rd(S.round).tricks[el.dataset.p] = +el.dataset.v; render(); },
   bidnext() {
     const r = S.round, x = rd(r), order = orderFor(r);
     x.bids[order[S.bidStep].id] = S.draft;
@@ -888,7 +905,7 @@ app.addEventListener("pointerdown", e => {
   const seat = e.target.closest(".table .seat"); if (seat) return tableDrag(e, seat);
 });
 app.addEventListener("input", e => { if (e.target.dataset.a === "name") A.name(e.target); });
-app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "rule" || a === "randtrump") A[a](e.target); if (a === "showguesses") { S.showGuesses = e.target.checked; render(); } });
+app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "randtrump") A[a](e.target); if (a === "showguesses") { S.showGuesses = e.target.checked; render(); } });
 
 render();
 lockOn();
