@@ -27,7 +27,7 @@
     --felt: #1F6B45; --felt-dark: #0E4129; --felt-light: #2D8A5B; --felt-glow: #4FB07D; --felt-deep: #062A18;
     --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     --felt-shade: rgba(4,24,14,0.55);
-    --on-felt: rgba(253,250,244,0.88);
+    --on-felt: #FFFFFF;
     --card-shadow: 0 6px 18px rgba(0,0,0,0.28), 0 1px 2px rgba(0,0,0,0.2);
     --surf: #FFFDF8;
     --surf2: #EFE9DE;
@@ -38,7 +38,7 @@
     --paper: #FFFDF8;
     --accent: #0B3D24;
     --accent-deep: #072B19;
-    --on-band: #FDFAF4;
+    --on-band: #FFFFFF;
     --mut: #5f574c;
     --ink-soft: #3d372f;
     --line: rgba(29,26,22,0.16);
@@ -106,7 +106,7 @@
   .round-line { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; }
   .num { font-size: 68px; font-weight: 800; line-height: 0.85; letter-spacing: -0.05em; }
   .num small { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin-left: 8px; }
-  .trump { font-size: 16px; font-weight: 600; opacity: 0.9; }
+  .trump { font-size: 16px; font-weight: 600; }
   .hand { font-size: 14px; opacity: 0.85; margin-top: 2px; }
   .roles { display: flex; gap: 8px; }
   .role { flex: 1; min-width: 0; background: var(--shade); border-radius: 14px; padding: 8px 12px; }
@@ -116,7 +116,7 @@
   .role.lead span { font-size: 14px; font-weight: 600; color: var(--mut); line-height: 1; text-box: trim-both cap alphabetic; }
   .role.lead b { line-height: 1; text-box: trim-both cap alphabetic; font-size: 28px; text-align: right; font-weight: 800; letter-spacing: -0.03em; }
   .band h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 24px 0 8px; }
-  .band .sub { font-size: 15px; opacity: 0.85; margin: 0; }
+  .band .sub { font-size: 15px; margin: 0; }
 
   /* Body */
   .body { flex: 1; display: flex; flex-direction: column; padding: 12px 16px calc(88px + var(--bottom-gap)); }
@@ -305,8 +305,8 @@
   .live-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 var(--live); animation: livepulse 1.6s ease-out infinite; }
   @keyframes livepulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
   /* Round in play: B banner on the felt */
-  .live-banner { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 12px 16px; border-radius: 18px; background: var(--accent); color: var(--paper); border: 2px solid var(--paper); }
-  .live-banner b { display: block; font-size: 18px; } .live-banner span { font-size: 14px; opacity: .9; }
+  .live-banner { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 12px 16px; border-radius: 18px; background: var(--accent); color: var(--on-band); border: 2px solid var(--paper); }
+  .live-banner b { display: block; font-size: 18px; } .live-banner span { font-size: 14px; }
   .live-cards { flex: 0 0 64px; width: 64px; height: 52px; overflow: visible; }
   .live-cards .lc { transform-box: view-box; transform-origin: 24px 38px; animation: fanout 2.6s var(--ease) infinite; }
   @keyframes fanout { 0%, 10% { transform: rotate(0); } 40%, 75% { transform: rotate(var(--r)); } 100% { transform: rotate(0); } }
