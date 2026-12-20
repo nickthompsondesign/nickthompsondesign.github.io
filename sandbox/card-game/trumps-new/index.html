@@ -409,6 +409,9 @@
   .hp.crowd .hp-tile span { font-size: 19px; } .hp.crowd .hp-tile b { font-size: 38px; }
   @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp.crowd .hp-lead { font-size: 21px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
   @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } .hp.crowd .hp-lead { font-size: 16px; } }
+  .removed { margin-top: 16px; } .removed h2 { font-size: 16px; margin: 0 0 4px; }
+  .removed-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; border-top: 1px solid var(--line); font-size: 17px; }
+  .removed-row .btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 8px 16px; font-size: 15px; }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
   .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -570,7 +573,7 @@ const SUITS = [
   { k: "spades", n: "Spades", c: "#1C1B1F", t: "#1C1B1F" },
   { k: "diamonds", n: "Diamonds", c: "#B3263A", t: "#B3263A" },
   { k: "clubs", n: "Clubs", c: "#1C1B1F", t: "#1C1B1F" },
-  { k: "nt", n: "No trump", c: "#7A5F1E", t: "#e6c56e" },
+  { k: "nt", n: "No trump", c: "#1F3A6E", t: "#9DB8F0" },
 ];
 const NEUTRAL = "#0E4129";
 const SUIT_PATH = {
@@ -653,8 +656,8 @@ function score(bid, won) {
   if (bid == null || won == null) return null;
   return bid === won ? 10 + won : won;
 }
-function roundDone(r) { const x = S.rounds[r]; return !!x && x.saved && S.players.every(p => x.tricks[p.id] != null && x.bids[p.id] != null); }
-function total(pid) { return S.rounds.reduce((t, x, r) => t + (roundDone(r) ? (score(x.bids[pid], x.tricks[pid]) || 0) : 0), 0); }
+function roundDone(r) { const x = S.rounds[r]; return !!x && !!x.saved; }
+function total(pid) { return (S.adjust?.[pid] || 0) + S.rounds.reduce((t, x, r) => t + (roundDone(r) ? (score(x.bids[pid], x.tricks[pid]) || 0) : 0), 0); }
 const ranked = () => [...S.players].sort((a, b) => total(b.id) - total(a.id));
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
@@ -1046,17 +1049,24 @@ function recordTournament() {
 // Steps: 0 game type, 1 players, 2 where you're sat, 3 who leads, 4 options. Editing a game in progress skips step 0.
 const SETUP_TITLES = ["Game type", "Players", "Where you're sat", "Who leads first?", "Game options"];
 const lockedPlayers = () => !!(S.tour && S.tour.mode === "existing");
+// Room for one more: at most 8 players, and during a game enough cards to deal this round to everyone.
+function canAdd() { return n() < 8 && (!S.editing || maxCards(n() + 1) >= cardsFor(S.round)); }
+const midRound = () => S.editing && ["bid", "play", "tricks"].includes(S.returnPhase);
+function keepLead(id) { const i = S.players.findIndex(p => p.id === id); setLeadIdx(i < 0 ? 0 : i); }
 function playersBlock() {
   const locked = lockedPlayers() || (S.editing && S.tournamentId);
   return `<ol class="name-list">${S.players.map((p, i) => `<li class="name-row">
       <span class="seatno">${i + 1}</span>
       ${locked ? `<span class="seat-name">${esc(p.name)}</span>`
         : `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" />`}
-      ${locked || S.editing ? "" : `<button class="sq x" data-a="remove" data-id="${p.id}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">${ICON.close}</button>`}
+      ${locked ? "" : `<button class="sq x" data-a="remove" data-id="${p.id}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">${ICON.close}</button>`}
     </li>`).join("")}</ol>
     ${locked ? `<p class="hint" style="margin:12px 0 0">These are the tournament's players. For different players, start a new tournament.</p>`
-      : S.editing ? `<p class="hint" style="margin:12px 0 0">You can rename players during a game, but not add or remove them.</p>`
-      : `<button class="add" data-a="add" ${n() >= 8 ? "disabled" : ""}>Add player</button>`}`;
+      : `<button class="add" data-a="add" ${canAdd() ? "" : "disabled"}>Add player</button>
+        ${S.editing ? `${(S.removed || []).length ? `<div class="removed"><h2>Removed</h2>${S.removed.map(r => `<div class="removed-row"><span>${esc(r.name)}</span>
+            <button class="btn btn-ghost" data-a="addback" data-id="${r.id}" ${canAdd() ? "" : "disabled"}>Add back</button></div>`).join("")}</div>` : ""}
+          <p class="hint" style="margin:12px 0 0">New players start on the lowest score. Removed players keep their score if you add them back.${midRound() ? " Changing who's playing restarts this round's guesses." : ""}</p>
+          ${n() < 8 && !canAdd() ? `<p class="hint" style="margin:4px 0 0">There aren't enough cards for another player this round.</p>` : ""}` : ""}`}`;
 }
 function tourPicker() {
   const tours = loadTours(), t = S.tour || {};
@@ -1085,7 +1095,7 @@ function viewSetup() {
         <button class="choice" data-a="gametype" data-v="tour">${ICON.trophy}<div><b>Tournament</b><span>Keep a table of wins and points across games with the same players.</span></div></button>
       </div>`;
   }
-  if (step === 1) body += `<section class="panel fill" style="--fill-max:${(lockedPlayers() || S.editing ? 96 : 104) + n() * 76}px">${playersBlock()}</section>`;
+  if (step === 1) body += S.editing ? `<section class="panel">${playersBlock()}</section>` : `<section class="panel fill" style="--fill-max:${(lockedPlayers() ? 96 : 104) + n() * 76}px">${playersBlock()}</section>`;
   if (step === 2) body += `<section class="panel fill seat-step"><p class="hint seating-hint">Drag names to match where everyone is sitting. Turn the table so you're at the bottom.</p>${seatsBlock(false, true)}</section>`;
   if (step === 3) body += `<section class="panel fill" style="--fill-max:${140 + Math.ceil(n() / (n() <= 4 ? 1 : 2)) * 84}px">
       <p class="hint">${S.editing ? "Who leads this round. It moves one place clockwise each round." : "They guess and play first. It moves one place clockwise each round."}</p>
@@ -1225,7 +1235,7 @@ function viewResult() {
   const r = S.round, x = rd(r), last = r === S.startCards - 1, next = r + 1;
   return plainHead("Round results", last ? "That was the last round" : "", true) + `<div class="body">
     <section class="panel fill swap" style="--fill-max:${72 + n() * 80}px"><h2>Scores this round</h2><div class="rows">
-      ${ranked().map((p, i, list) => {
+      ${ranked().filter(p => x.bids[p.id] != null).map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
         const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
         return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t}${b === t ? '<span class="tick" aria-label="matched"> ✓</span>' : ""}</div></div><span class="pts">+${pts}</span><span class="tot" data-from="${total(p.id) - pts}">${total(p.id)}</span></div>`;
@@ -1301,15 +1311,16 @@ function viewSheet() {
       <label class="switch"><input type="checkbox" data-a="showguesses" ${g ? "checked" : ""} /><span>Show guesses</span></label>
       <div class="tbl-wrap"><table class="simple"><thead><tr><th></th>${S.players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead>
       <tfoot><tr><td>Total</td>${S.players.map(p => `<td>${total(p.id)}</td>`).join("")}</tr></tfoot>
-      <tbody>${played.length ? played.map(r => {
+      <tbody>${Object.keys(S.adjust || {}).some(id => S.players.some(p => p.id === id)) ? `<tr><td>Start</td>${S.players.map(p => `<td>${S.adjust?.[p.id] ?? ""}</td>`).join("")}</tr>` : ""}${played.length ? played.map(r => {
         const x = S.rounds[r];
-        return `<tr class="edit" data-a="editround" data-r="${r}"><td>${r + 1}</td>${S.players.map(p => `<td>${score(x.bids[p.id], x.tricks[p.id])}${g ? `<small>${x.bids[p.id]}/${x.tricks[p.id]}</small>` : ""}</td>`).join("")}</tr>`;
+        return `<tr class="edit" data-a="editround" data-r="${r}"><td>${r + 1}</td>${S.players.map(p => `<td>${score(x.bids[p.id], x.tricks[p.id]) ?? "–"}${g && x.bids[p.id] != null ? `<small>${x.bids[p.id]}/${x.tricks[p.id]}</small>` : ""}</td>`).join("")}</tr>`;
       }).join("") : `<tr><td colspan="${n() + 1}" class="empty">No rounds played yet</td></tr>`}</tbody></table></div>
       ${played.length ? `<p class="hint" style="margin:10px 0 0">${g ? "Guess / won under each score. " : ""}Tap a round to fix it.</p>` : ""}`;
   } else if (ui.sheet === "menu") {
     body = `<div class="sheet-head"><h2>Settings</h2>${close}</div>
       <div class="sec menu-list">
         <button class="btn btn-ghost" data-a="sheet" data-v="seats">Player order</button>
+        <button class="btn btn-ghost" data-a="editsetup">Add or remove players</button>
         <button class="btn btn-ghost" data-a="editsetup">Edit game setup</button>
         ${fsSupported() ? `<button class="btn btn-ghost" data-a="fullscreen">${isFull() ? "Exit full screen" : "Full screen"}</button>` : ""}
         ${S.tournamentId ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">Tournament table</button>` : ""}
@@ -1559,10 +1570,32 @@ const A = {
   },
   seatmove(el) { const i = S.players.findIndex(p => p.id === el.closest(".seat-row").dataset.id); if (reorder(i, i + +el.dataset.d)) patchSeats(); },
   remove(el) {
-    const i = S.players.findIndex(p => p.id === el.dataset.id), lead = S.players[S.firstLeader];
+    const i = S.players.findIndex(p => p.id === el.dataset.id);
+    if (S.editing) {
+      // mid-game: remember them (and their score) so they can be added back
+      const lead = orderFor(S.round)[0], [gone] = S.players.splice(i, 1);
+      S.removed = (S.removed || []).filter(r => r.id !== gone.id).concat({ id: gone.id, name: gone.name });
+      keepLead(lead.id === gone.id ? (S.players[i % n()] || S.players[0]).id : lead.id); render(); return;
+    }
+    const lead = S.players[S.firstLeader];
     S.players.splice(i, 1); S.firstLeader = Math.max(0, S.players.indexOf(lead)); render();
   },
-  add() { S.players.push({ id: "p" + Date.now(), name: "Player " + (n() + 1) }); S.startCards = Math.min(S.startCards, maxCards(n())); render(); },
+  add() {
+    if (S.editing) {
+      if (!canAdd()) return;
+      const lead = orderFor(S.round)[0].id, id = "p" + Date.now();
+      const lowest = Math.min(...S.players.map(p => total(p.id)));
+      S.adjust = { ...(S.adjust || {}), [id]: lowest };
+      S.players.push({ id, name: "Player " + (n() + 1) }); keepLead(lead); render(); return;
+    }
+    S.players.push({ id: "p" + Date.now(), name: "Player " + (n() + 1) }); S.startCards = Math.min(S.startCards, maxCards(n())); render();
+  },
+  addback(el) {
+    if (!canAdd()) return;
+    const r = (S.removed || []).find(x => x.id === el.dataset.id); if (!r) return;
+    const lead = orderFor(S.round)[0].id;
+    S.removed = S.removed.filter(x => x.id !== r.id); S.players.push({ id: r.id, name: r.name }); keepLead(lead); render();
+  },
   leader(el) { setLeadIdx(+el.dataset.i); ui.pick = ""; save(); patchSeats(); },
   randlead(el) {
     // flick through the names, then land on a random one
@@ -1618,9 +1651,12 @@ const A = {
       S.randomTrumps = ui.trumpMode === "shuffle";
       S.trumps = S.trumps.slice(0, from).concat(trumpOrder(Math.max(0, S.startCards - from), S.randomTrumps));
     }
+    const lineup = [...ui.editSnap.players.map(p => p.id)].sort().join() !== [...S.players.map(p => p.id)].sort().join();
     S.editing = false; S.phase = S.returnPhase; S.setupStep = 0;
+    if (S.startCards > maxCards(n())) S.startCards = Math.max(S.round + 1, maxCards(n()));
     const moved = ui.snapOrder !== S.players.map(p => p.id).join() || ui.snapLead !== orderFor(S.round)[0].id;
-    if (moved && S.phase === "bid") { rd(S.round).bids = {}; S.bidStep = 0; enterBidStep(); }
+    if (lineup && ["bid", "play", "tricks"].includes(S.phase)) { S.rounds[S.round] = { bids: {}, tricks: {} }; S.phase = "bid"; S.bidStep = 0; enterBidStep(); }
+    else if (moved && S.phase === "bid") { rd(S.round).bids = {}; S.bidStep = 0; enterBidStep(); }
     ui.editSnap = null; ui.trumpMode = null; render(); scrollTo(0, 0);
   },
   start() {
