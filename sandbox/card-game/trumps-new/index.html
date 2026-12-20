@@ -379,7 +379,15 @@
   .round-intro .suit-big { width: 168px; height: 168px; margin-bottom: 8px; }
   .ri-suit { font-size: 22px; font-weight: 600; }
   .ri-round { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-  .ri-lead { font-size: 20px; } .ri-lead b { font-weight: 800; }
+  .ri-lead { margin-top: 16px; } .ri-lead span { display: block; font-size: 18px; font-weight: 600; }
+  .ri-lead b { display: block; font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; overflow-wrap: anywhere; padding: 0 16px; }
+  /* Round in play: the header colour fills the whole screen behind the content */
+  .play-bg { position: fixed; inset: 0; z-index: 0; background: var(--suit); pointer-events: none; display: none; transition: background-color .45s ease; }
+  .play-bg.on { display: block; }
+  .app { position: relative; z-index: 1; }
+  .in-play .band { box-shadow: none; }
+  .in-play .actions { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--suit) 70%, black) 60%); }
+  .in-play .live-banner { background: color-mix(in srgb, black 22%, var(--suit)); }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
   .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -841,7 +849,7 @@ function roundIntro() {
   el.style.setProperty("--ri-bg", s.c);
   el.innerHTML = `<div class="ri-fill"></div><div class="ri-edge"></div>
     <div class="ri-body">${suitBadge(s, cardsFor(r))}<div class="ri-suit">${s.n}</div>
-      <div class="ri-round">Round ${r + 1} of ${S.startCards}</div><div class="ri-lead">Leads: <b>${esc(orderFor(r)[0].name)}</b></div></div>`;
+      <div class="ri-round">Round ${r + 1} of ${S.startCards}</div><div class="ri-lead"><span>Leads</span><b>${esc(orderFor(r)[0].name)}</b></div></div>`;
   document.body.appendChild(el);
   centreSuitNumbers?.();
   const closed = `inset(0 0 ${H - bandH}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 0px 0px)";
@@ -1351,7 +1359,28 @@ function render() {
   const now = document.querySelector("#strip .now");
   if (now) { const st = now.parentElement; st.scrollLeft = now.offsetLeft - (st.clientWidth - now.offsetWidth) / 2; }
   screenTransition();
+  playBackdrop();
   save();
+}
+
+// Grow the header colour down over the whole screen while a round is being played, and shrink it back after.
+let playOpen = false;
+function playBackdrop() {
+  let bg = document.querySelector(".play-bg");
+  if (!bg) { bg = document.createElement("div"); bg.className = "play-bg"; bg.setAttribute("aria-hidden", "true"); document.body.prepend(bg); }
+  const want = S.phase === "play", band = document.querySelector(".band");
+  document.body.classList.toggle("in-play", want);
+  if (want === playOpen) return;
+  playOpen = want;
+  const H = innerHeight, bandH = band ? band.getBoundingClientRect().height : 200;
+  const closed = `inset(0 0 ${Math.max(0, H - bandH)}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 0px 0px)";
+  bg.getAnimations().forEach(a => a.cancel());
+  if (want) {
+    bg.classList.add("on");
+    if (!reduceMotion.matches) bg.animate([{ clipPath: closed }, { clipPath: open }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" });
+  } else if (reduceMotion.matches) bg.classList.remove("on");
+  else bg.animate([{ clipPath: open }, { clipPath: closed }], { duration: 380, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" })
+    .finished.then(() => { if (!playOpen) { bg.classList.remove("on"); bg.getAnimations().forEach(a => a.cancel()); } }).catch(() => {});
 }
 
 /* ---------- Screen transitions ----------
