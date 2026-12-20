@@ -369,6 +369,14 @@
   .setup .panel.fill .chips { flex: 1; grid-auto-rows: minmax(60px, 1fr); }
   .setup .panel.fill.stepper-panel { justify-content: center; }
   .setup .stepper-panel .sval { font-size: 96px; } .setup .stepper-panel .sbtn { width: 72px; height: 72px; }
+  .round-intro { position: fixed; inset: 0; z-index: 60; max-width: 520px; margin: 0 auto; pointer-events: auto; color: var(--on-band); }
+  .round-intro .ri-fill { position: absolute; inset: 0; background: var(--ri-bg); }
+  .round-intro .ri-edge { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 0 0 26px 26px; box-shadow: 0 2px 0 0 var(--paper); pointer-events: none; }
+  .round-intro .ri-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; opacity: 0; }
+  .round-intro .suit-big { width: 168px; height: 168px; margin-bottom: 8px; }
+  .ri-suit { font-size: 22px; font-weight: 600; }
+  .ri-round { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .ri-lead { font-size: 20px; } .ri-lead b { font-weight: 800; }
   .menu-list { display: grid; gap: 8px; }
   .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
   .link-btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
@@ -820,6 +828,36 @@ function reorder(from, to) {
 
 // Update seating in place (no re-render): rows slide, seats glide round the table.
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+// New round: the header grows down to fill the screen in the trump colour, shows the round, then slides back up into place.
+function roundIntro() {
+  document.querySelector(".round-intro")?.remove();
+  const band = document.querySelector(".band"); if (!band || reduceMotion.matches) return;
+  const r = S.round, s = suitFor(r), bandH = band.getBoundingClientRect().height, H = innerHeight;
+  const el = document.createElement("div");
+  el.className = "round-intro"; el.setAttribute("role", "status");
+  el.style.setProperty("--ri-bg", s.c);
+  el.innerHTML = `<div class="ri-fill"></div><div class="ri-edge"></div>
+    <div class="ri-body">${suitBadge(s, cardsFor(r))}<div class="ri-suit">${s.n}</div>
+      <div class="ri-round">Round ${r + 1} of ${S.startCards}</div><div class="ri-lead">Leads: <b>${esc(orderFor(r)[0].name)}</b></div></div>`;
+  document.body.appendChild(el);
+  centreSuitNumbers?.();
+  const closed = `inset(0 0 ${H - bandH}px 0 round 0 0 26px 26px)`, open = "inset(0 0 0px 0 round 0 0 0px 0px)";
+  const fill = el.querySelector(".ri-fill"), edge = el.querySelector(".ri-edge"), body = el.querySelector(".ri-body");
+  const ease = "cubic-bezier(.2,.8,.2,1)", easeIn = "cubic-bezier(.6,0,.8,.2)";
+  const go = (node, frames, opts) => node.animate(frames, { fill: "forwards", ...opts });
+  go(fill, [{ clipPath: closed }, { clipPath: open }], { duration: 480, easing: ease });
+  go(edge, [{ transform: `translateY(${bandH - 40}px)` }, { transform: `translateY(${H - 40}px)` }], { duration: 480, easing: ease });
+  go(body, [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 260, easing: ease });
+  let closing = false;
+  const close = () => {
+    if (closing) return; closing = true;
+    go(body, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: easeIn });
+    go(edge, [{ transform: `translateY(${H - 40}px)` }, { transform: `translateY(${bandH - 40}px)` }], { duration: 440, delay: 120, easing: easeIn });
+    go(fill, [{ clipPath: open }, { clipPath: closed }], { duration: 440, delay: 120, easing: easeIn }).finished.then(() => el.remove());
+  };
+  const t = setTimeout(close, 1700);
+  el.addEventListener("pointerdown", () => { clearTimeout(t); close(); });
+}
 function patchSeats() {
   const r = roleIdx(), focused = document.activeElement;
   document.querySelectorAll("[data-seating]").forEach(root => {
@@ -1414,7 +1452,7 @@ const A = {
     } else if (S.tour && S.tour.mode === "existing") S.tournamentId = S.tour.id;
     S.players.forEach((p, i) => { if (!p.name.trim()) p.name = "Player " + (i + 1); });
     S.trumps = trumpOrder(S.startCards, S.randomTrumps); S.rounds = []; ui.pick = "";
-    startRound(0); render(); lockOn();
+    startRound(0); render(); lockOn(); roundIntro();
   },
   bid(el) { const r = S.round, p = orderFor(r)[S.bidStep]; S.draft = stepValue(S.draft, +el.dataset.d, cardsFor(r), forbidden(r, rd(r).bids, p.id)); render(); },
   // Tapping a number moves on to the next person after a short pause; the last person confirms with the button.
@@ -1463,7 +1501,7 @@ const A = {
   savetricks() { rd(S.round).saved = true; S.phase = "result"; ui.anim = true; render(); },
   nextround() {
     if (S.round >= S.startCards - 1) { S.phase = "done"; recordTournament(); ui.anim = true; ui.celebrate = true; render(); runCelebration(); return; }
-    startRound(S.round + 1); render();
+    startRound(S.round + 1); render(); roundIntro();
   },
   skipcel() { document.querySelector(".celebrate")?.skip?.(); },
   again() { newGameKeeping(S, 1); render(); },
