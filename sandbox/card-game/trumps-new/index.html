@@ -127,7 +127,8 @@
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled, .add:disabled { background: var(--disabled-bg); color: var(--disabled-ink); border-color: transparent; cursor: not-allowed; opacity: 1; }
   .sbtn:disabled, .sq:disabled { background: transparent; color: var(--disabled-soft); border: 1px solid var(--line); cursor: not-allowed; }
-  .btn-primary { background: var(--accent); color: var(--paper); box-shadow: inset 0 0 0 1px var(--glass-top), 0 4px 12px var(--lift); }
+  .btn-primary { background: var(--accent); color: var(--paper); border: 2px solid var(--paper); box-shadow: 0 4px 12px var(--lift); }
+  .panel .btn-primary, .sheet .btn-primary { border-color: transparent; }
   .btn-ghost { background: var(--surf); color: var(--ink); border: 1.5px solid var(--edge-strong); }
   .btn-danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger-edge); }
   .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -189,7 +190,7 @@
   .strip button { font: inherit; color: var(--ink); cursor: pointer; flex: 0 0 auto; scroll-snap-align: center; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; background: var(--surf); border: 1px solid var(--edge); }
   .strip span { font-size: 15px; white-space: nowrap; }
   .strip b { font-size: 20px; font-weight: 750; min-width: 12px; text-align: center; }
-  .strip button.now { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  .strip button.now { background: var(--accent); color: var(--paper); border: 2px solid var(--paper); }
   .strip button:disabled { cursor: default; }
   .strip button.wait { color: var(--mut); }
   .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 12px 8px; border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px; margin-bottom: 12px; }
