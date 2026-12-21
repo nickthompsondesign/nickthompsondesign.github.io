@@ -911,13 +911,13 @@ function roundIntro() {
   const ease = "cubic-bezier(.2,.8,.2,1)", easeIn = "cubic-bezier(.6,0,.8,.2)";
   const go = (node, frames, opts) => node.animate(frames, { fill: "forwards", ...opts });
   go(fill, [{ clipPath: closed }, { clipPath: open }], { duration: 480, easing: ease });
-  go(edge, [{ transform: `translateY(${bandH - 40}px)` }, { transform: `translateY(${H - 26}px)` }], { duration: 480, easing: ease });
+  go(edge, [{ transform: `translateY(${bandH - 40}px)` }, { transform: `translateY(${H + 4}px)` }], { duration: 480, easing: ease });
   go(body, [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 260, easing: ease });
   let closing = false;
   const close = () => {
     if (closing) return; closing = true;
     go(body, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: easeIn });
-    go(edge, [{ transform: `translateY(${H - 26}px)` }, { transform: `translateY(${bandH - 40}px)` }], { duration: 440, delay: 120, easing: easeIn });
+    go(edge, [{ transform: `translateY(${H + 4}px)` }, { transform: `translateY(${bandH - 40}px)` }], { duration: 440, delay: 120, easing: easeIn });
     go(fill, [{ clipPath: open }, { clipPath: closed }], { duration: 440, delay: 120, easing: easeIn }).finished.then(() => el.remove());
   };
   const t = setTimeout(close, 1700);
@@ -1524,7 +1524,7 @@ function playTakeover(entering, commit) {
   const H = innerHeight, done = () => { taking = false; };
   const ease = "cubic-bezier(.2,.8,.2,1)", easeIn = "cubic-bezier(.6,0,.8,.2)";
   const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H);
-  const offEdge = edgeAt(H + 14); // fully open: the white edge sits just below the screen, so nothing pops when the panel goes
+  const offEdge = edgeAt(H + 44); // fully open: the white edge sits just below the screen, so nothing pops when the panel goes
   if (entering) {
     const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(true); el.appendChild(app);
     centreSuitNumbers();
