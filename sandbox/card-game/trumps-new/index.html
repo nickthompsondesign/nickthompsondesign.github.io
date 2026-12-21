@@ -57,7 +57,7 @@
     --tile-glass: rgba(255,255,255,.13); --tile-glass-hi: rgba(255,255,255,.2); --tile-edge: rgba(255,255,255,.4);
     --warn-ink: #2E2200;
     --warn-edge: #D9A800;
-    --ok: #1F7A4C;
+    --ok: #1F7A4C; --ok-bg: #DDEFE4; --bad: #B3263A;
     --danger: #A3202F;
     --danger-edge: rgba(163,32,47,0.5);
     --disabled-bg: #E4DDD1;
@@ -233,6 +233,20 @@
   .sm { font-size: 13px; color: var(--mut); margin-top: 2px; }
   .sm.hit { color: var(--ok); }
   .tick { color: var(--ok); font-weight: 800; }
+  .st { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 9px 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.4; vertical-align: 1px; background: var(--surf2); color: var(--ink-soft); border: 1px solid var(--line); }
+  .st.hit { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .st svg { width: 14px; height: 14px; }
+  .hands .rows { flex: 1; display: flex; flex-direction: column; }
+  .hands .trow { flex: 1 1 auto; } .hands .trow .n { font-size: 21px; font-weight: 600; } .hands .sm { font-size: 15px; margin-top: 2px; white-space: nowrap; }
+  .res .sm { white-space: nowrap; }
+  .tally { padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+  .tally-row { display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--ink-soft); }
+  .tally-row b { color: var(--ink); font-size: 18px; } .tally-row > span:last-child { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+  .tally-row svg { width: 16px; height: 16px; }
+  .tally-bar { margin-top: 8px; height: 8px; border-radius: 999px; background: var(--surf2); overflow: hidden; }
+  .tally-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s var(--ease); }
+  .tally.done .tally-row > span:last-child { color: var(--ok); } .tally.done .tally-bar i { background: var(--ok); }
+  .tally.over .tally-row > span:last-child { color: var(--bad); } .tally.over .tally-bar i { background: var(--bad); }
   .sm, .meta { color: var(--ink-soft); }
   .trow.wrap { flex-wrap: wrap; justify-content: space-between; padding: 8px 0; }
   .trow.wrap .info { flex-basis: 100%; }
@@ -403,7 +417,10 @@
   .hp-lead { font-size: 26px; margin-top: 2px; } .hp-lead b { font-weight: 800; }
   .hp-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 10px; margin: auto 0; min-height: 0; max-height: calc(var(--rows) * 150px + (var(--rows) - 1) * 10px); }
   .hp-top { margin-bottom: 16px; }
-  .hp-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
+  /* four half-columns: each tile spans two, so an odd last tile can sit centred */
+  .hp-grid { grid-template-columns: repeat(4, 1fr) !important; }
+  .hp-tile:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+  .hp-tile { grid-column: span 2; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
     background: var(--tile-glass); border: 1.5px solid var(--tile-edge); transition: transform .12s var(--ease), background-color .2s; }
   .hp-tile span { max-width: 100%; font-size: 24px; font-weight: 650; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hp-tile b { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
@@ -412,7 +429,8 @@
   @media (max-height: 720px) { .hp.crowd .hp-top .suit-big { width: 64px; height: 64px; } .hp.crowd .hp-title { font-size: 26px; } .hp.crowd .hp-lead { font-size: 21px; } .hp-top .suit-big { width: 88px; height: 88px; } .hp-title { font-size: 30px; } .hp-tile b { font-size: 44px; } .hp-tile span { font-size: 21px; } .hp-grid { margin-top: 10px; } }
   @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } .hp.crowd .hp-lead { font-size: 16px; } }
   .round-intro .ri-app { position: absolute; inset: 0; margin: 0 auto; pointer-events: none; }
-  .round-intro .ri-app .actions { position: absolute; }
+  .round-intro .ri-app .actions { position: absolute; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ri-bg) 70%, black) 60%); }
+  .round-intro .ri-app button { pointer-events: none; }
   .publish { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); } .publish h2 { font-size: 17px; margin: 0 0 4px; }
   .publish .btn svg { width: 18px; height: 18px; margin-right: 8px; } .publish a { color: var(--accent); font-weight: 700; }
   .shared-tag { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-band); vertical-align: middle; }
@@ -594,6 +612,7 @@ const SUIT_PATH = {
 };
 const suitIcon = s => s.k === "nt" ? '<span class="nt">NT</span>' : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg>`;
 const ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   oneCard: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="52" rx="6" style="fill:var(--paper);stroke:var(--edge);stroke-width:1.5"/><g transform="translate(20 20) scale(1)" style="fill:var(--suit-red)"><path d="M12 21.3s-8.6-5.2-9.9-10.6C1.2 6.9 3.6 3.6 7 3.6c2.1 0 3.9 1.2 5 3 1.1-1.8 2.9-3 5-3 3.4 0 5.8 3.3 4.9 7.1C20.6 16.1 12 21.3 12 21.3z"/></g></svg>',
   trophy: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24v14a12 12 0 0 1-24 0z" style="fill:var(--gold);stroke:var(--gold-lo);stroke-width:2"/><path d="M20 12h-8a8 8 0 0 0 9 10M44 12h8a8 8 0 0 1-9 10" style="fill:none;stroke:var(--gold-lo);stroke-width:3;stroke-linecap:round"/><path d="M28 34h8v10h-8z" style="fill:var(--gold-lo)"/><rect x="18" y="44" width="28" height="8" rx="2" style="fill:var(--gold);stroke:var(--gold-lo);stroke-width:2"/></svg>',
   install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
@@ -892,13 +911,13 @@ function roundIntro() {
   const ease = "cubic-bezier(.2,.8,.2,1)", easeIn = "cubic-bezier(.6,0,.8,.2)";
   const go = (node, frames, opts) => node.animate(frames, { fill: "forwards", ...opts });
   go(fill, [{ clipPath: closed }, { clipPath: open }], { duration: 480, easing: ease });
-  go(edge, [{ transform: `translateY(${bandH - 40}px)` }, { transform: `translateY(${H - 40}px)` }], { duration: 480, easing: ease });
+  go(edge, [{ transform: `translateY(${bandH - 40}px)` }, { transform: `translateY(${H - 26}px)` }], { duration: 480, easing: ease });
   go(body, [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 260, easing: ease });
   let closing = false;
   const close = () => {
     if (closing) return; closing = true;
     go(body, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-12px) scale(.96)" }], { duration: 200, easing: easeIn });
-    go(edge, [{ transform: `translateY(${H - 40}px)` }, { transform: `translateY(${bandH - 40}px)` }], { duration: 440, delay: 120, easing: easeIn });
+    go(edge, [{ transform: `translateY(${H - 26}px)` }, { transform: `translateY(${bandH - 40}px)` }], { duration: 440, delay: 120, easing: easeIn });
     go(fill, [{ clipPath: open }, { clipPath: closed }], { duration: 440, delay: 120, easing: easeIn }).finished.then(() => el.remove());
   };
   const t = setTimeout(close, 1700);
@@ -1205,7 +1224,7 @@ function viewPlayHero() {
         <button class="btn btn-primary" data-a="totricks">Finish round</button>
       </div></div>`;
 }
-function viewPlayHeroFor() { return viewPlayHero().replace(/ data-a="[^"]*"/g, ""); }
+function viewPlayHeroFor() { return viewPlayHero(); }
 function viewPlay() {
   return viewPlayHero();
   const r = S.round, x = rd(r), max = cardsFor(r);
@@ -1224,6 +1243,18 @@ function viewPlay() {
     </div></div>`;
 }
 
+// How a player's hands won compare with their guess, as one of the app's tags.
+function statusTag(b, t) {
+  if (b == null || t == null) return "";
+  if (t === b) return `<span class="st hit">${ICON.check}Spot on</span>`;
+  return `<span class="st">${Math.abs(t - b)} ${t > b ? "over" : "under"}</span>`;
+}
+function tally(sum, max) {
+  const done = sum === max, over = sum > max, left = max - sum;
+  return `<div class="tally ${done ? "done" : over ? "over" : ""}" role="status">
+    <div class="tally-row"><span><b>${sum} of ${max}</b> hands added</span><span>${done ? `${ICON.check}All added` : over ? `${sum - max} too many` : `${left} left`}</span></div>
+    <div class="tally-bar"><i style="width:${Math.min(100, Math.round(sum / max * 100))}%"></i></div></div>`;
+}
 function viewTricks() {
   const r = S.round, x = rd(r), max = cardsFor(r), order = orderFor(r);
   const sum = S.players.reduce((t, p) => t + (x.tricks[p.id] ?? 0), 0);
@@ -1248,17 +1279,16 @@ function viewTricks() {
       </div></div>`;
   }
   return gameHead() + `<div class="body">${scoresBox()}${seg}
-    <section class="panel fill swap" style="padding-top:8px;padding-bottom:12px;--fill-max:${64 + n() * 84}px"><div class="rows">
+    <section class="panel fill swap hands" style="--fill-max:${110 + n() * 100}px">${tally(sum, max)}<div class="rows">
       ${order.map(p => {
-        const t = x.tricks[p.id] ?? 0, hit = t === x.bids[p.id];
-        return `<div class="trow"><div class="info"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${x.bids[p.id]}${hit ? '<span class="tick" aria-label="matched"> ✓</span>' : ""}</div></div>
+        const t = x.tricks[p.id] ?? 0;
+        return `<div class="trow"><div class="info"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${x.bids[p.id]} ${statusTag(x.bids[p.id], t)}</div></div>
           ${stepper("trick", t, t > 0, t < max, `${p.name}'s hands won`, "mini", `data-p="${p.id}"`)}</div>`;
       }).join("")}</div>
-      ${totalLine}
     </section>
     <div class="btn-row actions">
       <button class="btn btn-ghost" data-a="tricksback">Back</button>
-      <button class="btn btn-primary" data-a="savetricks" ${sum === max ? "" : "disabled"}>Next</button>
+      <button class="btn btn-primary" data-a="savetricks" ${sum === max ? "" : "disabled"}>${sum === max ? "Next" : sum > max ? `${sum - max} too many` : `${max - sum} hand${max - sum === 1 ? "" : "s"} left`}</button>
     </div></div>`;
 }
 
@@ -1269,7 +1299,7 @@ function viewResult() {
       ${ranked().filter(p => x.bids[p.id] != null).map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
         const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
-        return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t}${b === t ? '<span class="tick" aria-label="matched"> ✓</span>' : ""}</div></div><span class="pts">+${pts}</span><span class="tot" data-from="${total(p.id) - pts}">${total(p.id)}</span></div>`;
+        return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t} ${statusTag(b, t)}</div></div><span class="pts">+${pts}</span><span class="tot" data-from="${total(p.id) - pts}">${total(p.id)}</span></div>`;
       }).join("")}</div>
     </section>
     ${last ? "" : `<p class="hint center on-felt">${esc(orderFor(next)[0].name)} leads next round</p>`}
