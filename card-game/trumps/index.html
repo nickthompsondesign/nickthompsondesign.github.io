@@ -485,6 +485,17 @@
   .more-menu button:active { background: var(--surf2); } .more-menu button svg { flex: 0 0 auto; width: 20px; height: 20px; }
   .more-menu small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
   .more-menu .danger { color: var(--bad); }
+  .story h2, .game-facts h2 { margin: 0 0 8px; }
+  .mchart { position: relative; touch-action: pan-y; } .mchart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .mg { stroke: var(--line); stroke-width: 1; } .ml { font-size: 11px; fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .mline { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .mdot { stroke: var(--paper); stroke-width: 2; }
+  .mguide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 3; }
+  .mtip { position: absolute; top: 0; transform: translateX(-50%); padding: 8px 10px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.35; display: grid; pointer-events: none; white-space: nowrap; box-shadow: var(--shadow-pop); }
+  .mtip span, .mlegend li { display: flex; align-items: center; gap: 6px; } .mtip i, .mlegend i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+  .mlegend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px; color: var(--ink); } .mlegend b { font-variant-numeric: tabular-nums; }
+  .mtip[hidden] { display: none; }
+  .mnote { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+  .game-facts ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; } .game-facts li { font-size: 16px; line-height: 1.35; color: var(--on-felt); }
   .publish-note { margin: 0 0 12px; } .all-tours { width: 100%; margin-top: 16px; }
   .sec { margin-bottom: 20px; }
   .sec .name-input { margin-bottom: 8px; }
@@ -1397,7 +1408,7 @@ function viewTricks() {
 
 // The fun fact is a bonus: on a crowded table on a small phone, drop it rather than make the scores scroll.
 function fitFunFact() {
-  const f = document.querySelector(".fun-fact"); if (!f) return;
+  const f = document.querySelector(".fun-fact:not(.game-facts)"); if (!f) return;
   if (document.scrollingElement.scrollHeight > innerHeight + 1) f.remove();
 }
 // One fun fact for the round: news first (someone out of the running, a new leader, a record round),
@@ -1589,6 +1600,92 @@ function viewResult() {
       <button class="btn btn-primary" data-a="nextround">${last ? "See the winner" : `Next: ${suitFor(next).n}`}</button></div></div>`;
 }
 
+/* ---------- Game story: the momentum chart and the end-of-game facts ---------- */
+// Series colours in a fixed order, one per seat (validated for colour-blind separation on the paper card).
+const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+function scoreHistory() {
+  const played = Array.from({ length: S.startCards }, (_, r) => r).filter(roundDone);
+  const lines = S.players.map((p, k) => { let t = S.adjust?.[p.id] || 0; const pts = [t];
+    played.forEach(r => { if (rd(r).bids[p.id] != null) t += score(rd(r).bids[p.id], rd(r).tricks[p.id]) || 0; pts.push(t); });
+    return { p, k, pts }; });
+  return { played, lines };
+}
+function momentumChart() {
+  const { played, lines } = scoreHistory(); if (played.length < 2) return "";
+  const W = 320, H = 168, L = 30, R = 10, T = 10, B = 22, n = played.length;
+  const max = Math.max(10, ...lines.flatMap(l => l.pts)), step = max > 150 ? 50 : max > 60 ? 25 : 10, top = Math.ceil(max / step) * step;
+  const x = i => L + i * (W - L - R) / n, y = v => T + (H - T - B) * (1 - v / top);
+  const grid = Array.from({ length: top / step + 1 }, (_, i) => i * step).map(v =>
+    `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="mg"/><text x="${L - 6}" y="${y(v) + 4}" class="ml" text-anchor="end">${v}</text>`).join("");
+  const ticks = [0, ...played.map((_, i) => i + 1)].filter(i => n <= 10 || i % Math.ceil(n / 7) === 0 || i === n)
+    .map(i => `<text x="${x(i)}" y="${H - 6}" class="ml" text-anchor="middle">${i}</text>`).join("");
+  const paths = lines.map(l => `<path d="${l.pts.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("")}" stroke="${SERIES[l.k % 8]}" class="mline"/>
+    <circle cx="${x(n)}" cy="${y(l.pts[n])}" r="4" fill="${SERIES[l.k % 8]}" class="mdot"/>`).join("");
+  const legend = [...lines].sort((a, b) => b.pts[n] - a.pts[n]).map(l =>
+    `<li><i style="background:${SERIES[l.k % 8]}"></i>${esc(l.p.name)} <b>${l.pts[n]}</b></li>`).join("");
+  return `<section class="panel story"><h2>How the game went</h2>
+    <div class="mchart" data-n="${n}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running scores after each round">
+      ${grid}${ticks}<line class="mguide" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>${paths}</svg>
+      <div class="mtip" role="status" aria-live="polite" hidden></div></div>
+    <ul class="mlegend">${legend}</ul><p class="mnote">Tap the chart to see the scores after any round.</p></section>`;
+}
+function chartTip(e) {
+  const box = e.target.closest(".mchart"); if (!box) return;
+  const svg = box.querySelector("svg"), rect = svg.getBoundingClientRect(), n = +box.dataset.n;
+  const W = 320, L = 30, R = 10, fx = (e.clientX - rect.left) / rect.width * W;
+  const i = Math.max(0, Math.min(n, Math.round((fx - L) / ((W - L - R) / n))));
+  const { lines } = scoreHistory(), gx = L + i * (W - L - R) / n;
+  const g = svg.querySelector(".mguide"); g.setAttribute("x1", gx); g.setAttribute("x2", gx); g.style.display = "";
+  const tip = box.querySelector(".mtip"); tip.hidden = false;
+  tip.innerHTML = `<b>${i ? "After round " + i : "Start"}</b>` + [...lines].sort((a, b) => b.pts[i] - a.pts[i]).map(l => `<span><i style="background:${SERIES[l.k % 8]}"></i>${esc(l.p.name)} ${l.pts[i]}</span>`).join("");
+  tip.style.left = Math.min(Math.max(gx / W * 100, 18), 82) + "%";
+}
+// The best few facts about the whole game, at most two about any one player.
+function gameFacts() {
+  const { played, lines } = scoreHistory(); if (played.length < 3) return [];
+  const nm = p => esc(p.name), n = played.length, F = [];
+  const ps = S.players.filter(p => played.some(r => rd(r).bids[p.id] != null));
+  const rs = p => played.filter(r => rd(r).bids[p.id] != null), hit = (p, r) => rd(r).bids[p.id] === rd(r).tricks[p.id];
+  const pts = (p, r) => score(rd(r).bids[p.id], rd(r).tricks[p.id]) || 0;
+  const fin = p => lines.find(l => l.p.id === p.id).pts[n];
+  const order = [...ps].sort((a, b) => fin(b) - fin(a)), win = order[0];
+  const placeAt = (p, i) => new Set(lines.map(l => l.pts[i]).filter(v => v > lines.find(l => l.p.id === p.id).pts[i])).size + 1;
+  const top1 = (val, min) => { const v = ps.map(val), m = Math.max(...v); return m >= min && v.filter(x => x === m).length === 1 ? ps[v.indexOf(m)] : null; };
+  // comeback
+  let worst = 1, when = 0; for (let i = Math.max(2, Math.ceil(n / 3)); i < n; i++) { const pl = placeAt(win, i); if (pl > worst) { worst = pl; when = i; } }
+  if (worst >= 2 && fin(win) > fin(order[1])) F.push({ who: win.id, w: 3 + worst, t: `Comeback: ${nm(win)} was ${worst === ps.length ? "last" : ["", "", "2nd", "3rd"][worst] || worst + "th"} after round ${when} and still won.` });
+  // so close
+  if (order.length > 1) { const gap = fin(win) - fin(order[1]), k = Math.ceil((gap + 1) / 10);
+    if (gap > 0 && k <= 2) F.push({ who: order[1].id, w: 5, t: gap <= 10 ? `${nm(order[1])} missed out by just ${gap}. One more right guess and it was theirs.` : `Two more right guesses and ${nm(order[1])} would have won.` }); }
+  // took the lead for good
+  let since = n; for (let i = n; i >= 1; i--) { if (placeAt(win, i) === 1 && lines.filter(l => l.pts[i] === lines.find(q => q.p.id === win.id).pts[i]).length === 1) since = i; else break; }
+  if (since === 1 && n > 3) F.push({ who: win.id, w: 3.5, t: `${nm(win)} led from round 1 to the end. Never in doubt.` });
+  else if (since > 1 && since < n) F.push({ who: win.id, w: 3, t: `${nm(win)} took the lead for good in round ${since}.` });
+  // sharpest guesser
+  const acc = p => rs(p).filter(r => hit(p, r)).length / rs(p).length, sharp = top1(acc, 0);
+  if (sharp) F.push({ who: sharp.id, w: 3.5, t: `Sharpest guesser: ${nm(sharp)}, right ${Math.round(acc(sharp) * 100)}% of the time.` });
+  // biggest round
+  const bestOf = p => Math.max(...rs(p).map(r => pts(p, r))), big = top1(bestOf, 12);
+  if (big) { const r = rs(big).find(r => pts(big, r) === bestOf(big)); F.push({ who: big.id, w: 3.5, t: `Biggest round: ${nm(big)}, +${bestOf(big)} in round ${played.indexOf(r) + 1}. Showing off.` }); }
+  // longest streak
+  const streak = p => { let b = 0, c = 0; rs(p).forEach(r => { c = hit(p, r) ? c + 1 : 0; b = Math.max(b, c); }); return b; }, st = top1(streak, 3);
+  if (st) F.push({ who: st.id, w: 3 + streak(st) / 4, t: `Longest streak: ${nm(st)}, ${streak(st)} right in a row.` });
+  // lead changes
+  let ch = 0, prev = null; for (let i = 1; i <= n; i++) { const ld = lines.filter(l => l.pts[i] === Math.max(...lines.map(q => q.pts[i]))); if (ld.length === 1) { if (prev && prev !== ld[0].p.id) ch++; prev = ld[0].p.id; } }
+  if (ch >= 3) F.push({ w: 3, t: `The lead changed hands ${ch} times. Nobody was safe.` });
+  // habits
+  const over = p => rs(p).filter(r => rd(r).tricks[p.id] > rd(r).bids[p.id]).length, under = p => rs(p).filter(r => rd(r).tricks[p.id] < rd(r).bids[p.id]).length;
+  const ov = top1(over, 3); if (ov) F.push({ who: ov.id, w: 2.5, t: `Most generous: ${nm(ov)} went over ${over(ov)} times.` });
+  const un = top1(under, 3); if (un) F.push({ who: un.id, w: 2.5, t: `Most hopeful: ${nm(un)} went under ${under(un)} times.` });
+  const zeros = p => rs(p).filter(r => rd(r).bids[p.id] === 0 && hit(p, r)).length, z = top1(zeros, 3);
+  if (z) F.push({ who: z.id, w: 2.8, t: `Zero hero: ${nm(z)} guessed zero and got it ${zeros(z)} times.` });
+  const share = p => fin(p) > 0 ? rs(p).filter(r => hit(p, r)).length * 10 / fin(p) : 0, br = top1(share, .6);
+  if (br) F.push({ who: br.id, w: 2, t: `Brains over cards: ${Math.round(share(br) * 100)}% of ${nm(br)}'s points came from right guesses.` });
+  // best five, no more than two about one player
+  const out = [], seen = {};
+  F.sort((a, b) => b.w - a.w).forEach(f => { if (out.length >= 5) return; if (f.who && (seen[f.who] || 0) >= 2) return; seen[f.who] = (seen[f.who] || 0) + 1; out.push(f.t); });
+  return out;
+}
 function viewDone() {
   const list = ranked(), top = total(list[0].id), winners = list.filter(p => total(p.id) === top);
   const overlay = ui.celebrate ? `<div class="celebrate" data-a="skipcel" role="dialog" aria-label="Winner">
@@ -1598,10 +1695,12 @@ function viewDone() {
         <div class="cel-name" id="celname">${winners.map(p => esc(p.name)).join(" & ")}</div>
         <p class="cel-pts">${top} points</p></div></div>` : "";
   return plainHead("Game over", `${S.startCards} rounds played`, true) + `<div class="body">
-    <section class="panel standings fill swap" style="--fill-max:${32 + n() * 92}px"><div class="rows">${list.map((p, i) => {
+    <section class="panel standings swap"><div class="rows">${list.map((p, i) => {
       const pos = new Set(list.map(q => total(q.id)).filter(t => t > total(p.id))).size + 1; // joint places share a medal; the next score gets the next one
       return `<div class="res">${medal(pos, ui.celebrate ? "" : "pop", 200 + i * 80)}<span class="n"${i === 0 ? ' id="winrow"' : ""}>${esc(p.name)}</span><span class="tot">${total(p.id)}</span></div>`;
     }).join("")}</div></section>
+    ${momentumChart()}
+    ${(f => f.length ? `<section class="panel fun-fact game-facts" aria-label="Game facts"><h2>Game facts</h2><ul>${f.map(t => `<li>${t}</li>`).join("")}</ul></section>` : "")(gameFacts())}
     ${S.tournamentId && tourById(S.tournamentId) ? `<button class="btn btn-outline" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">${esc(tourById(S.tournamentId).name)} table</button>` : ""}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="sheet" data-v="scores">Scores</button>
       <button class="btn btn-primary" data-a="again">New game</button></div></div>${overlay}`;
@@ -1788,6 +1887,7 @@ function fitApp(el) {
 function fitScreen() {
   app.style.zoom = ""; app.style.removeProperty("--app-h");
   fitFunFact(); // the fun fact goes before anything shrinks
+  if (S.phase === "done") { const z = Math.min(1, document.documentElement.clientWidth / 340); if (z < 1) { app.style.zoom = z; app.style.setProperty("--app-h", screenH() / z + "px"); } return; } // the game story scrolls
   fitApp(app);
 }
 function render() {
@@ -2219,6 +2319,7 @@ app.addEventListener("click", e => {
   A[el.dataset.a]?.(el, e);
 });
 app.addEventListener("pointerdown", e => {
+  if (e.target.closest(".mchart")) { chartTip(e); return; }
   if (e.target.closest(".suggest")) { e.preventDefault(); return; } // keep the keyboard up while picking
   const g = e.target.closest("[data-grip]"); if (g) return listDrag(e, g);
   const seat = e.target.closest(".table .seat"); if (seat) return tableDrag(e, seat);
@@ -2234,6 +2335,7 @@ app.addEventListener("input", e => {
     const next = document.querySelector('[data-a="setupnext"]'); if (next) next.disabled = !e.target.value.trim() || !!taken;
   }
 });
+app.addEventListener("pointermove", e => { if (e.buttons && e.target.closest(".mchart")) chartTip(e); });
 app.addEventListener("focusin", e => {
   if (e.target.dataset.a !== "name") return;
   if (isDefaultName(e.target.value)) { const el = e.target; el.select(); setTimeout(() => { if (document.activeElement === el && isDefaultName(el.value)) el.select(); }); } // typing replaces "Player 2"
