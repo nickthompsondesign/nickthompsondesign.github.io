@@ -813,7 +813,8 @@ function roleIdx() {
   return { lead, deal: (lead - 1 + n()) % n() };
 }
 // tableRot turns the drawn table so whoever is holding the phone can be at the bottom; it doesn't change the order.
-function seatPos(i, count = n()) { const a = (-90 + (i + (S.tableRot || 0)) * 360 / count) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a), deg: a * 180 / Math.PI + 90 }; }
+// Seats are laid out from the bottom of the table, so whatever the number of players someone always sits at the bottom.
+function seatPos(i, count = n()) { const a = (90 + (i + (S.tableRot || 0)) * 360 / count) * Math.PI / 180; return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a), deg: a * 180 / Math.PI + 90 }; }
 const roleName = (i, r) => i === r.lead ? "lead" : "";
 const roleText = role => role === "lead" ? "Leads" : "";
 
@@ -973,7 +974,7 @@ function tableDrag(e, seat) {
     seat.style.setProperty("--y", ((ev.clientY - rect.top) / rect.height * 100 - 50).toFixed(2));
     const deg = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90 + 360) % 360;
     seat.style.setProperty("--a", deg.toFixed(1) + "deg");
-    to = (((Math.round(deg / (360 / n())) - (S.tableRot || 0)) % n()) + n()) % n();
+    to = (((Math.round((deg - 180) / (360 / n())) - (S.tableRot || 0)) % n()) + n()) % n();
     const preview = S.players.filter(p => p.id !== id); preview.splice(to, 0, S.players[from]);
     preview.forEach((p, i) => {
       if (p.id === id) return;
