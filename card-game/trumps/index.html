@@ -479,6 +479,13 @@
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .sheet-head h2 { margin: 0; font-size: 24px; }
   .sheet-head .ib { background: var(--surf2); color: var(--ink); }
+  .sheet-head { position: relative; gap: 12px; } .head-btns { display: flex; gap: 8px; flex: 0 0 auto; }
+  .more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: min(290px, 100%); padding: 6px; display: grid; background: var(--paper); border-radius: 14px; box-shadow: var(--shadow-pop); }
+  .more-menu button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; text-align: left; }
+  .more-menu button:active { background: var(--surf2); } .more-menu button svg { flex: 0 0 auto; width: 20px; height: 20px; }
+  .more-menu small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+  .more-menu .danger { color: var(--bad); }
+  .publish-note { margin: 0 0 12px; } .all-tours { width: 100%; margin-top: 16px; }
   .sec { margin-bottom: 20px; }
   .sec .name-input { margin-bottom: 8px; }
   @keyframes fade { from { opacity: 0; } }
@@ -646,6 +653,8 @@ const ICON = {
   turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>',
   seats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></svg>',
   dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
 };
 
@@ -1636,11 +1645,17 @@ function runCelebration() {
 
 // Publishing: the tables everyone sees come from tournaments.json on the site. This saves an updated copy
 // to upload there (GitHub's upload page for that folder replaces the old file).
-function publishBlock() {
-  return `<div class="publish"><h2>Share with everyone</h2>
-    <p class="hint">Everyone with the link sees the tables and player names saved on the site. To update them, save the files and upload them to your site's Trumps folder on GitHub.</p>
-    <button class="btn btn-outline" data-a="publishtours">${ICON.install}Save shared files</button>
-    ${ui.published ? `<p class="hint" role="status" style="margin:8px 0 0">Saved tournaments.json and names.json. <a href="${PUBLISH_URL}" target="_blank" rel="noopener">Open the GitHub upload page</a>, add the file and commit.</p>` : ""}</div>`;
+// The less-used tournament actions (sharing, deleting) live in a "more" menu in the panel's header.
+function moreMenu(t) {
+  const btn = `<button class="ib" data-a="moremenu" aria-label="More options" aria-expanded="${!!ui.more}">${ICON.more}</button>`;
+  if (!ui.more) return btn;
+  return btn + `<div class="more-menu" role="menu">
+    <button role="menuitem" data-a="publishtours">${ICON.install}<span>Save shared files<small>So everyone with the link sees them</small></span></button>
+    ${t && !t.shared ? `<button role="menuitem" class="danger" data-a="deltour" data-id="${t.id}">${ICON.trash}<span>${ui.confirmDel === t.id ? "Tap again to delete" : "Delete tournament"}</span></button>` : ""}
+  </div>`;
+}
+function publishNote() {
+  return ui.published ? `<p class="hint publish-note" role="status">Saved tournaments.json and names.json. <a href="${PUBLISH_URL}" target="_blank" rel="noopener">Open the GitHub upload page</a>, add both files and commit.</p>` : "";
 }
 function viewSheet() {
   if (!ui.sheet) return "";
@@ -1685,7 +1700,7 @@ function viewSheet() {
     const tours = loadTours(), t = ui.tourId && tours.find(x => x.id === ui.tourId);
     if (t) {
       const rows = tourStandings(t);
-      body = `<div class="sheet-head"><h2>${esc(t.name)} <span class="count">(${t.players.length})</span></h2>${close}</div>
+      body = `<div class="sheet-head"><h2>${esc(t.name)} <span class="count">(${t.players.length})</span></h2><div class="head-btns">${moreMenu(t)}${close}</div></div>${publishNote()}
         <p class="hint">${plural(t.games.length, "game")} played. A win is the top score in a game.</p>
         <div class="tbl-wrap"><table class="simple tour"><thead><tr><th scope="col">Player</th><th scope="col">Wins</th><th scope="col">Points</th></tr></thead>
         <tbody>${rows.map((r, i) => {
@@ -1695,14 +1710,12 @@ function viewSheet() {
         ${t.games.length ? `<h2 style="margin-top:16px">Games</h2><ol class="games">${t.games.slice().reverse().map((g, k) => {
           const top = Math.max(...g.results.map(x => x.score)), w = g.results.filter(x => x.score === top).map(x => esc(x.name)).join(" & ");
           return `<li><b>Game ${t.games.length - k}</b><span>${w} won with ${top}</span></li>`; }).join("")}</ol>` : ""}
-        <div class="btn-row" style="margin-top:16px">${tours.length > 1 ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours">All tournaments</button>` : ""}
-          ${t.shared ? "" : `<button class="btn btn-danger" data-a="deltour" data-id="${t.id}">${ui.confirmDel === t.id ? "Tap again to delete" : "Delete"}</button>`}</div>
-        ${publishBlock()}`;
+        ${tours.length > 1 ? `<button class="btn btn-ghost all-tours" data-a="sheet" data-v="tours">All tournaments</button>` : ""}`;
     } else {
-      body = `<div class="sheet-head"><h2>Tournaments</h2>${close}</div>
+      body = `<div class="sheet-head"><h2>Tournaments</h2><div class="head-btns">${tours.length ? moreMenu(null) : ""}${close}</div></div>${publishNote()}
         <div class="tour-list">${tours.map(x => `<button class="tour-row" data-a="sheet" data-v="tours" data-id="${x.id}">
           <b>${esc(x.name)} <span class="count">(${x.players.length})</span>${x.shared ? ' <i class="shared-tag">Shared</i>' : ""}</b><span class="who">${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>
-        ${tours.length ? publishBlock() : ""}`;
+`;
     }
   } else if (ui.sheet === "install") {
     const ios = isIOS();
@@ -2122,7 +2135,7 @@ const A = {
   },
   skipcel() { document.querySelector(".celebrate")?.skip?.(); },
   again() { newGameKeeping(S, 1); render(); },
-  sheet(el) { ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.tourId = el.dataset.id || (el.dataset.v === "tours" ? null : ui.tourId); ui.confirm = false; render(); },
+  sheet(el) { ui.more = false; ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.tourId = el.dataset.id || (el.dataset.v === "tours" ? null : ui.tourId); ui.confirm = false; render(); },
   async install() {
     if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); return; }
     ui.enter = !ui.sheet; ui.sheet = "install"; render();
@@ -2137,11 +2150,13 @@ const A = {
   },
   deltour(el) {
     if (ui.confirmDel !== el.dataset.id) { ui.confirmDel = el.dataset.id; render(); return; }
-    saveTours(localTours().filter(t => t.id !== el.dataset.id)); ui.confirmDel = null; ui.tourId = null;
+    saveTours(localTours().filter(t => t.id !== el.dataset.id)); ui.confirmDel = null; ui.tourId = null; ui.more = false;
     if (S.tournamentId === el.dataset.id) S.tournamentId = null;
     if (!loadTours().length) ui.sheet = null; render();
   },
+  moremenu() { ui.more = !ui.more; ui.confirmDel = null; render(); },
   async publishtours() {
+    ui.more = false;
     const data = JSON.stringify(loadTours().map(({ shared, ...x }) => x), null, 2);
     const names = Object.fromEntries(Object.values(nameCounts()).sort((a, b) => b.c - a.c).map(v => [v.name, v.c]));
     const files = [new File([data], "tournaments.json", { type: "application/json" }), new File([JSON.stringify(names, null, 2)], "names.json", { type: "application/json" })];
@@ -2151,7 +2166,7 @@ const A = {
     } catch (e) {}
     ui.published = true; render();
   },
-  close() { ui.sheet = null; ui.published = false; render(); },
+  close() { ui.sheet = null; ui.published = false; ui.more = false; render(); },
   overlay(el, e) { if (e.target === el) { ui.sheet = null; render(); } },
   askend() { ui.confirm = true; render(); },
   savelater() {
