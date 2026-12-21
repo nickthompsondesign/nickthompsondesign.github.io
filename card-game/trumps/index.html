@@ -405,7 +405,10 @@
   .hp-lead { font-size: 26px; margin-top: 2px; } .hp-lead b { font-weight: 800; }
   .hp-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 10px; margin: auto 0; min-height: 0; max-height: calc(var(--rows) * 150px + (var(--rows) - 1) * 10px); }
   .hp-top { margin-bottom: 16px; }
-  .hp-tile { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
+  /* four half-columns: each tile spans two, so an odd last tile can sit centred */
+  .hp-grid { grid-template-columns: repeat(4, 1fr) !important; }
+  .hp-tile:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+  .hp-tile { grid-column: span 2; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 8px; border-radius: 20px; color: var(--on-band);
     background: var(--tile-glass); border: 1.5px solid var(--tile-edge); transition: transform .12s var(--ease), background-color .2s; }
   .hp-tile span { max-width: 100%; font-size: 24px; font-weight: 650; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hp-tile b { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
