@@ -1425,7 +1425,51 @@ function factFor(r, avoid) {
   const star = best1(S.players, p => pts(p, r));
   if (star && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round of the game so far.` };
 
-  const facts = [ // each a kind of fact; the round number picks where to start
+  // 4. patterns: for each player, how their guessing compares between two situations, and what going over
+  // or under has led to. The strongest pattern not used in the last three rounds wins.
+  const T = Math.max(2, Math.round(S.startCards / 2));
+  const prevPlayed = (p, i) => { for (let j = i - 1; j >= 0; j--) if (roundDone(j) && rd(j).bids[p.id] != null) return j; return null; };
+  const splits = [
+    { k: "seat", a: "when guessing first", b: "when guessing last", f: (p, i) => { const o = orderFor(i).filter(q => rd(i).bids[q.id] != null); return o[0]?.id === p.id ? "a" : o[o.length - 1]?.id === p.id ? "b" : null; } },
+    { k: "size", a: "when guessing 0 or 1", b: "when guessing 2 or more", f: (p, i) => rd(i).bids[p.id] <= 1 ? "a" : "b" },
+    { k: "nt", a: "with no trumps", b: "with a trump suit", f: (p, i) => suitFor(i).k === "nt" ? "a" : "b" },
+    { k: "colour", a: "with red trumps", b: "with black trumps", f: (p, i) => { const k = suitFor(i).k; return k === "nt" ? null : k === "hearts" || k === "diamonds" ? "a" : "b"; } },
+    { k: "cards", a: `with ${T} cards or fewer`, b: `with more than ${T} cards`, f: (p, i) => cardsFor(i) <= T ? "a" : "b" },
+    { k: "after", a: "after a spot-on round", b: "after a miss", f: (p, i) => { const j = prevPlayed(p, i); return j == null ? null : hit(p, j) ? "a" : "b"; } },
+  ];
+  const found = [];
+  S.players.forEach(p => {
+    const rs = rounds(p);
+    splits.forEach(sp => {
+      const g = { a: [], b: [] }; rs.forEach(i => { const side = sp.f(p, i); if (side) g[side].push(i); });
+      let [hi, lo] = ["a", "b"].map(x => ({ x, n: g[x].length, h: g[x].filter(i => hit(p, i)).length }));
+      if (hi.n < 2 || lo.n < 2 || hi.n + lo.n < 5) return;
+      if (hi.h / hi.n < lo.h / lo.n) [hi, lo] = [lo, hi];
+      const d = hi.h / hi.n - lo.h / lo.n; if (d < .5) return;
+      const ca = sp[hi.x], cb = sp[lo.x];
+      const tail = lo.h === 0 ? `but none of ${lo.n} ${cb}` : `but only ${lo.h} of ${lo.n} ${cb}`;
+      const text = hi.h === hi.n ? `${nm(p)} has been spot on in ${hi.n === 2 ? "both" : "all " + hi.n} rounds ${ca}, ${tail}.` : `${nm(p)} is spot on ${hi.h} of ${hi.n} times ${ca}, ${tail}.`;
+      found.push({ type: "p-" + sp.k, text, w: d * Math.min(hi.n, lo.n) + (hi.h === hi.n ? 1 : 0) + (lo.h === 0 ? 1 : 0) });
+    });
+    // going over or under, and how the round turned out
+    const low = i => { const v = S.players.filter(q => rd(i).bids[q.id] != null).map(q => pts(q, i)); return pts(p, i) === Math.min(...v); };
+    [["more", i => rd(i).tricks[p.id] > rd(i).bids[p.id]], ["fewer", i => rd(i).tricks[p.id] < rd(i).bids[p.id]]].forEach(([w, cond]) => {
+      const rr = rs.filter(cond); if (rr.length < 2) return;
+      const k = rr.filter(low).length;
+      if (k === rr.length) found.push({ type: "o-" + w, text: `Every time ${nm(p)} has won ${w} hands than they guessed, they've had the lowest score of the round (${plural(rr.length, "round")}).`, w: rr.length + 1 });
+      else if (rr.length >= 3 && k * 3 >= rr.length * 2) found.push({ type: "o-" + w, text: `When ${nm(p)} wins ${w} hands than they guessed, they've had the lowest score of the round ${k} of ${rr.length} times.`, w: rr.length * .6 });
+    });
+    // big guesses that come off
+    const big = rs.filter(i => rd(i).bids[p.id] >= 3);
+    if (big.length >= 2) { const k = big.filter(i => hit(p, i)).length;
+      if (k === big.length) found.push({ type: "big", text: `${nm(p)} has made ${big.length} guesses of 3 or more, and got every one spot on.`, w: big.length + 1.5 });
+      else if (k === 0 && big.length >= 3) found.push({ type: "big", text: `${nm(p)} has made ${big.length} guesses of 3 or more, and missed every one.`, w: big.length + .5 }); }
+  });
+  found.sort((a, b) => b.w - a.w);
+  const pattern = found.find(f => !avoid.includes(f.type));
+  if (pattern) return pattern;
+
+  const facts = [ // other kinds of fact; the round number picks where to start
     () => { // best guesser
       const ps = S.players.filter(p => rounds(p).length >= 3); if (ps.length < 2) return null;
       const rate = p => rounds(p).filter(i => hit(p, i)).length / rounds(p).length, p = best1(ps, rate); if (!p) return null;
