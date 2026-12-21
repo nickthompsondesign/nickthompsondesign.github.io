@@ -1548,7 +1548,7 @@ function viewResult() {
     <section class="panel fill swap" style="--fill-max:${72 + n() * 80}px"><h2>Scores this round</h2><div class="rows">
       ${ranked().filter(p => x.bids[p.id] != null).map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
-        const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
+        const pos = new Set(list.map(q => total(q.id)).filter(t => t > total(p.id))).size + 1; // joint places share a medal; the next score gets the next one
         return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t} ${statusTag(b, t)}</div></div><span class="pts">+${pts}</span><span class="tot" data-from="${total(p.id) - pts}">${total(p.id)}</span></div>`;
       }).join("")}</div>
     </section>
@@ -1568,7 +1568,7 @@ function viewDone() {
         <p class="cel-pts">${top} points</p></div></div>` : "";
   return plainHead("Game over", `${S.startCards} rounds played`, true) + `<div class="body">
     <section class="panel standings fill swap" style="--fill-max:${32 + n() * 92}px"><div class="rows">${list.map((p, i) => {
-      const pos = list.findIndex(q => total(q.id) === total(p.id)) + 1;
+      const pos = new Set(list.map(q => total(q.id)).filter(t => t > total(p.id))).size + 1; // joint places share a medal; the next score gets the next one
       return `<div class="res">${medal(pos, ui.celebrate ? "" : "pop", 200 + i * 80)}<span class="n"${i === 0 ? ' id="winrow"' : ""}>${esc(p.name)}</span><span class="tot">${total(p.id)}</span></div>`;
     }).join("")}</div></section>
     ${S.tournamentId && tourById(S.tournamentId) ? `<button class="btn btn-outline" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">${esc(tourById(S.tournamentId).name)} table</button>` : ""}
@@ -1667,7 +1667,7 @@ function viewSheet() {
         <p class="hint">${plural(t.games.length, "game")} played. A win is the top score in a game.</p>
         <div class="tbl-wrap"><table class="simple tour"><thead><tr><th scope="col">Player</th><th scope="col">Wins</th><th scope="col">Points</th></tr></thead>
         <tbody>${rows.map((r, i) => {
-          const pos = rows.findIndex(q => q.wins === r.wins && q.points === r.points) + 1;
+          const pos = new Set(rows.filter(q => q.wins > r.wins || (q.wins === r.wins && q.points > r.points)).map(q => q.wins + "/" + q.points)).size + 1;
           return `<tr><th scope="row"><span class="tmed">${t.games.length && pos <= 3 ? medal(pos, "sm") : ""}</span>${esc(r.name)}</th><td>${r.wins}</td><td>${r.points}</td></tr>`;
         }).join("")}</tbody></table></div>
         ${t.games.length ? `<h2 style="margin-top:16px">Games</h2><ol class="games">${t.games.slice().reverse().map((g, k) => {
