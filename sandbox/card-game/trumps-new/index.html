@@ -2156,6 +2156,15 @@ const A = {
   saveedit() { const x = S.rounds[ui.editRound]; x.bids = ui.editDraft.bids; x.tricks = ui.editDraft.tricks; ui.sheet = "scores"; render(); },
 };
 const app = document.getElementById("app");
+// Pick up new versions without closing the app: when it comes back on screen, check whether the page
+// has changed on the server and reload if so. The game is saved on the phone, so nothing is lost.
+let pageTag = null;
+const getTag = () => fetch(location.pathname, { method: "HEAD", cache: "no-cache" }).then(r => r.headers.get("etag") || r.headers.get("last-modified")).catch(() => null);
+getTag().then(t => { pageTag = t; });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !pageTag) return;
+  getTag().then(t => { if (t && t !== pageTag && !taking) { save(); location.reload(); } });
+});
 addEventListener("resize", () => { clearTimeout(ui.fitT); ui.fitT = setTimeout(fitScreen, 120); });
 app.addEventListener("click", e => {
   const el = e.target.closest("[data-a]");
