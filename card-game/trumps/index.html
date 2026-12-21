@@ -240,7 +240,7 @@
   .st svg { width: 14px; height: 14px; }
   .hands .rows { flex: 1; display: flex; flex-direction: column; }
   .hands .trow { flex: 1 1 auto; } .hands .trow .n { font-size: 21px; font-weight: 600; } .hands .sm { font-size: 15px; margin-top: 2px; white-space: nowrap; }
-  .res .sm { white-space: nowrap; }
+  .res .sm { white-space: normal; } .res .sm .st { white-space: nowrap; }
   .panel.fun-fact { padding: 12px 16px; background: var(--tile-glass); border: 1.5px solid var(--tile-edge); box-shadow: none; }
   .fun-fact h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--on-felt); opacity: .85; }
   .fun-fact p { margin: 0; font-size: 17px; line-height: 1.35; color: var(--on-felt); }
@@ -523,8 +523,8 @@
   @keyframes fall { to { transform: translateY(120vh); } }
   @keyframes sway { from { transform: rotate(var(--r1)) translateX(-4px); } to { transform: rotate(var(--r2)) translateX(4px); } }
   @media (prefers-reduced-motion: reduce) { .rain { display: none; } }
-  .intro .by { margin: 6px 0 0; font-size: 14px; color: var(--on-felt); text-shadow: 0 1px 8px var(--felt-deep); }
-  .intro .by a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .intro .by { margin: 4px 0 0; font-size: 12px; color: var(--on-felt); text-shadow: 0 1px 8px var(--felt-deep); }
+  .intro .by a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
   .intro .tag { text-shadow: 0 1px 8px var(--felt-deep); font-size: 17px; color: var(--on-felt); margin: 12px 0 0; }
   .intro .art { flex: 1; width: 100%; display: grid; place-items: center; padding: 20px 0; }
   .intro .art svg { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(0 14px 24px var(--lift)); }
@@ -658,11 +658,7 @@ function trumpOrder(len, random) {
 }
 function maxCards(count) { return Math.max(1, Math.min(13, Math.floor(52 / count))); }
 function fresh() {
-  let players = [{ id: "p1", name: "Nick" }, { id: "p2", name: "Player 2" }];
-  try { // carry player names over from the original tracker
-    const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
-    if (old && Array.isArray(old.players) && old.players.length >= 2) players = old.players.map(p => ({ id: p.id, name: p.name }));
-  } catch (e) {}
+  const players = [{ id: "p1", name: "Player 1" }, { id: "p2", name: "Player 2" }];
   return { phase: "intro", players, firstLeader: 0, startCards: maxCards(players.length), randomTrumps: true, trumps: [], round: 0, rounds: [], bidStep: 0, draft: 0, seatView: "list" };
 }
 let S;
@@ -1613,6 +1609,29 @@ function viewSheet() {
   return `<div class="overlay${ui.enter ? " enter" : ""}" data-a="overlay"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
+// Large text settings zoom the page, which makes the screen behave like a much smaller one. If a screen
+// is too narrow or too short, scale it down just enough to fit (never below 60%), and no more.
+const screenH = () => Math.round(Math.min(innerHeight, (window.visualViewport && visualViewport.height) || innerHeight));
+function fitApp(el) {
+  if (!el) return 1;
+  el.style.zoom = ""; el.style.removeProperty("--app-h");
+  const H = screenH();
+  // narrower than 340px (large text on a small phone): lay out as if 340px wide
+  let z = Math.min(1, document.documentElement.clientWidth / 340);
+  if (z < 1) { el.style.zoom = z; el.style.setProperty("--app-h", H / z + "px"); }
+  let need = el.getBoundingClientRect().height;
+  for (let i = 0; i < 4 && need > H + 1 && z > 0.6; i++) {
+    z = Math.max(0.6, z * H / need * 0.99);
+    el.style.zoom = z; el.style.setProperty("--app-h", H / z + "px");
+    need = el.getBoundingClientRect().height;
+  }
+  return z;
+}
+function fitScreen() {
+  app.style.zoom = ""; app.style.removeProperty("--app-h");
+  fitFunFact(); // the fun fact goes before anything shrinks
+  fitApp(app);
+}
 function render() {
   const v = { intro: viewIntro, setup: viewSetup, bid: viewBid, play: viewPlay, tricks: viewTricks, result: viewResult, done: viewDone }[S.phase] || viewSetup;
   const color = inGame() ? suitFor(S.round).c : S.phase === "intro" ? "#1F6B45" : NEUTRAL;
@@ -1620,7 +1639,7 @@ function render() {
   document.querySelector('meta[name="theme-color"]').content = color;
   const top = document.querySelector(".sheet")?.scrollTop || 0;
   document.getElementById("app").innerHTML = v() + viewSheet();
-  fitFunFact();
+  fitScreen();
   const sh = document.querySelector(".sheet"); if (sh && !ui.enter) sh.scrollTop = top;
   ui.anim = false; ui.enter = false;
   centreSuitNumbers();
@@ -1672,7 +1691,7 @@ function playTakeover(entering, commit) {
   const el = sweepPanel(suitFor(S.round).c), { fill, edge, closed, open, edgeAt } = sweepShapes(el, H);
   const offEdge = edgeAt(H + 44); // fully open: the white edge sits just below the screen, so nothing pops when the panel goes
   if (entering) {
-    const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(true); el.appendChild(app);
+    const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(true); el.appendChild(app); fitApp(app);
     centreSuitNumbers();
     const bandH = band.getBoundingClientRect().height;
     const go = (n, f, o) => n.animate(f, { fill: "forwards", ...o });
@@ -1684,7 +1703,7 @@ function playTakeover(entering, commit) {
       ui.noEntrance = true; commit(); el.remove(); done();
     }).catch(() => { el.remove(); done(); });
   } else {
-    const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(false); el.appendChild(app);
+    const app = document.createElement("div"); app.className = "app ri-app"; app.innerHTML = viewPlayHeroFor(false); el.appendChild(app); fitApp(app);
     centreSuitNumbers();
     fill.style.clipPath = open; edge.style.transform = offEdge;
     commit(); // the next screen goes in underneath, hidden by the panel
@@ -2023,6 +2042,7 @@ const A = {
   saveedit() { const x = S.rounds[ui.editRound]; x.bids = ui.editDraft.bids; x.tricks = ui.editDraft.tricks; ui.sheet = "scores"; render(); },
 };
 const app = document.getElementById("app");
+addEventListener("resize", () => { clearTimeout(ui.fitT); ui.fitT = setTimeout(fitScreen, 120); });
 app.addEventListener("click", e => {
   const el = e.target.closest("[data-a]");
   if (!el || el.tagName === "INPUT" || el.tagName === "SELECT" || el.disabled) return;
