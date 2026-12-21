@@ -57,7 +57,7 @@
     --tile-glass: rgba(255,255,255,.13); --tile-glass-hi: rgba(255,255,255,.2); --tile-edge: rgba(255,255,255,.4);
     --warn-ink: #2E2200;
     --warn-edge: #D9A800;
-    --ok: #1F7A4C; --ok-bg: #DDEFE4; --bad: #B3263A;
+    --ok: var(--accent); --bad: #B3263A;
     --danger: #A3202F;
     --danger-edge: rgba(163,32,47,0.5);
     --disabled-bg: #E4DDD1;
@@ -234,7 +234,7 @@
   .sm.hit { color: var(--ok); }
   .tick { color: var(--ok); font-weight: 800; }
   .st { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 9px 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.4; vertical-align: 1px; background: var(--surf2); color: var(--ink-soft); border: 1px solid var(--line); }
-  .st.hit { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .tk { display: inline-flex; vertical-align: -3px; margin-left: 4px; color: var(--accent); } .tk svg { width: 18px; height: 18px; }
   .st svg { width: 14px; height: 14px; }
   .hands .rows { flex: 1; display: flex; flex-direction: column; }
   .hands .trow { flex: 1 1 auto; } .hands .trow .n { font-size: 21px; font-weight: 600; } .hands .sm { font-size: 15px; margin-top: 2px; white-space: nowrap; }
@@ -244,7 +244,7 @@
   .tally-row b { color: var(--ink); font-size: 18px; } .tally-row > span:last-child { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
   .tally-row svg { width: 16px; height: 16px; }
   .tally-bar { margin-top: 8px; height: 8px; border-radius: 999px; background: var(--surf2); overflow: hidden; }
-  .tally-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s var(--ease); }
+  .tally-bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transition: transform .3s var(--ease); }
   .tally.done .tally-row > span:last-child { color: var(--ok); } .tally.done .tally-bar i { background: var(--ok); }
   .tally.over .tally-row > span:last-child { color: var(--bad); } .tally.over .tally-bar i { background: var(--bad); }
   .sm, .meta { color: var(--ink-soft); }
@@ -1246,21 +1246,21 @@ function viewPlay() {
 // How a player's hands won compare with their guess, as one of the app's tags.
 function statusTag(b, t) {
   if (b == null || t == null) return "";
-  if (t === b) return `<span class="st hit">${ICON.check}Spot on</span>`;
+  if (t === b) return `<span class="tk" role="img" aria-label="On target">${ICON.check}</span>`;
   return `<span class="st">${Math.abs(t - b)} ${t > b ? "over" : "under"}</span>`;
 }
 function tally(sum, max) {
   const done = sum === max, over = sum > max, left = max - sum;
   return `<div class="tally ${done ? "done" : over ? "over" : ""}" role="status">
     <div class="tally-row"><span><b>${sum} of ${max}</b> hands added</span><span>${done ? `${ICON.check}All added` : over ? `${sum - max} too many` : `${left} left`}</span></div>
-    <div class="tally-bar"><i style="width:${Math.min(100, Math.round(sum / max * 100))}%"></i></div></div>`;
+    <div class="tally-bar"><i style="transform:scaleX(${Math.min(1, sum / max).toFixed(3)})"></i></div></div>`;
 }
 function viewTricks() {
   const r = S.round, x = rd(r), max = cardsFor(r), order = orderFor(r);
   const sum = S.players.reduce((t, p) => t + (x.tricks[p.id] ?? 0), 0);
   const step = false; // hands won is always the all-at-once list
   const seg = "";
-  const totalLine = `<div class="total ${sum === max ? "ok" : "off"}">${sum} of ${max} hands${sum === max ? " ✓" : sum > max ? ", too many" : ""}</div>`;
+  const totalLine = `<div class="total ${sum === max ? "ok" : "off"}">${sum} of ${max} hands${sum === max ? ` <span class="tk" role="img" aria-label="All added">${ICON.check}</span>` : sum > max ? ", too many" : ""}</div>`;
   if (step) {
     const k = Math.min(S.trickStep || 0, n() - 1), p = order[k], t = x.tricks[p.id] ?? 0, last = k === n() - 1;
     return gameHead() + `<div class="body">${scoresBox()}${seg}
@@ -1268,7 +1268,7 @@ function viewTricks() {
         <div><div class="who">${esc(p.name)}</div>
         <div class="q">How many hands did you win?</div></div>
         ${numberInput("trick", t, max, null, `${p.name}'s hands won`, `data-p="${p.id}"`)}
-        <div class="meta-row"><span class="meta">Guessed ${x.bids[p.id]}${t === x.bids[p.id] ? '<span class="tick" aria-label="matched"> ✓</span>' : ""}</span>
+        <div class="meta-row"><span class="meta">Guessed ${x.bids[p.id]}${statusTag(x.bids[p.id], t)}</span>
         ${last ? totalLine.replace('<div class="total', '<span class="total').replace(/<\/div>$/, "</span>") : `<span class="left">${Math.max(0, max - order.slice(0, k + 1).reduce((a, q) => a + (x.tricks[q.id] ?? 0), 0))} left after ${esc(p.name)}</span>`}</div>
       </section>
       <div class="btn-row actions">
