@@ -1432,12 +1432,12 @@ function factFor(r, avoid) {
   const T = Math.max(2, Math.round(S.startCards / 2));
   const prevPlayed = (p, i) => { for (let j = i - 1; j >= 0; j--) if (roundDone(j) && rd(j).bids[p.id] != null) return j; return null; };
   const splits = [
-    { k: "seat", a: "going first", b: "going last", f: (p, i) => { const o = orderFor(i).filter(q => rd(i).bids[q.id] != null); return o[0]?.id === p.id ? "a" : o[o.length - 1]?.id === p.id ? "b" : null; } },
-    { k: "size", a: "guessing 0 or 1", b: "guessing 2 or more", f: (p, i) => rd(i).bids[p.id] <= 1 ? "a" : "b" },
-    { k: "nt", a: "with no trumps", b: "with trumps", f: (p, i) => suitFor(i).k === "nt" ? "a" : "b" },
-    { k: "colour", a: "with red trumps", b: "with black trumps", f: (p, i) => { const k = suitFor(i).k; return k === "nt" ? null : k === "hearts" || k === "diamonds" ? "a" : "b"; } },
-    { k: "cards", a: "in short rounds", b: "in long rounds", f: (p, i) => cardsFor(i) <= T ? "a" : "b" },
-    { k: "after", a: "after a right guess", b: "after a miss", f: (p, i) => { const j = prevPlayed(p, i); return j == null ? null : hit(p, j) ? "a" : "b"; } },
+    { k: "seat", a: ["", " when going first"], b: ["", " when going last"], f: (p, i) => { const o = orderFor(i).filter(q => rd(i).bids[q.id] != null); return o[0]?.id === p.id ? "a" : o[o.length - 1]?.id === p.id ? "b" : null; } },
+    { k: "size", a: ["under 2 ", ""], b: ["of 2 or more ", ""], f: (p, i) => rd(i).bids[p.id] <= 1 ? "a" : "b" },
+    { k: "nt", a: ["", " with no trumps"], b: ["", " with trumps"], f: (p, i) => suitFor(i).k === "nt" ? "a" : "b" },
+    { k: "colour", a: ["", " with red trumps"], b: ["", " with black trumps"], f: (p, i) => { const k = suitFor(i).k; return k === "nt" ? null : k === "hearts" || k === "diamonds" ? "a" : "b"; } },
+    { k: "cards", a: ["", " in short rounds"], b: ["", " in long rounds"], f: (p, i) => cardsFor(i) <= T ? "a" : "b" },
+    { k: "after", a: ["", " after a right guess"], b: ["", " after a miss"], f: (p, i) => { const j = prevPlayed(p, i); return j == null ? null : hit(p, j) ? "a" : "b"; } },
   ];
   const found = [];
   S.players.forEach(p => {
@@ -1449,8 +1449,18 @@ function factFor(r, avoid) {
       if (hi.h / hi.n < lo.h / lo.n) [hi, lo] = [lo, hi];
       const d = hi.h / hi.n - lo.h / lo.n; if (d < .5) return;
       const ca = sp[hi.x], cb = sp[lo.x];
-      const text = `${nm(p)} gets ${hi.h} of ${hi.n} right ${ca}, but ${lo.h ? "only " + lo.h : "none"} of ${lo.n} ${cb}.`;
-      found.push({ type: "p-" + sp.k, text, w: d * Math.min(hi.n, lo.n) + (hi.h === hi.n ? 1 : 0) + (lo.h === 0 ? 1 : 0) });
+      // say only the striking side, in one plain sentence
+      let text;
+      if (sp.k === "after") {
+        const X = nm(p), aR = hi.x === "a";
+        if (lo.h === 0) text = aR ? `${X} hasn't got one right straight after a miss yet (0 of ${lo.n}).` : `${X} has missed every time straight after getting one right (${lo.n} times).`;
+        else if (hi.h === hi.n) text = aR ? `Every time ${X} gets one right, they get the next one right too (${hi.n} times).` : `Every time ${X} misses, they get the next one right (${hi.n} times).`;
+        else return;
+      } else
+      if (lo.h === 0) text = `${nm(p)} hasn't got a guess ${cb[0]}right${cb[1]} yet (0 of ${lo.n}).`;
+      else if (hi.h === hi.n) text = `${nm(p)} has got every guess ${ca[0]}right${ca[1]} (${hi.n} of ${hi.n}).`;
+      else return;
+      found.push({ type: "p-" + sp.k, text, w: d * Math.min(hi.n, lo.n) + 1 });
     });
     // going over or under, and how the round turned out
     const low = i => { const v = S.players.filter(q => rd(i).bids[q.id] != null).map(q => pts(q, i)); return pts(p, i) === Math.min(...v); };
