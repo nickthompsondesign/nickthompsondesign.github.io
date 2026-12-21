@@ -342,7 +342,9 @@
   .panel.bid.fill .picks { flex: 1; align-content: stretch; align-items: stretch; margin: 12px 0; }
   .panel.bid.fill .pick { max-height: 150px; container-type: size; display: grid; place-items: center; padding: 0; }
   .panel.bid.fill .pick > span { font-size: clamp(26px, min(58cqh, 70cqw), 72px); line-height: 1; }
-  .panel.bid.fill .pick.two > span { font-size: clamp(20px, min(58cqh, 44cqw), 72px); letter-spacing: -0.04em; }
+  /* when any number has two digits, every number uses the two-digit size so they all match */
+  .panel.bid.fill .picks.has-two .pick > span,
+  .panel.bid.fill .pick.two > span { font-size: clamp(20px, min(58cqh, 64cqw), 72px); letter-spacing: -0.05em; }
   .panel.bid.fill .who { font-size: clamp(38px, 6vh, 48px); }
   .panel.bid.fill:has(.picks.many) .who { font-size: 34px; }
   .panel.bid.fill .picks.many { margin: 4px 0; }
@@ -728,7 +730,7 @@ function medal(pos, cls = "", delay = 0) {
 function pickCols(n) { return n <= 4 ? n : n <= 10 ? Math.ceil(n / 2) : Math.ceil(n / 3); }
 function picks(action, value, max, forb, extra = "") {
   const n = max + 1;
-  return `<div class="picks${n <= 4 ? " few" : n >= 12 ? " many" : ""}" style="--cols:${pickCols(n)}" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
+  return `<div class="picks${n <= 4 ? " few" : n >= 12 ? " many" : ""}${max > 9 ? " has-two" : ""}" style="--cols:${pickCols(n)}" role="group" aria-label="Pick a number">${Array.from({ length: max + 1 }, (_, v) =>
     `<button class="pick${v > 9 ? " two" : ""}" data-a="${action}" data-v="${v}" ${extra} aria-pressed="${v === value}" ${v === forb ? `disabled aria-label="${v}, not allowed"` : ""}><span>${v}</span></button>`).join("")}</div>`;
 }
 function numberInput(action, value, max, forb, label, extra = "") {
