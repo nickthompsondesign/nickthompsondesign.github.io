@@ -59,7 +59,7 @@
     --tile-glass: rgba(255,255,255,.13); --tile-glass-hi: rgba(255,255,255,.2); --tile-edge: rgba(255,255,255,.4);
     --warn-ink: #2E2200;
     --warn-edge: #D9A800;
-    --ok: var(--accent); --bad: #B3263A;
+    --ok: var(--accent); --bad: #B3263A; --shadow-pop: 0 12px 28px var(--shade);
     --danger: #A3202F;
     --danger-edge: rgba(163,32,47,0.5);
     --disabled-bg: #E4DDD1;
@@ -322,7 +322,11 @@
   .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
   .key .k-lead { background: var(--accent); }
   .name-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .name-row { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+  .name-row { display: flex; align-items: center; gap: 8px; min-height: 48px; position: relative; }
+  .suggest { position: absolute; top: calc(100% - 4px); z-index: 30; margin: 0; padding: 4px; list-style: none; background: var(--paper); border-radius: 12px; box-shadow: var(--shadow-pop); }
+  .suggest button { display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 400; text-align: left; }
+  .suggest button b { font-weight: 700; }
+  .suggest button.on { background: var(--surf2); }
   .name-row span.seat-name { flex: 1; font-size: 17px; font-weight: 600; padding: 8px 0; }
   .name-row input.seat-name { flex: 1; }
   /* Round in play: A pill in the header */
@@ -447,7 +451,8 @@
   .link-btn { background: none; border: 0; color: var(--paper); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 12px; min-height: 44px; }
   .tour-list { display: grid; gap: 8px; }
   .tour-row { display: grid; gap: 2px; text-align: left; width: 100%; padding: 12px 16px; border-radius: 14px; background: var(--surf2); border: 1px solid var(--line); font: inherit; color: inherit; }
-  .tour-row b { font-size: 16px; } .tour-row span { font-size: 13px; color: var(--mut); }
+  .tour-row b { font-size: 17px; } .tour-row span { font-size: 13px; color: var(--mut); } .tour-row span.who { font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+  span.count, .tour-row b span.count { font-size: inherit; font-weight: 400; color: var(--ink-soft); }
   .tour-row.sel, .name-input.sel { border: 2px solid var(--accent); }
   .tmed { display: inline-block; width: 26px; vertical-align: middle; }
   .games { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
@@ -858,7 +863,7 @@ function seatsBlock(editable, setup) {
         <button class="grip" data-grip aria-label="Drag to move ${esc(p.name)}">${ICON.grip}</button>
         <span class="seatno">${i + 1}</span>
         ${editable
-          ? `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" />`
+          ? `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" enterkeyhint="next" />`
           : `<span class="seat-name">${esc(p.name)}</span><span class="role-tag ${role}">${roleText(role)}</span>`}
         <button class="sq" data-a="seatmove" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(p.name)} up">${ICON.up}</button>
         <button class="sq" data-a="seatmove" data-d="1" ${i === n() - 1 ? "disabled" : ""} aria-label="Move ${esc(p.name)} down">${ICON.down}</button>
@@ -1058,6 +1063,61 @@ const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullsc
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 /* ---------- Tournaments ---------- */
 const TKEY = "trumps-tournaments-v1";
+// Player names: a shared, read-only list on the site (names.json, name -> games played) plus the names
+// typed on this phone. The two are merged by taking the higher count, and the most used come first.
+const NKEY = "trumps-names-v1";
+let SHARED_NAMES = {};
+const isDefaultName = s => /^player \d+$/i.test(String(s).trim());
+function localNames() { try { return JSON.parse(localStorage.getItem(NKEY) || "{}") || {}; } catch (e) { return {}; } }
+function nameCounts() {
+  const out = {};
+  const add = (name, c) => {
+    name = String(name || "").trim(); if (!name || isDefaultName(name)) return;
+    const k = name.toLowerCase(), cur = out[k];
+    out[k] = { name: cur ? cur.name : name, c: Math.max(cur ? cur.c : 0, +c || 0) };
+  };
+  Object.entries(localNames()).forEach(([k, c]) => add(k, c));
+  Object.entries(SHARED_NAMES).forEach(([k, c]) => add(k, c));
+  loadTours().forEach(t => t.players.forEach(p => add(p.name, t.games.length)));
+  return out;
+}
+function recordNames(players) {
+  const counts = nameCounts(), local = localNames();
+  players.forEach(p => {
+    const name = p.name.trim(); if (!name || isDefaultName(name)) return;
+    const k = name.toLowerCase();
+    Object.keys(local).forEach(x => { if (x.toLowerCase() === k) delete local[x]; });
+    local[name] = (counts[k] ? counts[k].c : 0) + 1;
+  });
+  try { localStorage.setItem(NKEY, JSON.stringify(local)); } catch (e) {}
+}
+function nameSuggestions(value, id) {
+  const q = String(value || "").trim().toLowerCase(), any = !q || isDefaultName(q);
+  const taken = new Set(S.players.filter(p => p.id !== id).map(p => p.name.trim().toLowerCase()));
+  return Object.entries(nameCounts())
+    .filter(([k]) => !taken.has(k) && k !== q && (any || k.split(/\s+/).some(w => w.startsWith(q))))
+    .sort((a, b) => b[1].c - a[1].c || a[1].name.localeCompare(b[1].name))
+    .slice(0, 5).map(([, v]) => v.name);
+}
+function closeSuggest() { app.querySelectorAll(".suggest").forEach(x => x.remove()); }
+function showSuggest(input) {
+  closeSuggest();
+  const list = nameSuggestions(input.value, input.dataset.id); if (!list.length) return;
+  const q = isDefaultName(input.value) ? "" : input.value.trim().toLowerCase();
+  const mark = name => {
+    if (!q) return esc(name);
+    const m = name.toLowerCase().match(new RegExp("(^|\\s)" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    if (!m) return esc(name);
+    const i = m.index + m[1].length;
+    return esc(name.slice(0, i)) + "<b>" + esc(name.slice(i, i + q.length)) + "</b>" + esc(name.slice(i + q.length));
+  };
+  const ul = document.createElement("ul");
+  ul.className = "suggest"; ul.setAttribute("role", "listbox"); ul.setAttribute("aria-label", "Previous names");
+  ul.style.left = input.offsetLeft + "px"; ul.style.width = input.offsetWidth + "px";
+  ul.innerHTML = list.map((name, i) => `<li><button type="button" role="option" class="${i ? "" : "on"}" aria-selected="${!i}" data-a="usename" data-id="${input.dataset.id}" data-name="${esc(name)}">${mark(name)}</button></li>`).join("");
+  input.closest(".name-row").appendChild(ul);
+  input.setAttribute("aria-expanded", "true");
+}
 // Tournaments live on this phone, plus a shared, read-only file on the site (tournaments.json) that
 // everyone with the link sees. Where both have the same tournament, the one with more games wins.
 let SHARED_TOURS = [];
@@ -1076,6 +1136,9 @@ fetch("tournaments.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : [])
   if (!Array.isArray(d)) return;
   SHARED_TOURS = d.filter(t => t && t.id && Array.isArray(t.players) && Array.isArray(t.games));
   if (S.phase === "intro" || ui.sheet === "tours" || (S.phase === "setup" && (S.setupStep || 0) === 0)) render();
+}).catch(() => {});
+fetch("names.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(d => {
+  if (d && typeof d === "object" && !Array.isArray(d)) SHARED_NAMES = d;
 }).catch(() => {});
 const PUBLISH_URL = "https://github.com/nickthompsondesign/nickthompsondesign.github.io/upload/main/card-game/trumps";
 const tourById = id => loadTours().find(t => t.id === id);
@@ -1109,7 +1172,7 @@ function playersBlock() {
   return `<ol class="name-list">${S.players.map((p, i) => `<li class="name-row">
       <span class="seatno">${i + 1}</span>
       ${locked ? `<span class="seat-name">${esc(p.name)}</span>`
-        : `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" />`}
+        : `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" enterkeyhint="next" />`}
       ${locked ? "" : `<button class="sq x" data-a="remove" data-id="${p.id}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">${ICON.close}</button>`}
     </li>`).join("")}</ol>
     ${locked ? `<p class="hint" style="margin:12px 0 0">These are the tournament's players. For different players, start a new tournament.</p>`
@@ -1123,7 +1186,7 @@ function tourPicker() {
   const tours = loadTours(), t = S.tour || {};
   return `${tours.length ? `<h2 style="margin-top:16px">Carry on a tournament</h2><div class="tour-list">${tours.map(x => `
       <button class="tour-row${t.mode === "existing" && t.id === x.id ? " sel" : ""}" data-a="picktour" data-id="${x.id}" aria-pressed="${t.mode === "existing" && t.id === x.id}">
-        <b>${esc(x.name)}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("")}</div>` : ""}
+        <b>${esc(x.name)} <span class="count">(${x.players.length})</span></b><span class="who">${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("")}</div>` : ""}
     <h2 style="margin-top:16px">Start a new tournament</h2>
     <input class="name-input${t.mode === "new" ? " sel" : ""}" data-a="tourname" value="${esc(t.mode === "new" ? t.name || "" : "")}" placeholder="Tournament name" aria-label="New tournament name" autocomplete="off" />`;
 }
@@ -1367,9 +1430,9 @@ function runCelebration() {
 // to upload there (GitHub's upload page for that folder replaces the old file).
 function publishBlock() {
   return `<div class="publish"><h2>Share with everyone</h2>
-    <p class="hint">Everyone with the link sees the tables saved on the site. To update them, save the file and upload it to your site's Trumps folder on GitHub.</p>
-    <button class="btn btn-outline" data-a="publishtours">${ICON.install}Save tournaments file</button>
-    ${ui.published ? `<p class="hint" role="status" style="margin:8px 0 0">Saved as tournaments.json. <a href="${PUBLISH_URL}" target="_blank" rel="noopener">Open the GitHub upload page</a>, add the file and commit.</p>` : ""}</div>`;
+    <p class="hint">Everyone with the link sees the tables and player names saved on the site. To update them, save the files and upload them to your site's Trumps folder on GitHub.</p>
+    <button class="btn btn-outline" data-a="publishtours">${ICON.install}Save shared files</button>
+    ${ui.published ? `<p class="hint" role="status" style="margin:8px 0 0">Saved tournaments.json and names.json. <a href="${PUBLISH_URL}" target="_blank" rel="noopener">Open the GitHub upload page</a>, add the file and commit.</p>` : ""}</div>`;
 }
 function viewSheet() {
   if (!ui.sheet) return "";
@@ -1412,7 +1475,7 @@ function viewSheet() {
     const tours = loadTours(), t = ui.tourId && tours.find(x => x.id === ui.tourId);
     if (t) {
       const rows = tourStandings(t);
-      body = `<div class="sheet-head"><h2>${esc(t.name)}</h2>${close}</div>
+      body = `<div class="sheet-head"><h2>${esc(t.name)} <span class="count">(${t.players.length})</span></h2>${close}</div>
         <p class="hint">${plural(t.games.length, "game")} played. A win is the top score in a game.</p>
         <div class="tbl-wrap"><table class="simple tour"><thead><tr><th scope="col">Player</th><th scope="col">Wins</th><th scope="col">Points</th></tr></thead>
         <tbody>${rows.map((r, i) => {
@@ -1428,7 +1491,7 @@ function viewSheet() {
     } else {
       body = `<div class="sheet-head"><h2>Tournaments</h2>${close}</div>
         <div class="tour-list">${tours.map(x => `<button class="tour-row" data-a="sheet" data-v="tours" data-id="${x.id}">
-          <b>${esc(x.name)}${x.shared ? ' <i class="shared-tag">Shared</i>' : ""}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>
+          <b>${esc(x.name)} <span class="count">(${x.players.length})</span>${x.shared ? ' <i class="shared-tag">Shared</i>' : ""}</b><span class="who">${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>
         ${tours.length ? publishBlock() : ""}`;
     }
   } else if (ui.sheet === "install") {
@@ -1672,6 +1735,13 @@ const A = {
     }
     S.players.push({ id: "p" + Date.now(), name: "Player " + (n() + 1) }); S.startCards = Math.min(S.startCards, maxCards(n())); render();
   },
+  usename(el) {
+    const input = app.querySelector(`input[data-a="name"][data-id="${el.dataset.id}"]`); if (!input) return;
+    input.value = el.dataset.name; A.name(input); closeSuggest(); input.setAttribute("aria-expanded", "false");
+    // straight on to the next player still called "Player N"
+    const next = [...app.querySelectorAll('input[data-a="name"]')].find(x => x !== input && (isDefaultName(x.value) || !x.value.trim()));
+    if (next) next.focus(); else input.blur();
+  },
   addback(el) {
     if (!canAdd()) return;
     const r = (S.removed || []).find(x => x.id === el.dataset.id); if (!r) return;
@@ -1748,6 +1818,7 @@ const A = {
       tours.push(t); saveTours(tours); S.tournamentId = t.id; S.tour = { mode: "existing", id: t.id };
     } else if (S.tour && S.tour.mode === "existing") S.tournamentId = S.tour.id;
     S.players.forEach((p, i) => { if (!p.name.trim()) p.name = "Player " + (i + 1); });
+    recordNames(S.players);
     S.trumps = trumpOrder(S.startCards, S.randomTrumps); S.rounds = []; ui.pick = "";
     startRound(0); render(); lockOn(); roundIntro();
   },
@@ -1826,10 +1897,11 @@ const A = {
   },
   async publishtours() {
     const data = JSON.stringify(loadTours().map(({ shared, ...x }) => x), null, 2);
-    const file = new File([data], "tournaments.json", { type: "application/json" });
+    const names = Object.fromEntries(Object.values(nameCounts()).sort((a, b) => b.c - a.c).map(v => [v.name, v.c]));
+    const files = [new File([data], "tournaments.json", { type: "application/json" }), new File([JSON.stringify(names, null, 2)], "names.json", { type: "application/json" })];
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Trumps tournaments" });
-      else { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = "tournaments.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+      if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, title: "Trumps shared files" });
+      else files.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, i * 400));
     } catch (e) {}
     ui.published = true; render();
   },
@@ -1851,15 +1923,36 @@ app.addEventListener("click", e => {
   A[el.dataset.a]?.(el, e);
 });
 app.addEventListener("pointerdown", e => {
+  if (e.target.closest(".suggest")) { e.preventDefault(); return; } // keep the keyboard up while picking
   const g = e.target.closest("[data-grip]"); if (g) return listDrag(e, g);
   const seat = e.target.closest(".table .seat"); if (seat) return tableDrag(e, seat);
 });
 app.addEventListener("input", e => {
-  if (e.target.dataset.a === "name") A.name(e.target);
+  if (e.target.dataset.a === "name") { A.name(e.target); showSuggest(e.target); }
   if (e.target.dataset.a === "tourname") {
     S.tour = { mode: "new", name: e.target.value }; save();
     document.querySelectorAll(".tour-row.sel").forEach(r => { r.classList.remove("sel"); r.setAttribute("aria-pressed", "false"); });
     const next = document.querySelector('[data-a="setupnext"]'); if (next) next.disabled = !e.target.value.trim();
+  }
+});
+app.addEventListener("focusin", e => {
+  if (e.target.dataset.a !== "name") return;
+  if (isDefaultName(e.target.value)) { const el = e.target; el.select(); setTimeout(() => { if (document.activeElement === el && isDefaultName(el.value)) el.select(); }); } // typing replaces "Player 2"
+  showSuggest(e.target);
+});
+app.addEventListener("focusout", e => { if (e.target.dataset.a === "name") { closeSuggest(); e.target.setAttribute("aria-expanded", "false"); } });
+app.addEventListener("keydown", e => {
+  if (e.target.dataset.a !== "name") return;
+  const ul = e.target.closest(".name-row")?.querySelector(".suggest"), opts = ul ? [...ul.querySelectorAll("button")] : [];
+  const cur = opts.findIndex(b => b.classList.contains("on"));
+  const mark = i => opts.forEach((b, j) => { b.classList.toggle("on", j === i); b.setAttribute("aria-selected", j === i); });
+  if (e.key === "ArrowDown" && opts.length) { e.preventDefault(); mark((cur + 1) % opts.length); }
+  else if (e.key === "ArrowUp" && opts.length) { e.preventDefault(); mark((cur - 1 + opts.length) % opts.length); }
+  else if (e.key === "Escape") closeSuggest();
+  else if (e.key === "Enter") {
+    e.preventDefault();
+    if (cur >= 0 && e.target.value.trim() && !isDefaultName(e.target.value)) A.usename(opts[cur]);
+    else { closeSuggest(); const ins = [...app.querySelectorAll('input[data-a="name"]')], i = ins.indexOf(e.target); if (ins[i + 1]) ins[i + 1].focus(); else e.target.blur(); }
   }
 });
 app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "randtrump") A[a](e.target); if (a === "showguesses") { S.showGuesses = e.target.checked; render(); } });
