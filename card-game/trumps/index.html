@@ -454,6 +454,8 @@
   .tour-row b { font-size: 17px; } .tour-row span { font-size: 13px; color: var(--mut); } .tour-row span.who { font-size: 15px; font-weight: 400; color: var(--ink-soft); }
   span.count, .tour-row b span.count { font-size: inherit; font-weight: 400; color: var(--ink-soft); }
   .tour-row.sel, .name-input.sel { border: 2px solid var(--accent); }
+  .name-input.sel.bad { border-color: var(--bad); }
+  .field-error { margin: 8px 0 0; color: var(--bad); font-size: 15px; } .field-error:empty { display: none; }
   .tmed { display: inline-block; width: 26px; vertical-align: middle; }
   .games { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
   .games li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -1188,7 +1190,8 @@ function tourPicker() {
       <button class="tour-row${t.mode === "existing" && t.id === x.id ? " sel" : ""}" data-a="picktour" data-id="${x.id}" aria-pressed="${t.mode === "existing" && t.id === x.id}">
         <b>${esc(x.name)} <span class="count">(${x.players.length})</span></b><span class="who">${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("")}</div>` : ""}
     <h2 style="margin-top:16px">Start a new tournament</h2>
-    <input class="name-input${t.mode === "new" ? " sel" : ""}" data-a="tourname" value="${esc(t.mode === "new" ? t.name || "" : "")}" placeholder="Tournament name" aria-label="New tournament name" autocomplete="off" />`;
+    <input class="name-input${t.mode === "new" ? " sel" : ""}" data-a="tourname" value="${esc(t.mode === "new" ? t.name || "" : "")}" placeholder="Tournament name" aria-label="New tournament name" autocomplete="off" aria-describedby="tourname-msg" />
+    <p class="hint field-error" id="tourname-msg" role="status">${t.mode === "new" && tourNameTaken(t.name) ? esc(tourNameMsg(tourNameTaken(t.name))) : ""}</p>`;
 }
 function setupLeadIdx() { return S.editing ? leaderIdx(S.round) : S.firstLeader; }
 function setLeadIdx(i) { S.firstLeader = S.editing ? (((i - S.round) % n()) + n()) % n() : i; }
@@ -1241,8 +1244,11 @@ function viewSetup() {
   return plainHead(step === 0 && S.tourPage ? "Tournament" : SETUP_TITLES[step], S.editing ? `Editing your game, ${num} of ${total}` : `Step ${num} of ${total}`) + `<div class="body setup${n() > 5 ? " crowd" : ""}" style="--lc:${n() <= 4 ? 1 : 2}">${body}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="setupback">${S.editing && step === first ? "Cancel" : "Back"}</button>${nextBtn}</div></div>`;
 }
+// A new tournament's name must not match one that already exists (ignoring capitals and spaces).
+const tourNameTaken = name => { const k = String(name || "").trim().replace(/\s+/g, " ").toLowerCase(); return !!k && loadTours().find(t => t.name.trim().replace(/\s+/g, " ").toLowerCase() === k); };
+const tourNameMsg = t => `There's already a tournament called ${t.name}. Pick it above to carry it on, or use a different name.`;
 function setupBlocked(step) {
-  if (step === 0 && S.tour) return S.tour.mode === "new" ? !(S.tour.name || "").trim() : !S.tour.id;
+  if (step === 0 && S.tour) return S.tour.mode === "new" ? !(S.tour.name || "").trim() || !!tourNameTaken(S.tour.name) : !S.tour.id;
   return false;
 }
 
@@ -1813,6 +1819,7 @@ const A = {
   },
   start() {
     S.setupStep = 0; S.tourPage = false; S.recorded = false; S.tournamentId = null;
+    if (S.tour && S.tour.mode === "new" && tourNameTaken(S.tour.name)) S.tour = { mode: "existing", id: tourNameTaken(S.tour.name).id };
     if (S.tour && S.tour.mode === "new") {
       const tours = loadTours(), t = { id: "t" + Date.now(), name: S.tour.name.trim(), players: S.players.map(p => ({ id: p.id, name: p.name })), games: [] };
       tours.push(t); saveTours(tours); S.tournamentId = t.id; S.tour = { mode: "existing", id: t.id };
@@ -1932,7 +1939,10 @@ app.addEventListener("input", e => {
   if (e.target.dataset.a === "tourname") {
     S.tour = { mode: "new", name: e.target.value }; save();
     document.querySelectorAll(".tour-row.sel").forEach(r => { r.classList.remove("sel"); r.setAttribute("aria-pressed", "false"); });
-    const next = document.querySelector('[data-a="setupnext"]'); if (next) next.disabled = !e.target.value.trim();
+    const taken = tourNameTaken(e.target.value), msg = document.getElementById("tourname-msg");
+    if (msg) msg.textContent = taken ? tourNameMsg(taken) : "";
+    e.target.classList.toggle("bad", !!taken); e.target.setAttribute("aria-invalid", !!taken);
+    const next = document.querySelector('[data-a="setupnext"]'); if (next) next.disabled = !e.target.value.trim() || !!taken;
   }
 });
 app.addEventListener("focusin", e => {
