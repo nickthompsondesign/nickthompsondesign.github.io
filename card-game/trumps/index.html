@@ -413,6 +413,9 @@
   @media (max-height: 660px) { .hp-top .suit-big { width: 64px; height: 64px; } .hp-title { font-size: 26px; } .hp-lead { font-size: 16px; } .hp-tile b { font-size: 36px; } .hp-tile span { font-size: 18px; } .hp.crowd .hp-tile b { font-size: 30px; } .hp.crowd .hp-tile span { font-size: 16px; } .hp.crowd .hp-lead { font-size: 16px; } }
   .round-intro .ri-app { position: absolute; inset: 0; margin: 0 auto; pointer-events: none; }
   .round-intro .ri-app .actions { position: absolute; }
+  .publish { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); } .publish h2 { font-size: 17px; margin: 0 0 4px; }
+  .publish .btn svg { width: 18px; height: 18px; margin-right: 8px; } .publish a { color: var(--accent); font-weight: 700; }
+  .shared-tag { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-band); vertical-align: middle; }
   .removed { margin-top: 16px; } .removed h2 { font-size: 16px; margin: 0 0 4px; }
   .removed-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; border-top: 1px solid var(--line); font-size: 17px; }
   .removed-row .btn { flex: 0 0 auto; width: auto; min-height: 44px; padding: 8px 16px; font-size: 15px; }
@@ -1034,8 +1037,26 @@ const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullsc
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 /* ---------- Tournaments ---------- */
 const TKEY = "trumps-tournaments-v1";
-function loadTours() { try { return JSON.parse(localStorage.getItem(TKEY) || "[]"); } catch (e) { return []; } }
-function saveTours(t) { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) {} }
+// Tournaments live on this phone, plus a shared, read-only file on the site (tournaments.json) that
+// everyone with the link sees. Where both have the same tournament, the one with more games wins.
+let SHARED_TOURS = [];
+function localTours() { try { return JSON.parse(localStorage.getItem(TKEY) || "[]"); } catch (e) { return []; } }
+function loadTours() {
+  const local = localTours(), out = [...local];
+  SHARED_TOURS.forEach(t => {
+    const i = out.findIndex(x => x.id === t.id);
+    if (i < 0) out.push({ ...t, shared: true });
+    else if ((t.games || []).length > (out[i].games || []).length) out[i] = { ...t, shared: true };
+  });
+  return out;
+}
+function saveTours(t) { try { localStorage.setItem(TKEY, JSON.stringify(t.map(({ shared, ...x }) => x))); } catch (e) {} }
+fetch("tournaments.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(d => {
+  if (!Array.isArray(d)) return;
+  SHARED_TOURS = d.filter(t => t && t.id && Array.isArray(t.players) && Array.isArray(t.games));
+  if (S.phase === "intro" || ui.sheet === "tours" || (S.phase === "setup" && (S.setupStep || 0) === 0)) render();
+}).catch(() => {});
+const PUBLISH_URL = "https://github.com/nickthompsondesign/nickthompsondesign.github.io/upload/main/card-game/trumps";
 const tourById = id => loadTours().find(t => t.id === id);
 function tourStandings(t) {
   const rows = t.players.map(p => ({ id: p.id, name: p.name, wins: 0, points: 0, games: 0 }));
@@ -1310,6 +1331,14 @@ function runCelebration() {
   root.skip = () => { clearTimeout(root.flyTimer); fly(); };
 }
 
+// Publishing: the tables everyone sees come from tournaments.json on the site. This saves an updated copy
+// to upload there (GitHub's upload page for that folder replaces the old file).
+function publishBlock() {
+  return `<div class="publish"><h2>Share with everyone</h2>
+    <p class="hint">Everyone with the link sees the tables saved on the site. To update them, save the file and upload it to your site's Trumps folder on GitHub.</p>
+    <button class="btn btn-outline" data-a="publishtours">${ICON.install}Save tournaments file</button>
+    ${ui.published ? `<p class="hint" role="status" style="margin:8px 0 0">Saved as tournaments.json. <a href="${PUBLISH_URL}" target="_blank" rel="noopener">Open the GitHub upload page</a>, add the file and commit.</p>` : ""}</div>`;
+}
 function viewSheet() {
   if (!ui.sheet) return "";
   const close = `<button class="ib" data-a="close" aria-label="Close">${ICON.close}</button>`;
@@ -1362,11 +1391,13 @@ function viewSheet() {
           const top = Math.max(...g.results.map(x => x.score)), w = g.results.filter(x => x.score === top).map(x => esc(x.name)).join(" & ");
           return `<li><b>Game ${t.games.length - k}</b><span>${w} won with ${top}</span></li>`; }).join("")}</ol>` : ""}
         <div class="btn-row" style="margin-top:16px">${tours.length > 1 ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours">All tournaments</button>` : ""}
-          <button class="btn btn-danger" data-a="deltour" data-id="${t.id}">${ui.confirmDel === t.id ? "Tap again to delete" : "Delete"}</button></div>`;
+          ${t.shared ? "" : `<button class="btn btn-danger" data-a="deltour" data-id="${t.id}">${ui.confirmDel === t.id ? "Tap again to delete" : "Delete"}</button>`}</div>
+        ${publishBlock()}`;
     } else {
       body = `<div class="sheet-head"><h2>Tournaments</h2>${close}</div>
         <div class="tour-list">${tours.map(x => `<button class="tour-row" data-a="sheet" data-v="tours" data-id="${x.id}">
-          <b>${esc(x.name)}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>`;
+          <b>${esc(x.name)}${x.shared ? ' <i class="shared-tag">Shared</i>' : ""}</b><span>${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>
+        ${tours.length ? publishBlock() : ""}`;
     }
   } else if (ui.sheet === "install") {
     const ios = isIOS();
@@ -1757,11 +1788,20 @@ const A = {
   },
   deltour(el) {
     if (ui.confirmDel !== el.dataset.id) { ui.confirmDel = el.dataset.id; render(); return; }
-    saveTours(loadTours().filter(t => t.id !== el.dataset.id)); ui.confirmDel = null; ui.tourId = null;
+    saveTours(localTours().filter(t => t.id !== el.dataset.id)); ui.confirmDel = null; ui.tourId = null;
     if (S.tournamentId === el.dataset.id) S.tournamentId = null;
     if (!loadTours().length) ui.sheet = null; render();
   },
-  close() { ui.sheet = null; render(); },
+  async publishtours() {
+    const data = JSON.stringify(loadTours().map(({ shared, ...x }) => x), null, 2);
+    const file = new File([data], "tournaments.json", { type: "application/json" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Trumps tournaments" });
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = "tournaments.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    } catch (e) {}
+    ui.published = true; render();
+  },
+  close() { ui.sheet = null; ui.published = false; render(); },
   overlay(el, e) { if (e.target === el) { ui.sheet = null; render(); } },
   askend() { ui.confirm = true; render(); },
   noend() { ui.confirm = false; render(); },
