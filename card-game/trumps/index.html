@@ -241,6 +241,11 @@
   .hands .rows { flex: 1; display: flex; flex-direction: column; }
   .hands .trow { flex: 1 1 auto; } .hands .trow .n { font-size: 21px; font-weight: 600; } .hands .sm { font-size: 15px; margin-top: 2px; white-space: nowrap; }
   .res .sm { white-space: nowrap; }
+  .panel.fun-fact { padding: 12px 16px; background: var(--tile-glass); border: 1.5px solid var(--tile-edge); box-shadow: none; }
+  .fun-fact h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--on-felt); opacity: .85; }
+  .fun-fact p { margin: 0; font-size: 17px; line-height: 1.35; color: var(--on-felt); }
+  /* seven or eight players: tighter score rows so nothing scrolls */
+  .res-tight .panel.fill .res { min-height: 0; padding: 0; } .res-tight .res > .medal { zoom: .8; } .res-tight .panel.fill .res .n { font-size: 17px; line-height: 1.1; } .res-tight .res .sm { line-height: 1.2; } @media (max-height: 660px) { .res-tight .panel.fill { padding-top: 8px; padding-bottom: 4px; } .res-tight .panel.fill h2 { margin-bottom: 2px; } }
   .tally { padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
   .tally-row { display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--ink-soft); }
   .tally-row b { color: var(--ink); font-size: 18px; } .tally-row > span:last-child { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
@@ -1363,9 +1368,42 @@ function viewTricks() {
     </div></div>`;
 }
 
+// The fun fact is a bonus: on a crowded table on a small phone, drop it rather than make the scores scroll.
+function fitFunFact() {
+  const f = document.querySelector(".fun-fact"); if (!f) return;
+  if (document.scrollingElement.scrollHeight > innerHeight + 1) f.remove();
+}
+// One fun fact for the round: the most interesting true thing about the scores, picked in this order.
+function roundFact(r) {
+  const left = S.startCards - 1 - r; if (left <= 0) return "";
+  const list = ranked(), x = rd(r), top = total(list[0].id), nm = p => esc(p.name);
+  const pts = p => score(x.bids[p.id], x.tricks[p.id]) || 0;
+  const maxFrom = from => { let m = 0; for (let i = from; i < S.startCards; i++) m += cardsFor(i) + 10; return m; };
+  const rl = plural(left, "round") + " left";
+  // 1. someone has just dropped out of the running this round
+  const topBefore = Math.max(...S.players.map(p => total(p.id) - pts(p)));
+  const out = list.filter(p => total(p.id) + maxFrom(r + 1) < top && total(p.id) - pts(p) + maxFrom(r) >= topBefore);
+  if (out.length) return `${out.map(nm).join(" and ")} can no longer win the game.`;
+  // 2. best single round of the game so far
+  const best = Math.max(0, ...S.rounds.slice(0, r).flatMap((y, i) => roundDone(i) ? S.players.map(q => score(y.bids[q.id], y.tricks[q.id]) || 0) : []));
+  const star = [...S.players].sort((a, c) => pts(c) - pts(a))[0];
+  if (pts(star) >= 15 && pts(star) > best) return `${nm(star)}'s +${pts(star)} is the best round of the game so far.`;
+  // 3. a run of spot-on guesses
+  const run = p => { let k = 0; for (let i = r; i >= 0 && rd(i).bids[p.id] != null && rd(i).bids[p.id] === rd(i).tricks[p.id]; i--) k++; return k; };
+  const hot = [...S.players].sort((a, c) => run(c) - run(a))[0];
+  if (run(hot) >= 3) return `${nm(hot)} has guessed spot on ${run(hot)} rounds in a row.`;
+  // 4. the race for first
+  if (list.length > 1) {
+    const second = list[1], g = top - total(second.id), c = cardsFor(r + 1);
+    if (g === 0) return `${list.filter(q => total(q.id) === top).map(nm).join(" and ")} are level at the top, with ${rl}.`;
+    if (g <= 10) return `${nm(second)} is ${g} behind ${nm(list[0])}. One spot-on guess next round could catch them.`;
+    if (g - 10 <= c) return `${nm(second)} is ${g} behind ${nm(list[0])}. Guessing ${g - 10} and getting it next round could catch them.`;
+  }
+  return `${nm(list[0])} leads by ${top - total(list[1].id)}, with ${rl}.`;
+}
 function viewResult() {
   const r = S.round, x = rd(r), last = r === S.startCards - 1, next = r + 1;
-  return plainHead("Round results", last ? "That was the last round" : "", true) + `<div class="body">
+  return plainHead("Round results", last ? "That was the last round" : "", true) + `<div class="body${n() > 5 ? " res-tight" : ""}">
     <section class="panel fill swap" style="--fill-max:${72 + n() * 80}px"><h2>Scores this round</h2><div class="rows">
       ${ranked().filter(p => x.bids[p.id] != null).map((p, i, list) => {
         const b = x.bids[p.id], t = x.tricks[p.id], pts = score(b, t);
@@ -1373,6 +1411,7 @@ function viewResult() {
         return `<div class="res${pos === 1 ? " first" : ""}">${medal(pos, "pop", i * 70)}<div style="flex:1;min-width:0"><div class="n">${esc(p.name)}</div><div class="sm">Guessed ${b}, won ${t} ${statusTag(b, t)}</div></div><span class="pts">+${pts}</span><span class="tot" data-from="${total(p.id) - pts}">${total(p.id)}</span></div>`;
       }).join("")}</div>
     </section>
+    ${(f => f ? `<section class="panel fun-fact" aria-label="Fun fact"><h2>Fun fact</h2><p>${f}</p></section>` : "")(roundFact(r))}
     ${last ? "" : `<p class="hint center on-felt">${esc(orderFor(next)[0].name)} leads next round</p>`}
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="resultback">Back</button>
       <button class="btn btn-primary" data-a="nextround">${last ? "See the winner" : `Next: ${suitFor(next).n}`}</button></div></div>`;
@@ -1546,6 +1585,7 @@ function render() {
   document.querySelector('meta[name="theme-color"]').content = color;
   const top = document.querySelector(".sheet")?.scrollTop || 0;
   document.getElementById("app").innerHTML = v() + viewSheet();
+  fitFunFact();
   const sh = document.querySelector(".sheet"); if (sh && !ui.enter) sh.scrollTop = top;
   ui.anim = false; ui.enter = false;
   centreSuitNumbers();
