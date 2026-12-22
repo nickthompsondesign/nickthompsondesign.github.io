@@ -1470,10 +1470,13 @@ function factFor(r, avoid) {
     let changes = 0; for (let i = 1; i <= r; i++) { const a = leaderAt(i - 1), b = leaderAt(i); if (a && b && a.id !== b.id) changes++; }
     const others = S.players.filter(p => p.id !== now.id).map(led);
     if (avoid.slice(-3).some(f => f.type === "lead")) // the lead keeps swapping: say that once, rather than the same line again
-      swap = { type: "lead-swap", w: 6, text: `${nm(now)} and ${nm(before)} keep swapping the lead. That's ${changes} changes so far.` };
-    else if (!led(now)) return { type: "lead", text: `${nm(now)} takes the lead for the first time. Enjoy it while it lasts.` };
-    else if (led(now) > Math.max(...others)) return { type: "lead", text: `${nm(now)} is back in the lead. Normal service resumed.` };
-    else return { type: "lead", text: changes >= 2 ? `${nm(now)} takes the lead back from ${nm(before)}. That's ${changes} changes of lead.` : `${nm(now)} takes the lead back from ${nm(before)}.` };
+      swap = { type: "lead-swap", who: now.id, w: 6, text: `${nm(now)} and ${nm(before)} keep swapping the lead. That's ${changes} changes so far.` };
+    // a change of lead competes with the other facts, and always says something you can't see on the screen
+    else if (!led(now)) swap = { type: "lead", who: now.id, w: 7, text: `${nm(now)} leads for the first time, after ${plural(r, "round")} of chasing.` };
+    else { // how many times this player has taken the lead from that one
+      let k = 0; for (let i = 1; i <= r; i++) if (leaderAt(i - 1)?.id === before.id && leaderAt(i)?.id === now.id) k++;
+      swap = { type: "lead", who: now.id, w: k >= 2 ? 7.5 : 6.5, text: k >= 2 ? `That's the ${ordinal(k)} time ${nm(now)} has snuck past ${nm(before)} into the lead.` : `${nm(now)} snatches the lead back from ${nm(before)}.` };
+    }
   }
   // 3. a record round
   const prevBest = Math.max(0, ...S.rounds.slice(0, r).flatMap((y, i) => roundDone(i) ? S.players.map(q => pts(q, i)) : []));
@@ -1523,7 +1526,7 @@ function factFor(r, avoid) {
     [["over", i => rd(i).tricks[p.id] > rd(i).bids[p.id]], ["under", i => rd(i).tricks[p.id] < rd(i).bids[p.id]]].forEach(([w, cond]) => {
       const rr = rs.filter(cond); if (rr.length < 2) return;
       const k = rr.filter(low).length;
-      if (k === rr.length) found.push({ type: "o-" + w, who: p.id, text: `${nm(p)} has gone ${w} ${times(rr.length)}, and come last ${rr.length === 2 ? "both times" : "every time"}. ${w === "under" ? "Aim lower?" : "Aim higher?"}`, w: rr.length + 1 });
+      if (k === rr.length) found.push({ type: "o-" + w, who: p.id, text: `${nm(p)} has gone ${w} ${times(rr.length)}, and come last ${rr.length === 2 ? "both times" : "every time"}. ${w === "under" ? "Aim lower?" : "Aim higher?"}`, w: Math.min(6, rr.length + 1) });
       else if (rr.length >= 3 && k * 3 >= rr.length * 2) found.push({ type: "o-" + w, who: p.id, text: `When ${nm(p)} goes ${w}, they come last ${pc(k, rr.length)} of the time.`, w: rr.length * .6 });
     });
     // big guesses that come off
@@ -1600,7 +1603,7 @@ function factFor(r, avoid) {
     const hot = best1(S.players, recent), vals = S.players.map(recent).sort((a, b) => b - a);
     if (hot && recent(hot) >= 25 && recent(hot) - vals[1] >= 8) found.push({ type: "m-hot", who: hot.id, w: 3.5, text: `${nm(hot)} has scored ${recent(hot)} in the last three rounds, the most at the table. Momentum's with them.` });
     const cold = best1(S.players, p => -recent(p));
-    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: `${nm(cold)} has scored just ${recent(cold)} in the last three rounds. Cold spell.` });
+    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: recent(cold) ? `${nm(cold)} has scored just ${recent(cold)} in the last three rounds. Cold spell.` : `${nm(cold)} hasn't scored in the last three rounds. Cold spell.` });
   }
   if (r >= 3 && list.length > 1) {
     const a = list[0], b = list[1], now = total(a.id) - total(b.id), then = totalAt(a, r - 3) - totalAt(b, r - 3);
@@ -1674,6 +1677,7 @@ function factFor(r, avoid) {
   const last = avoid.map(whoOf);
   const rank = f => { const who = whoOf(f); let v = f.w;
     if (avoid.slice(-3).some(a => a.type === f.type)) v -= 100;
+    if (f.type === "lead") return v; // a change of lead is news, whoever was in the last fact
     if (who && who === last[last.length - 1]) v -= 6; else if (who && who === last[last.length - 2]) v -= 3;
     if (who && last.filter(x => x === who).length >= 2) v -= 2;
     return v; };
