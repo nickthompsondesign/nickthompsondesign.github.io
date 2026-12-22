@@ -1540,7 +1540,7 @@ function factFor(r, avoid) {
       S.players.forEach(p => { const rs = rounds(p); if (rs.length < 4) return;
         const over = rs.filter(i => rd(i).tricks[p.id] > rd(i).bids[p.id]).length, under = rs.filter(i => rd(i).tricks[p.id] < rd(i).bids[p.id]).length;
         [[over, "more"], [under, "fewer"]].forEach(([k, w]) => { if (k >= 3 && k * 2 >= rs.length && k > bestK) { bestP = p; bestK = k; way = w; } }); });
-      return bestP ? `${nm(bestP)} wins too ${way === "more" ? "many" : "few"} hands ${pc(bestK, rounds(bestP).length)} of the time. ${way === "more" ? "Guess higher!" : "Guess lower!"}` : null;
+      return bestP ? `${nm(bestP)} has gone ${way === "more" ? "over" : "under"} on ${pc(bestK, rounds(bestP).length)} of their guesses. ${way === "more" ? "Guess higher!" : "Guess lower!"}` : null;
     },
     () => { // what missed guesses have cost
       const cands = list.slice(1).map(p => ({ p, m: rounds(p).filter(i => !hit(p, i)).length, gap: top - total(p.id) })).filter(o => o.m * 10 > o.gap && o.m >= 2);
@@ -1768,8 +1768,8 @@ function gameFacts() {
   if (ch >= 3) F.push({ w: 3, t: `First place changed hands ${ch} times. Nobody was safe!` });
   // habits
   const over = p => rs(p).filter(r => rd(r).tricks[p.id] > rd(r).bids[p.id]).length, under = p => rs(p).filter(r => rd(r).tricks[p.id] < rd(r).bids[p.id]).length;
-  const ov = top1(over, 3); if (ov) F.push({ who: ov.id, w: 2.5, t: `Too many hands: ${nm(ov)} won more than they guessed ${over(ov)} times.` });
-  const un = top1(under, 3); if (un) F.push({ who: un.id, w: 2.5, t: `Too few hands: ${nm(un)} won fewer than they guessed ${under(un)} times.` });
+  const ov = top1(over, 3); if (ov) F.push({ who: ov.id, w: 2.5, t: `Most overs: ${nm(ov)} went over ${over(ov)} times.` });
+  const un = top1(under, 3); if (un) F.push({ who: un.id, w: 2.5, t: `Most unders: ${nm(un)} went under ${under(un)} times.` });
   const zeros = p => rs(p).filter(r => rd(r).bids[p.id] === 0 && hit(p, r)).length, z = top1(zeros, 3);
   if (z) F.push({ who: z.id, w: 2.8, t: `Zero hero: ${nm(z)} guessed zero and got it ${zeros(z)} times.` });
   const share = p => fin(p) > 0 ? rs(p).filter(r => hit(p, r)).length * 10 / fin(p) : 0, br = top1(share, .6);
