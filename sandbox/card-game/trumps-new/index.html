@@ -1426,6 +1426,7 @@ function tourPast() {
   return { name: esc(t.name), games, res, wins, roundPts, topFinal: Math.max(...games.flatMap(g => g.results.map(x => x.score))),
     topRound: Math.max(0, ...games.flatMap(g => g.results.flatMap(roundPts))) };
 }
+const ordinal = n => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]);
 const times = n => n === 1 ? "once" : n === 2 ? "twice" : n + " times";
 function roundFact(r) {
   if (S.startCards - 1 - r <= 0) return "";
@@ -1583,8 +1584,55 @@ function factFor(r, avoid) {
       return null;
     },
   ];
+  // momentum: the last three rounds
+  if (r >= 2) {
+    const recent = p => [r, r - 1, r - 2].reduce((t, i) => t + (roundDone(i) && rd(i).bids[p.id] != null ? pts(p, i) : 0), 0);
+    const hot = best1(S.players, recent), vals = S.players.map(recent).sort((a, b) => b - a);
+    if (hot && recent(hot) >= 25 && recent(hot) - vals[1] >= 8) found.push({ type: "m-hot", who: hot.id, w: 3.5, text: `${nm(hot)} has scored ${recent(hot)} in the last three rounds, the most at the table. Momentum's with them.` });
+    const cold = best1(S.players, p => -recent(p));
+    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: `${nm(cold)} has scored just ${recent(cold)} in the last three rounds. Cold spell.` });
+  }
+  if (r >= 3 && list.length > 1) {
+    const a = list[0], b = list[1], now = total(a.id) - total(b.id), then = totalAt(a, r - 3) - totalAt(b, r - 3);
+    if (now > 0 && then > 0 && now - then >= 12) found.push({ type: "m-gap", who: a.id, w: 4, text: `${nm(a)}'s lead over ${nm(b)} has grown from ${then} to ${now} in three rounds. Pulling away.` });
+    else if (now > 0 && then - now >= 12) found.push({ type: "m-gap", who: b.id, w: 4, text: `${nm(b)} has cut ${nm(a)}'s lead from ${then} to ${now} in three rounds. The chase is on.` });
+    const placeAt = (p, i) => new Set(S.players.map(q => totalAt(q, i)).filter(v => v > totalAt(p, i))).size + 1;
+    const moves = S.players.map(p => ({ p, from: placeAt(p, r - 3), to: placeAt(p, r) })), cnt = S.players.length;
+    const word = n => n === cnt && cnt > 2 ? "last" : ordinal(n);
+    const up = moves.filter(m => m.from - m.to >= 2).sort((x, y) => (y.from - y.to) - (x.from - x.to))[0];
+    if (up) found.push({ type: "m-move", who: up.p.id, w: 3.5, text: `${nm(up.p)} has climbed from ${word(up.from)} to ${word(up.to)} in three rounds.` });
+    const down = moves.filter(m => m.to - m.from >= 2 && m.from === 1)[0];
+    if (down) found.push({ type: "m-move", who: down.p.id, w: 3.5, text: `${nm(down.p)} has slipped from 1st to ${word(down.to)} in three rounds. Wobble?` });
+    // on course: everyone keeps scoring at their game average
+    if (left >= 2) {
+      const proj = p => total(p.id) + total(p.id) / (r + 1) * left, po = [...S.players].sort((x, y) => proj(y) - proj(x));
+      const m = Math.round(proj(po[0]) - proj(po[1]));
+      if (po[0].id !== list[0].id && total(po[0].id) < top) found.push({ type: "m-proj", who: po[0].id, w: 4, text: `At this pace, ${nm(po[0])} overtakes ${nm(list[0])} before the end.` });
+      else if (m >= 15) found.push({ type: "m-proj", who: po[0].id, w: 2.5, text: `At this pace, ${nm(po[0])} wins by about ${m}.` });
+    }
+  }
   // compared with past games in the tournament
   if (tp) {
+    // usual shape of a game, from past games with round data
+    S.players.forEach(p => {
+      const logs = tp.res(p).map(tp.roundPts).filter(l => l.length >= 6);
+      if (logs.length >= 2 && r < S.startCards * .6) {
+        const late = logs.filter(l => { const h = Math.floor(l.length / 2), a = l.slice(0, h).reduce((x, y) => x + y, 0), b = l.slice(h).reduce((x, y) => x + y, 0); return b > a * 1.3; }).length;
+        const early = logs.filter(l => { const h = Math.floor(l.length / 2), a = l.slice(0, h).reduce((x, y) => x + y, 0), b = l.slice(h).reduce((x, y) => x + y, 0); return a > b * 1.3; }).length;
+        if (late === logs.length && p.id !== list[0].id) found.push({ type: "t-shape", who: p.id, w: 3.5, text: `In ${tp.name}, ${nm(p)} usually finishes strong. Don't count them out.` });
+        else if (early === logs.length && p.id === list[0].id) found.push({ type: "t-shape", who: p.id, w: 3.5, text: `In ${tp.name}, ${nm(p)} usually starts fast, then fades. Hold on tight.` });
+      }
+      // pace against their usual total at this point
+      const cum = tp.res(p).map(tp.roundPts).filter(l => l.length > r).map(l => l.slice(0, r + 1).reduce((x, y) => x + y, 0));
+      if (cum.length >= 2 && r >= 2) { const d = Math.round(total(p.id) - cum.reduce((x, y) => x + y, 0) / cum.length);
+        if (Math.abs(d) >= 12) found.push({ type: "t-pace", who: p.id, w: 3.5, text: d > 0 ? `${nm(p)} is ${d} ahead of their usual pace in ${tp.name}.` : `${nm(p)} is ${-d} behind their usual pace in ${tp.name}.` }); }
+      // scores rising or falling game to game
+      const fs = tp.res(p).map(x => x.score);
+      if (fs.length >= 3) {
+        if (fs.every((v, i) => !i || v > fs[i - 1])) found.push({ type: "t-trend", who: p.id, w: 3, text: `${nm(p)}'s score has gone up every game in ${tp.name}. On the rise.` });
+        else if (fs.every((v, i) => !i || v < fs[i - 1])) found.push({ type: "t-trend", who: p.id, w: 3, text: `${nm(p)}'s score has dropped every game in ${tp.name}. Time to turn it around.` });
+      }
+    });
     const played = r + 1;
     S.players.forEach(p => {
       const past = tp.res(p); if (!past.length) return;
@@ -1719,6 +1767,9 @@ function gameFacts() {
   if (z) F.push({ who: z.id, w: 2.8, t: `Zero hero: ${nm(z)} guessed zero and got it ${zeros(z)} times.` });
   const share = p => fin(p) > 0 ? rs(p).filter(r => hit(p, r)).length * 10 / fin(p) : 0, br = top1(share, .6);
   if (br) F.push({ who: br.id, w: 2, t: `Brains over cards: ${Math.round(share(br) * 100)}% of ${nm(br)}'s points came from right guesses.` });
+  // strongest finish: the last three rounds
+  if (n >= 6) { const fin3 = p => lines.find(l => l.p.id === p.id).pts[n] - lines.find(l => l.p.id === p.id).pts[n - 3], sf = top1(fin3, 20);
+    if (sf) F.push({ who: sf.id, w: 3, t: `Strongest finish: ${nm(sf)}, ${fin3(sf)} points in the last three rounds.` }); }
   // the tournament so far
   const tp = tourPast();
   if (tp) {
