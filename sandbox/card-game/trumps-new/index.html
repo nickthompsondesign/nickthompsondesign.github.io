@@ -1464,9 +1464,16 @@ function factFor(r, avoid) {
   }
   // 2. a new leader
   const now = leaderAt(r), before = r > 0 ? leaderAt(r - 1) : null;
+  let swap = null;
   if (now && before && now.id !== before.id) {
-    let ledBefore = false; for (let i = 0; i < r; i++) if (leaderAt(i)?.id === now.id) ledBefore = true;
-    return { type: "lead", text: ledBefore ? `${nm(now)} is back in the lead. Normal service resumed.` : `${nm(now)} takes the lead for the first time. Enjoy it while it lasts.` };
+    const led = p => { let k = 0; for (let i = 0; i < r; i++) if (leaderAt(i)?.id === p.id) k++; return k; };
+    let changes = 0; for (let i = 1; i <= r; i++) { const a = leaderAt(i - 1), b = leaderAt(i); if (a && b && a.id !== b.id) changes++; }
+    const others = S.players.filter(p => p.id !== now.id).map(led);
+    if (avoid.slice(-3).some(f => f.type === "lead")) // the lead keeps swapping: say that once, rather than the same line again
+      swap = { type: "lead-swap", w: 6, text: `${nm(now)} and ${nm(before)} keep swapping the lead. That's ${changes} changes so far.` };
+    else if (!led(now)) return { type: "lead", text: `${nm(now)} takes the lead for the first time. Enjoy it while it lasts.` };
+    else if (led(now) > Math.max(...others)) return { type: "lead", text: `${nm(now)} is back in the lead. Normal service resumed.` };
+    else return { type: "lead", text: changes >= 2 ? `${nm(now)} takes the lead back from ${nm(before)}. That's ${changes} changes of lead.` : `${nm(now)} takes the lead back from ${nm(before)}.` };
   }
   // 3. a record round
   const prevBest = Math.max(0, ...S.rounds.slice(0, r).flatMap((y, i) => roundDone(i) ? S.players.map(q => pts(q, i)) : []));
@@ -1657,6 +1664,7 @@ function factFor(r, avoid) {
     const sharp = best1(S.players, acc);
     if (sharp && acc(sharp) > 0 && tp.games.some(g => g.results.some(x => x.log))) found.push({ type: "t-acc", who: sharp.id, w: 3, text: `${nm(sharp)} is the sharpest guesser in ${tp.name}, right ${pc(acc(sharp), 1)} of the time.` });
   }
+  if (swap) found.push(swap);
   // how interesting each other kind of fact is, on the same scale as the patterns
   const FW = [3, 2.5, 2, 2, 3, 4, 2.5, 2, .6, 1];
   facts.forEach((fn, j) => { const text = fn(); if (text) found.push({ type: "f" + j, text, w: FW[j] }); });
