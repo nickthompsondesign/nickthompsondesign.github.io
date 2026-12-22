@@ -1521,14 +1521,6 @@ function factFor(r, avoid) {
       else return;
       found.push({ type: "p-" + sp.k, who: p.id, text, w: d * Math.min(hi.n, lo.n) + 1 });
     });
-    // going over or under, and how the round turned out
-    const low = i => { const v = S.players.filter(q => rd(i).bids[q.id] != null).map(q => pts(q, i)); return pts(p, i) === Math.min(...v); };
-    [["over", i => rd(i).tricks[p.id] > rd(i).bids[p.id]], ["under", i => rd(i).tricks[p.id] < rd(i).bids[p.id]]].forEach(([w, cond]) => {
-      const rr = rs.filter(cond); if (rr.length < 2) return;
-      const k = rr.filter(low).length;
-      if (k === rr.length) found.push({ type: "o-" + w, who: p.id, text: `${nm(p)} has gone ${w} ${times(rr.length)}, and come last ${rr.length === 2 ? "both times" : "every time"}. ${w === "under" ? "Aim lower?" : "Aim higher?"}`, w: Math.min(6, rr.length + 1) });
-      else if (rr.length >= 3 && k * 3 >= rr.length * 2) found.push({ type: "o-" + w, who: p.id, text: `When ${nm(p)} goes ${w}, they come last ${pc(k, rr.length)} of the time.`, w: rr.length * .6 });
-    });
     // big guesses that come off
     const big = rs.filter(i => rd(i).bids[p.id] >= 3);
     if (big.length >= 2) { const k = big.filter(i => hit(p, i)).length;
