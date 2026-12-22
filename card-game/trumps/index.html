@@ -1199,7 +1199,9 @@ function tourStandings(t) {
 function recordTournament() {
   if (!S.tournamentId || S.recorded) return;
   const tours = loadTours(), t = tours.find(x => x.id === S.tournamentId); if (!t) return;
-  t.games.push({ date: Date.now(), rounds: S.startCards, results: S.players.map(p => ({ id: p.id, name: p.name, score: total(p.id) })) });
+  const played = Array.from({ length: S.startCards }, (_, r) => r).filter(roundDone);
+  t.games.push({ date: Date.now(), rounds: S.startCards, results: S.players.map(p => ({ id: p.id, name: p.name, score: total(p.id),
+    log: played.filter(r => rd(r).bids[p.id] != null).map(r => [rd(r).bids[p.id], rd(r).tricks[p.id]]) })) });
   S.players.forEach(p => { const tp = t.players.find(x => x.id === p.id); if (tp) tp.name = p.name; });
   saveTours(tours); S.recorded = true; save();
 }
@@ -1414,6 +1416,18 @@ function fitFunFact() {
 // One fun fact for the round: news first (someone out of the running, a new leader, a record round),
 // then the app moves through facts about how people are playing, so each round tells you something new.
 const pc = (a, b) => Math.round(a / b * 100) + "%";
+// Past games in this game's tournament (not counting this one), for facts that compare against them.
+function tourPast() {
+  const t = S.tournamentId && tourById(S.tournamentId); if (!t) return null;
+  const games = S.recorded ? t.games.slice(0, -1) : t.games.slice();
+  if (!games.length) return null;
+  const key = p => String(p.name).trim().toLowerCase();
+  const res = p => games.map(g => g.results.find(x => key(x) === key(p))).filter(Boolean);
+  const wins = p => games.filter(g => { const top = Math.max(...g.results.map(x => x.score)), me = g.results.find(x => key(x) === key(p)); return me && me.score === top; }).length;
+  const roundPts = x => (x.log || []).map(([b, tr]) => score(b, tr) || 0);
+  return { name: esc(t.name), games, res, wins, roundPts, topFinal: Math.max(...games.flatMap(g => g.results.map(x => x.score))),
+    topRound: Math.max(0, ...games.flatMap(g => g.results.flatMap(roundPts))) };
+}
 const times = n => n === 1 ? "once" : n === 2 ? "twice" : n + " times";
 function roundFact(r) {
   if (S.startCards - 1 - r <= 0) return "";
@@ -1455,7 +1469,10 @@ function factFor(r, avoid) {
   // 3. a record round
   const prevBest = Math.max(0, ...S.rounds.slice(0, r).flatMap((y, i) => roundDone(i) ? S.players.map(q => pts(q, i)) : []));
   const star = best1(S.players, p => pts(p, r));
-  if (star && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round yet. Showing off.` };
+  const tp = tourPast();
+  if (star && tp && pts(star, r) >= 12 && pts(star, r) > prevBest && pts(star, r) > tp.topRound && tp.games.some(g => g.results.some(x => x.log)))
+    return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round ever in ${tp.name}. Showing off.` };
+  if (star && r >= 3 && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round of the game. Showing off.` };
 
   // 4. patterns: for each player, how their guessing compares between two situations, and what going over
   // or under has led to. The strongest pattern not used in the last three rounds wins.
@@ -1568,6 +1585,29 @@ function factFor(r, avoid) {
       return null;
     },
   ];
+  // compared with past games in the tournament
+  if (tp) {
+    const played = r + 1;
+    S.players.forEach(p => {
+      const past = tp.res(p); if (!past.length) return;
+      const best = Math.max(...past.map(x => x.score)), worst = Math.min(...past.map(x => x.score));
+      const proj = total(p.id) / played * S.startCards, mine = past.flatMap(tp.roundPts);
+      if (mine.length && pts(p, r) >= 12 && pts(p, r) > Math.max(...mine)) found.push({ type: "t-round", who: p.id, w: 4.5, text: `${nm(p)}'s +${pts(p, r)} is their best round ever in ${tp.name}.` });
+      if (played >= 4 && proj > best * 1.05) found.push({ type: "t-best", who: p.id, w: 4, text: `${nm(p)} is on course for their best game ever in ${tp.name}.` });
+      if (played >= 4 && past.length >= 2 && proj < worst * .95) found.push({ type: "t-worst", who: p.id, w: 3.5, text: `${nm(p)} is heading for their lowest score in ${tp.name}. Rally time.` });
+    });
+    const lead = leaderAt(r);
+    if (lead && tp.games.length >= 2 && tp.res(lead).length >= 2) {
+      const w = tp.wins(lead);
+      if (w === 0) found.push({ type: "t-wins", who: lead.id, w: 4.5, text: `${nm(lead)} has never won a game in ${tp.name}. Could this be the one?` });
+      else if (S.players.every(q => q === lead || tp.wins(q) < w)) found.push({ type: "t-wins", who: lead.id, w: 3, text: `${nm(lead)} has won ${w} of ${tp.games.length} games in ${tp.name}, and leads this one too.` });
+    }
+    // sharpest guesser across the tournament, this game included
+    const acc = p => { const lg = tp.res(p).flatMap(x => x.log || []), cur = rounds(p).map(i => [rd(i).bids[p.id], rd(i).tricks[p.id]]), all = lg.concat(cur);
+      return all.length >= 8 ? all.filter(([b, t]) => b === t).length / all.length : -1; };
+    const sharp = best1(S.players, acc);
+    if (sharp && acc(sharp) > 0 && tp.games.some(g => g.results.some(x => x.log))) found.push({ type: "t-acc", who: sharp.id, w: 3, text: `${nm(sharp)} is the sharpest guesser in ${tp.name}, right ${pc(acc(sharp), 1)} of the time.` });
+  }
   // how interesting each other kind of fact is, on the same scale as the patterns
   const FW = [3, 2.5, 2, 2, 3, 4, 2.5, 2, .6, 1];
   facts.forEach((fn, j) => { const text = fn(); if (text) found.push({ type: "f" + j, text, w: FW[j] }); });
@@ -1681,6 +1721,15 @@ function gameFacts() {
   if (z) F.push({ who: z.id, w: 2.8, t: `Zero hero: ${nm(z)} guessed zero and got it ${zeros(z)} times.` });
   const share = p => fin(p) > 0 ? rs(p).filter(r => hit(p, r)).length * 10 / fin(p) : 0, br = top1(share, .6);
   if (br) F.push({ who: br.id, w: 2, t: `Brains over cards: ${Math.round(share(br) * 100)}% of ${nm(br)}'s points came from right guesses.` });
+  // the tournament so far
+  const tp = tourPast();
+  if (tp) {
+    const tw = order.filter(p => fin(p) === fin(win));
+    if (fin(win) > tp.topFinal) F.push({ who: win.id, w: 6, t: `${nm(win)}'s ${fin(win)} is the highest score ever in ${tp.name}.` });
+    if (tw.length === 1) { const w = tp.wins(win) + 1;
+      F.push({ who: win.id, w: w === 1 ? 5 : 3.5, t: w === 1 ? `${nm(win)}'s first win in ${tp.name}. About time.` : `That's ${nm(win)}'s ${w}${["th", "st", "nd", "rd"][(w % 100 > 10 && w % 100 < 14) || w % 10 > 3 ? 0 : w % 10]} win in ${tp.name}.` }); }
+    ps.forEach(p => { const past = tp.res(p); if (past.length >= 2 && fin(p) < Math.min(...past.map(x => x.score))) F.push({ who: p.id, w: 3, t: `${nm(p)}'s lowest score yet in ${tp.name}. Next time.` }); });
+  }
   // best five, no more than two about one player
   const out = [], seen = {};
   F.sort((a, b) => b.w - a.w).forEach(f => { if (out.length >= 5) return; if (f.who && (seen[f.who] || 0) >= 2) return; seen[f.who] = (seen[f.who] || 0) + 1; out.push(f.t); });
