@@ -384,7 +384,7 @@
   .setup .chips { display: grid; grid-template-columns: repeat(var(--lc, 1), 1fr); gap: 8px; }
   .setup .chip { min-height: 60px; font-size: 19px; font-weight: 600; border-radius: 16px; }
   .setup .seg button { min-height: 52px; font-size: 16px; }
-  .setup .check { font-size: 17px; align-items: center; min-height: 48px; margin-top: 0; }
+  .setup .check { font-size: 17px; align-items: center; min-height: 44px; margin-top: 0; }
   .setup .check input { width: 24px; height: 24px; margin-top: 0; }
   .setup .panel h2 { font-size: 18px; }
   .setup.crowd .name-row { min-height: 44px; } .setup.crowd .name-row input.seat-name { padding: 8px 12px; font-size: 17px; }
@@ -397,7 +397,7 @@
   .setup .panel.fill .seating { flex: 1; display: flex; flex-direction: column; }
   .setup .panel.fill .chips { flex: 1; grid-auto-rows: minmax(60px, 1fr); }
   .setup .panel.fill.stepper-panel { justify-content: center; }
-  .setup .stepper-panel .sval { font-size: 96px; } .setup .stepper-panel .sbtn { width: 72px; height: 72px; }
+  .setup .stepper-panel .sval { font-size: 72px; } .setup .stepper-panel .sbtn { width: 60px; height: 60px; }
   .round-intro { position: fixed; inset: 0; z-index: 60; max-width: 520px; margin: 0 auto; pointer-events: auto; color: var(--on-band); }
   .round-intro .ri-fill { position: absolute; inset: 0; background: var(--ri-bg); }
   .round-intro .ri-edge { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 0 0 26px 26px; box-shadow: 0 2px 0 0 var(--paper); pointer-events: none; }
@@ -669,9 +669,10 @@ const ICON = {
 
 /* ---------- State ---------- */
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function trumpOrder(len, random) {
-  const out = [];
-  while (out.length < len) out.push(...(random ? shuffle([0, 1, 2, 3, 4]) : [0, 1, 2, 3, 4]));
+// Suits 0-3 are the four suits, 4 is No trump, which can be left out in Game options.
+function trumpOrder(len, random, nt = !(typeof S !== "undefined" && S && S.noTrump === false)) {
+  const out = [], pool = nt ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
+  while (out.length < len) out.push(...(random ? shuffle(pool.slice()) : pool));
   return out.slice(0, len);
 }
 function maxCards(count) { return Math.max(1, Math.min(13, Math.floor(52 / count))); }
@@ -1270,8 +1271,8 @@ function viewSetup() {
     </section>
     <section class="panel"><h2>Order of rounds</h2>
       <div class="seg" role="group" aria-label="Order of rounds">
-        <button data-a="countup" data-v="0" aria-pressed="${!S.countUp}">${S.startCards} cards down to 1</button>
-        <button data-a="countup" data-v="1" aria-pressed="${!!S.countUp}">1 card up to ${S.startCards}</button></div>
+        <button data-a="countup" data-v="0" aria-pressed="${!S.countUp}">${S.startCards} down to 1</button>
+        <button data-a="countup" data-v="1" aria-pressed="${!!S.countUp}">1 up to ${S.startCards}</button></div>
     </section>
     <section class="panel"><h2>Trump suits</h2>
       ${S.editing ? `<div class="seg" role="group" aria-label="Trump suits">
@@ -1280,6 +1281,8 @@ function viewSetup() {
           <button data-a="trumpmode" data-v="standard" aria-pressed="${ui.trumpMode === "standard"}">In order</button></div>
         ${ui.trumpMode && ui.trumpMode !== "keep" ? `<div class="heads-up" role="note" style="margin:12px 0 0">This changes the trump suit for ${S.returnPhase === "bid" ? "this round and" : ""} every round after it.</div>` : ""}`
       : `<label class="check" style="margin-top:0"><input type="checkbox" data-a="randtrump" ${S.randomTrumps ? "checked" : ""} /><span>Shuffle the trump order</span></label>`}
+      <label class="check"><input type="checkbox" data-a="notrump" ${S.noTrump !== false ? "checked" : ""} /><span>Include No trump rounds</span></label>
+      ${S.editing && ui.ntChanged ? `<p class="hint" style="margin:4px 0 0">This applies to the rounds still to come.</p>` : ""}
     </section>`;
   const nextBtn = step === 0 && !S.tourPage ? `<button class="btn btn-primary" style="visibility:hidden" tabindex="-1" aria-hidden="true">Next</button>`
     : step < 4 ? `<button class="btn btn-primary" data-a="setupnext" ${setupBlocked(step) ? "disabled" : ""}>Next</button>`
@@ -2220,6 +2223,7 @@ const A = {
   },
   cards(el) { S.startCards = Math.max(S.editing ? S.round + 1 : 1, Math.min(maxCards(n()), S.startCards + +el.dataset.d)); render(); },
   randtrump(el) { S.randomTrumps = el.checked; save(); },
+  notrump(el) { S.noTrump = el.checked; ui.ntChanged = true; render(); },
   countup(el) { S.countUp = el.dataset.v === "1"; render(); },
   tosetup() { ui.note = ""; S.phase = "setup"; S.setupStep = 0; S.tourPage = !!S.tour; render(); scrollTo(0, 0); },
   setupnext() { if (setupBlocked(S.setupStep || 0)) return; S.setupStep = Math.min(4, (S.setupStep || 0) + 1); ui.pick = ""; render(); scrollTo(0, 0); },
@@ -2255,8 +2259,9 @@ const A = {
     const from = S.returnPhase === "bid" ? S.round : S.round + 1;
     if (S.trumps.length < S.startCards) S.trumps = S.trumps.concat(trumpOrder(S.startCards - S.trumps.length, S.randomTrumps));
     S.trumps.length = S.startCards;
-    if (ui.trumpMode === "shuffle" || ui.trumpMode === "standard") {
-      S.randomTrumps = ui.trumpMode === "shuffle";
+    if (ui.trumpMode === "shuffle" || ui.trumpMode === "standard" || ui.ntChanged) {
+      if (ui.trumpMode === "shuffle" || ui.trumpMode === "standard") S.randomTrumps = ui.trumpMode === "shuffle";
+      ui.ntChanged = false;
       S.trumps = S.trumps.slice(0, from).concat(trumpOrder(Math.max(0, S.startCards - from), S.randomTrumps));
     }
     const lineup = [...ui.editSnap.players.map(p => p.id)].sort().join() !== [...S.players.map(p => p.id)].sort().join();
@@ -2454,7 +2459,7 @@ app.addEventListener("keydown", e => {
     else { closeSuggest(); const ins = [...app.querySelectorAll('input[data-a="name"]')], i = ins.indexOf(e.target); if (ins[i + 1]) ins[i + 1].focus(); else e.target.blur(); }
   }
 });
-app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "randtrump") A[a](e.target); if (a === "showguesses") { S.showGuesses = e.target.checked; render(); } });
+app.addEventListener("change", e => { const a = e.target.dataset.a; if (a === "randtrump" || a === "notrump") A[a](e.target); if (a === "showguesses") { S.showGuesses = e.target.checked; render(); } });
 
 render();
 lockOn();
