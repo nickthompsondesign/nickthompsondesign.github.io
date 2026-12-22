@@ -1470,12 +1470,12 @@ function factFor(r, avoid) {
     let changes = 0; for (let i = 1; i <= r; i++) { const a = leaderAt(i - 1), b = leaderAt(i); if (a && b && a.id !== b.id) changes++; }
     const others = S.players.filter(p => p.id !== now.id).map(led);
     if (avoid.slice(-3).some(f => f.type === "lead")) // the lead keeps swapping: say that once, rather than the same line again
-      swap = { type: "lead-swap", who: now.id, w: 6, text: `${nm(now)} and ${nm(before)} keep swapping the lead. That's ${changes} changes so far.` };
+      swap = { type: "lead-swap", who: now.id, w: 6, text: `${nm(now)} and ${nm(before)} keep swapping first place. ${changes} swaps so far!` };
     // a change of lead competes with the other facts, and always says something you can't see on the screen
-    else if (!led(now)) swap = { type: "lead", who: now.id, w: 7, text: `${nm(now)} leads for the first time, after ${plural(r, "round")} of chasing.` };
+    else if (!led(now)) swap = { type: "lead", who: now.id, w: 7, text: `${nm(now)} is in first place for the first time this game!` };
     else { // how many times this player has taken the lead from that one
       let k = 0; for (let i = 1; i <= r; i++) if (leaderAt(i - 1)?.id === before.id && leaderAt(i)?.id === now.id) k++;
-      swap = { type: "lead", who: now.id, w: k >= 2 ? 7.5 : 6.5, text: k >= 2 ? `That's the ${ordinal(k)} time ${nm(now)} has snuck past ${nm(before)} into the lead.` : `${nm(now)} snatches the lead back from ${nm(before)}.` };
+      swap = { type: "lead", who: now.id, w: k >= 2 ? 7.5 : 6.5, text: k >= 2 ? `${nm(now)} overtakes ${nm(before)} for first place again. That's ${times(k)} now!` : `${nm(now)} takes first place back from ${nm(before)}.` };
     }
   }
   // 3. a record round
@@ -1483,19 +1483,19 @@ function factFor(r, avoid) {
   const star = best1(S.players, p => pts(p, r));
   const tp = tourPast();
   if (star && tp && pts(star, r) >= 12 && pts(star, r) > prevBest && pts(star, r) > tp.topRound && tp.games.some(g => g.results.some(x => x.log)))
-    return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round ever in ${tp.name}. Showing off.` };
-  if (star && r >= 3 && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round of the game. Showing off.` };
+    return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round ever in ${tp.name}. Show-off!` };
+  if (star && r >= 3 && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round of the game. Show-off!` };
 
   // 4. patterns: for each player, how their guessing compares between two situations, and what going over
   // or under has led to. The strongest pattern not used in the last three rounds wins.
   const T = Math.max(2, Math.round(S.startCards / 2));
   const prevPlayed = (p, i) => { for (let j = i - 1; j >= 0; j--) if (roundDone(j) && rd(j).bids[p.id] != null) return j; return null; };
   const splits = [
-    { k: "seat", a: ["", " when going first"], b: ["", " when going last"], f: (p, i) => { const o = orderFor(i).filter(q => rd(i).bids[q.id] != null); return o[0]?.id === p.id ? "a" : o[o.length - 1]?.id === p.id ? "b" : null; } },
-    { k: "size", a: ["under 2 ", ""], b: ["of 2 or more ", ""], f: (p, i) => rd(i).bids[p.id] <= 1 ? "a" : "b" },
-    { k: "nt", a: ["", " with no trumps"], b: ["", " with trumps"], f: (p, i) => suitFor(i).k === "nt" ? "a" : "b" },
-    { k: "colour", a: ["", " with red trumps"], b: ["", " with black trumps"], f: (p, i) => { const k = suitFor(i).k; return k === "nt" ? null : k === "hearts" || k === "diamonds" ? "a" : "b"; } },
-    { k: "cards", a: ["", " in short rounds"], b: ["", " in long rounds"], f: (p, i) => cardsFor(i) <= T ? "a" : "b" },
+    { k: "seat", a: ["", " when guessing first"], b: ["", " when guessing last"], f: (p, i) => { const o = orderFor(i).filter(q => rd(i).bids[q.id] != null); return o[0]?.id === p.id ? "a" : o[o.length - 1]?.id === p.id ? "b" : null; } },
+    { k: "size", a: ["of 0 or 1 ", ""], b: ["of 2 or more ", ""], f: (p, i) => rd(i).bids[p.id] <= 1 ? "a" : "b" },
+    { k: "nt", a: ["", " in a No trump round"], b: ["", " when there are trumps"], f: (p, i) => suitFor(i).k === "nt" ? "a" : "b" },
+    { k: "colour", a: ["", " when hearts or diamonds are trumps"], b: ["", " when clubs or spades are trumps"], f: (p, i) => { const k = suitFor(i).k; return k === "nt" ? null : k === "hearts" || k === "diamonds" ? "a" : "b"; } },
+    { k: "cards", a: ["", ` in rounds of ${T} cards or fewer`], b: ["", ` in rounds of more than ${T} cards`], f: (p, i) => cardsFor(i) <= T ? "a" : "b" },
     { k: "after", a: ["", " after a right guess"], b: ["", " after a miss"], f: (p, i) => { const j = prevPlayed(p, i); return j == null ? null : hit(p, j) ? "a" : "b"; } },
   ];
   const found = [];
@@ -1512,11 +1512,11 @@ function factFor(r, avoid) {
       let text;
       if (sp.k === "after") {
         const X = nm(p), aR = hi.x === "a";
-        if (lo.h === 0) text = aR ? `${X} hasn't got one right straight after a miss yet. Misses come in pairs.` : `${X} has missed every time straight after getting one right.`;
-        else if (hi.h === hi.n) text = aR ? `Every time ${X} gets one right, they get the next one right too. On a roll.` : `Every time ${X} misses, they get the next one right. Never down for long.`;
+        if (lo.h === 0) text = aR ? `After a miss, ${X} always misses the next one too.` : `After a right guess, ${X} always misses the next one.`;
+        else if (hi.h === hi.n) text = aR ? `When ${X} guesses right, they get the next one right too. Every time!` : `Every time ${X} misses, they get the next one right. Never down for long!`;
         else return;
       } else
-      if (lo.h === 0) text = `${nm(p)} hasn't got a guess ${cb[0]}right${cb[1]} yet. Maybe try something else.`;
+      if (lo.h === 0) text = `${nm(p)} hasn't got a single guess ${cb[0]}right${cb[1]}.`;
       else if (hi.h === hi.n) text = `${nm(p)} has got every guess ${ca[0]}right${ca[1]}. Lucky charm?`;
       else return;
       found.push({ type: "p-" + sp.k, who: p.id, text, w: d * Math.min(hi.n, lo.n) + 1 });
@@ -1533,39 +1533,39 @@ function factFor(r, avoid) {
       const ps = S.players.filter(p => rounds(p).length >= 3); if (ps.length < 2) return null;
       const rate = p => rounds(p).filter(i => hit(p, i)).length / rounds(p).length, p = best1(ps, rate); if (!p) return null;
       const n = rounds(p).length, h = rounds(p).filter(i => hit(p, i)).length;
-      return h === n ? `${nm(p)} has got every guess right so far. Suspicious.` : `${nm(p)} gets ${pc(h, n)} of guesses right, the best at the table.`;
+      return h === n ? `${nm(p)} has got every guess right so far. Suspicious.` : `${nm(p)} guesses right ${pc(h, n)} of the time. Best at the table.`;
     },
     () => { // over or under-guessing habit
       let bestP = null, bestK = 0, way = "";
       S.players.forEach(p => { const rs = rounds(p); if (rs.length < 4) return;
         const over = rs.filter(i => rd(i).tricks[p.id] > rd(i).bids[p.id]).length, under = rs.filter(i => rd(i).tricks[p.id] < rd(i).bids[p.id]).length;
         [[over, "more"], [under, "fewer"]].forEach(([k, w]) => { if (k >= 3 && k * 2 >= rs.length && k > bestK) { bestP = p; bestK = k; way = w; } }); });
-      return bestP ? `${nm(bestP)} has gone ${way === "more" ? "over" : "under"} in ${pc(bestK, rounds(bestP).length)} of rounds. ${way === "more" ? "Can't stop winning hands." : "Guessing with their heart."}` : null;
+      return bestP ? `${nm(bestP)} wins too ${way === "more" ? "many" : "few"} hands ${pc(bestK, rounds(bestP).length)} of the time. ${way === "more" ? "Guess higher!" : "Guess lower!"}` : null;
     },
     () => { // what missed guesses have cost
       const cands = list.slice(1).map(p => ({ p, m: rounds(p).filter(i => !hit(p, i)).length, gap: top - total(p.id) })).filter(o => o.m * 10 > o.gap && o.m >= 2);
       if (!cands.length) return null; const o = cands.sort((a, b) => b.m - a.m)[0];
-      return `Misses have cost ${nm(o.p)} ${o.m * 10} points. They're only ${o.gap} behind.`;
+      return `${nm(o.p)} is ${o.gap} points off first. Their misses have cost them ${o.m * 10}. So close!`;
     },
     () => { // where the points come from
       const ps = S.players.filter(p => rounds(p).length >= 3 && total(p.id) > 0); if (ps.length < 2) return null;
       const share = p => rounds(p).filter(i => hit(p, i)).length * 10 / total(p.id), p = best1(ps, share);
-      return p && share(p) >= .5 ? `${Math.round(share(p) * 100)}% of ${nm(p)}'s points come from guessing right. Brains over cards.` : null;
+      return p && share(p) >= .5 ? `${Math.round(share(p) * 100)}% of ${nm(p)}'s points are bonuses for guessing right. Brains over cards.` : null;
     },
     () => { // this trump suit
       const st = suitFor(r), same = []; for (let i = 0; i <= r; i++) if (roundDone(i) && suitFor(i).k === st.k) same.push(i);
       if (same.length < 2) return null; const label = st.k === "nt" ? "No trump" : st.n.toLowerCase();
       const ps = S.players.filter(p => same.every(i => rd(i).bids[p.id] != null && hit(p, i)));
-      if (ps.length === 1) return `${nm(ps[0])} has got every ${label} round right. Favourite suit?`;
+      if (ps.length === 1) return `${nm(ps[0])} has got every ${label} round right. ${label === "No trump" ? "No trump specialist." : "Favourite suit?"}`;
       const p = best1(S.players, q => same.reduce((t, i) => t + pts(q, i), 0));
-      return p ? `${nm(p)} scores the most ${label === "No trump" ? "with no trumps" : "when " + label + " are trumps"}.` : null;
+      return p ? `${nm(p)} scores more than anyone ${label === "No trump" ? "in No trump rounds" : "when " + label + " are trumps"}.` : null;
     },
     () => { // recent form
       if (r < 2 || list.length < 2 || !leaderAt(r)) return null;
       const form = p => [r, r - 1, r - 2].reduce((t, i) => t + pts(p, i), 0) / 3;
       const lead = list[0], chaser = list.slice(1).filter(p => form(p) > form(lead)).sort((a, b) => form(b) - form(a))[0]; if (!chaser) return null;
       const k = Math.ceil((top - total(chaser.id) + .5) / (form(chaser) - form(lead)));
-      return k <= left ? `On recent form, ${nm(chaser)} will catch ${nm(lead)} in about ${plural(k, "round")}. Watch your back, ${nm(lead)}.` : null;
+      return k <= left ? `At this rate, ${nm(chaser)} catches ${nm(lead)} in about ${plural(k, "round")}. Watch out, ${nm(lead)}!` : null;
     },
     () => { // zero guesses
       const p = best1(S.players, q => rounds(q).filter(i => rd(i).bids[q.id] === 0).length); if (!p) return null;
@@ -1575,17 +1575,17 @@ function factFor(r, avoid) {
     },
     () => { // changes of lead
       let k = 0; for (let i = 1; i <= r; i++) { const a = leaderAt(i - 1), b = leaderAt(i); if (a && b && a.id !== b.id) k++; }
-      return k >= 2 ? `The lead has changed hands ${times(k)}. Nobody's safe.` : null;
+      return k >= 2 ? `First place has changed hands ${times(k)}. Nobody's safe!` : null;
     },
     () => { // last place: still in it?
       const last = list[list.length - 1], gap = top - total(last.id); if (list.length < 2 || gap <= 0 || gap > maxFrom(r + 1)) return null;
       const k = Math.ceil(gap / 10);
-      return k <= left ? `${nm(last)} is ${gap} behind. ${k} right guess${k === 1 ? "" : "es"} could close it. Don't give up.` : null;
+      return k <= left ? `${nm(last)} is ${gap} points off first. ${k} right guess${k === 1 ? "" : "es"} could close the gap. Don't give up!` : null;
     },
     () => { // the table's guesses this round
       const B = S.players.reduce((t, p) => t + (rd(r).bids[p.id] ?? 0), 0);
-      if (B > c) return `The guesses added up to ${B} with only ${c} hands. Someone was being optimistic.`;
-      if (B < c) return `The guesses added up to ${B} with ${c} hands. Far too modest, everyone.`;
+      if (B > c) return `Everyone's guesses added up to ${B}, but there were only ${c} hands. Someone had to miss!`;
+      if (B < c) return `Everyone's guesses added up to ${B}, with ${c} hands to win. Too modest!`;
       return null;
     },
   ];
@@ -1593,21 +1593,21 @@ function factFor(r, avoid) {
   if (r >= 2) {
     const recent = p => [r, r - 1, r - 2].reduce((t, i) => t + (roundDone(i) && rd(i).bids[p.id] != null ? pts(p, i) : 0), 0);
     const hot = best1(S.players, recent), vals = S.players.map(recent).sort((a, b) => b - a);
-    if (hot && recent(hot) >= 25 && recent(hot) - vals[1] >= 8) found.push({ type: "m-hot", who: hot.id, w: 3.5, text: `${nm(hot)} has scored ${recent(hot)} in the last three rounds, the most at the table. Momentum's with them.` });
+    if (hot && recent(hot) >= 25 && recent(hot) - vals[1] >= 8) found.push({ type: "m-hot", who: hot.id, w: 3.5, text: `${nm(hot)} has scored ${recent(hot)} in the last 3 rounds, more than anyone. On fire!` });
     const cold = best1(S.players, p => -recent(p));
-    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: recent(cold) ? `${nm(cold)} has scored just ${recent(cold)} in the last three rounds. Cold spell.` : `${nm(cold)} hasn't scored in the last three rounds. Cold spell.` });
+    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: recent(cold) ? `${nm(cold)} has scored just ${recent(cold)} in the last 3 rounds. Cold spell.` : `${nm(cold)} hasn't scored in the last 3 rounds. Cold spell.` });
   }
   if (r >= 3 && list.length > 1) {
     const a = list[0], b = list[1], now = total(a.id) - total(b.id), then = totalAt(a, r - 3) - totalAt(b, r - 3);
-    if (now > 0 && then > 0 && now - then >= 12) found.push({ type: "m-gap", who: a.id, w: 4, text: `${nm(a)}'s lead over ${nm(b)} has grown from ${then} to ${now} in three rounds. Pulling away.` });
-    else if (now > 0 && then - now >= 12) found.push({ type: "m-gap", who: b.id, w: 4, text: `${nm(b)} has cut ${nm(a)}'s lead from ${then} to ${now} in three rounds. The chase is on.` });
+    if (now > 0 && then > 0 && now - then >= 12) found.push({ type: "m-gap", who: a.id, w: 4, text: `3 rounds ago ${nm(a)} was ${then} ahead of ${nm(b)}. Now it's ${now}. Pulling away!` });
+    else if (now > 0 && then - now >= 12) found.push({ type: "m-gap", who: b.id, w: 4, text: `3 rounds ago ${nm(b)} was ${then} behind ${nm(a)}. Now it's just ${now}. The chase is on!` });
     const placeAt = (p, i) => new Set(S.players.map(q => totalAt(q, i)).filter(v => v > totalAt(p, i))).size + 1;
     const moves = S.players.map(p => ({ p, from: placeAt(p, r - 3), to: placeAt(p, r) })), cnt = S.players.length;
     const word = n => n === cnt && cnt > 2 ? "last" : ordinal(n);
     const up = moves.filter(m => m.from - m.to >= 2).sort((x, y) => (y.from - y.to) - (x.from - x.to))[0];
-    if (up) found.push({ type: "m-move", who: up.p.id, w: 3.5, text: `${nm(up.p)} has climbed from ${word(up.from)} to ${word(up.to)} in three rounds.` });
+    if (up) found.push({ type: "m-move", who: up.p.id, w: 3.5, text: `${nm(up.p)} has climbed from ${word(up.from)} to ${word(up.to)} in 3 rounds.` });
     const down = moves.filter(m => m.to - m.from >= 2 && m.from === 1)[0];
-    if (down) found.push({ type: "m-move", who: down.p.id, w: 3.5, text: `${nm(down.p)} has slipped from 1st to ${word(down.to)} in three rounds. Wobble?` });
+    if (down) found.push({ type: "m-move", who: down.p.id, w: 3.5, text: `${nm(down.p)} has dropped from 1st to ${word(down.to)} in 3 rounds. Wobble?` });
     // on course: everyone keeps scoring at their game average
     if (left >= 2) {
       const proj = p => total(p.id) + total(p.id) / (r + 1) * left, po = [...S.players].sort((x, y) => proj(y) - proj(x));
@@ -1630,7 +1630,7 @@ function factFor(r, avoid) {
       // pace against their usual total at this point
       const cum = tp.res(p).map(tp.roundPts).filter(l => l.length > r).map(l => l.slice(0, r + 1).reduce((x, y) => x + y, 0));
       if (cum.length >= 2 && r >= 2) { const d = Math.round(total(p.id) - cum.reduce((x, y) => x + y, 0) / cum.length);
-        if (Math.abs(d) >= 12) found.push({ type: "t-pace", who: p.id, w: 3.5, text: d > 0 ? `${nm(p)} is ${d} ahead of their usual pace in ${tp.name}.` : `${nm(p)} is ${-d} behind their usual pace in ${tp.name}.` }); }
+        if (Math.abs(d) >= 12) found.push({ type: "t-pace", who: p.id, w: 3.5, text: d > 0 ? `${nm(p)} has ${d} more points than usual at this stage of a ${tp.name} game.` : `${nm(p)} has ${-d} fewer points than usual at this stage of a ${tp.name} game.` }); }
       // scores rising or falling game to game
       const fs = tp.res(p).map(x => x.score);
       if (fs.length >= 3) {
@@ -1657,7 +1657,7 @@ function factFor(r, avoid) {
     const acc = p => { const lg = tp.res(p).flatMap(x => x.log || []), cur = rounds(p).map(i => [rd(i).bids[p.id], rd(i).tricks[p.id]]), all = lg.concat(cur);
       return all.length >= 8 ? all.filter(([b, t]) => b === t).length / all.length : -1; };
     const sharp = best1(S.players, acc);
-    if (sharp && acc(sharp) > 0 && tp.games.some(g => g.results.some(x => x.log))) found.push({ type: "t-acc", who: sharp.id, w: 3, text: `${nm(sharp)} is the sharpest guesser in ${tp.name}, right ${pc(acc(sharp), 1)} of the time.` });
+    if (sharp && acc(sharp) > 0 && tp.games.some(g => g.results.some(x => x.log))) found.push({ type: "t-acc", who: sharp.id, w: 3, text: `Across all of ${tp.name}, ${nm(sharp)} guesses right ${pc(acc(sharp), 1)} of the time. Best of anyone.` });
   }
   if (swap) found.push(swap);
   // how interesting each other kind of fact is, on the same scale as the patterns
@@ -1746,10 +1746,10 @@ function gameFacts() {
   const top1 = (val, min) => { const v = ps.map(val), m = Math.max(...v); return m >= min && v.filter(x => x === m).length === 1 ? ps[v.indexOf(m)] : null; };
   // comeback
   let worst = 1, when = 0; for (let i = Math.max(2, Math.ceil(n / 3)); i < n; i++) { const pl = placeAt(win, i); if (pl > worst) { worst = pl; when = i; } }
-  if (worst >= 2 && fin(win) > fin(order[1])) F.push({ who: win.id, w: 3 + worst, t: `Comeback: ${nm(win)} was ${worst === ps.length ? "last" : ["", "", "2nd", "3rd"][worst] || worst + "th"} after round ${when} and still won.` });
+  if (worst >= Math.min(3, ps.length) && fin(win) > fin(order[1])) F.push({ who: win.id, w: 3 + worst, t: `Comeback: ${nm(win)} was ${worst === ps.length ? "last" : ["", "", "2nd", "3rd"][worst] || worst + "th"} after round ${when} and still won.` });
   // so close
   if (order.length > 1) { const gap = fin(win) - fin(order[1]), k = Math.ceil((gap + 1) / 10);
-    if (gap > 0 && k <= 2) F.push({ who: order[1].id, w: 5, t: gap <= 10 ? `${nm(order[1])} missed out by just ${gap}. One more right guess and it was theirs.` : `Two more right guesses and ${nm(order[1])} would have won.` }); }
+    if (gap > 0 && k <= 2) F.push({ who: order[1].id, w: 5, t: gap < 10 ? `${nm(order[1])} missed out by just ${gap}. One more right guess and it was theirs.` : gap === 10 ? `${nm(order[1])} missed out by just 10. One more right guess and it was a tie.` : `Two more right guesses and ${nm(order[1])} would have won.` }); }
   // took the lead for good
   let since = n; for (let i = n; i >= 1; i--) { if (placeAt(win, i) === 1 && lines.filter(l => l.pts[i] === lines.find(q => q.p.id === win.id).pts[i]).length === 1) since = i; else break; }
   if (since === 1 && n > 3) F.push({ who: win.id, w: 3.5, t: `${nm(win)} led from round 1 to the end. Never in doubt.` });
@@ -1759,21 +1759,21 @@ function gameFacts() {
   if (sharp) F.push({ who: sharp.id, w: 3.5, t: `Sharpest guesser: ${nm(sharp)}, right ${Math.round(acc(sharp) * 100)}% of the time.` });
   // biggest round
   const bestOf = p => Math.max(...rs(p).map(r => pts(p, r))), big = top1(bestOf, 12);
-  if (big) { const r = rs(big).find(r => pts(big, r) === bestOf(big)); F.push({ who: big.id, w: 3.5, t: `Biggest round: ${nm(big)}, +${bestOf(big)} in round ${played.indexOf(r) + 1}. Showing off.` }); }
+  if (big) { const r = rs(big).find(r => pts(big, r) === bestOf(big)); F.push({ who: big.id, w: 3.5, t: `Biggest round: ${nm(big)}, +${bestOf(big)} in round ${played.indexOf(r) + 1}.` }); }
   // longest streak
   const streak = p => { let b = 0, c = 0; rs(p).forEach(r => { c = hit(p, r) ? c + 1 : 0; b = Math.max(b, c); }); return b; }, st = top1(streak, 3);
   if (st) F.push({ who: st.id, w: 3 + streak(st) / 4, t: `Longest streak: ${nm(st)}, ${streak(st)} right in a row.` });
   // lead changes
   let ch = 0, prev = null; for (let i = 1; i <= n; i++) { const ld = lines.filter(l => l.pts[i] === Math.max(...lines.map(q => q.pts[i]))); if (ld.length === 1) { if (prev && prev !== ld[0].p.id) ch++; prev = ld[0].p.id; } }
-  if (ch >= 3) F.push({ w: 3, t: `The lead changed hands ${ch} times. Nobody was safe.` });
+  if (ch >= 3) F.push({ w: 3, t: `First place changed hands ${ch} times. Nobody was safe!` });
   // habits
   const over = p => rs(p).filter(r => rd(r).tricks[p.id] > rd(r).bids[p.id]).length, under = p => rs(p).filter(r => rd(r).tricks[p.id] < rd(r).bids[p.id]).length;
-  const ov = top1(over, 3); if (ov) F.push({ who: ov.id, w: 2.5, t: `Most generous: ${nm(ov)} went over ${over(ov)} times.` });
-  const un = top1(under, 3); if (un) F.push({ who: un.id, w: 2.5, t: `Most hopeful: ${nm(un)} went under ${under(un)} times.` });
+  const ov = top1(over, 3); if (ov) F.push({ who: ov.id, w: 2.5, t: `Too many hands: ${nm(ov)} won more than they guessed ${over(ov)} times.` });
+  const un = top1(under, 3); if (un) F.push({ who: un.id, w: 2.5, t: `Too few hands: ${nm(un)} won fewer than they guessed ${under(un)} times.` });
   const zeros = p => rs(p).filter(r => rd(r).bids[p.id] === 0 && hit(p, r)).length, z = top1(zeros, 3);
   if (z) F.push({ who: z.id, w: 2.8, t: `Zero hero: ${nm(z)} guessed zero and got it ${zeros(z)} times.` });
   const share = p => fin(p) > 0 ? rs(p).filter(r => hit(p, r)).length * 10 / fin(p) : 0, br = top1(share, .6);
-  if (br) F.push({ who: br.id, w: 2, t: `Brains over cards: ${Math.round(share(br) * 100)}% of ${nm(br)}'s points came from right guesses.` });
+  if (br) F.push({ who: br.id, w: 2, t: `Brains over cards: ${Math.round(share(br) * 100)}% of ${nm(br)}'s points were bonuses for guessing right.` });
   // strongest finish: the last three rounds
   if (n >= 6) { const fin3 = p => lines.find(l => l.p.id === p.id).pts[n] - lines.find(l => l.p.id === p.id).pts[n - 3], sf = top1(fin3, 20);
     if (sf) F.push({ who: sf.id, w: 3, t: `Strongest finish: ${nm(sf)}, ${fin3(sf)} points in the last three rounds.` }); }
