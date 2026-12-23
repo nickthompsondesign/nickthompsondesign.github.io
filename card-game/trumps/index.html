@@ -550,6 +550,13 @@
   .pm-twrap { position: relative; }
   .pm-score { white-space: nowrap; }
   .pm-tmenu .pm-switch { margin-top: 0; }
+  .pm-count { display: grid; gap: 3px; padding: 10px 12px; border-radius: 14px; background: var(--tile-glass); border: 1.5px solid var(--tile-edge); color: var(--on-felt); }
+  .pm-crow { display: grid; grid-template-columns: 18px repeat(13, 1fr); align-items: center; gap: 2px; font-size: 13px; font-weight: 700; text-align: center; }
+  .pm-crow svg { width: 15px; height: 15px; background: var(--paper); border-radius: 4px; padding: 1px; }
+  .pm-crow span.gone { opacity: .4; text-decoration: line-through; font-weight: 500; }
+  .pm-crow span.mine { background: var(--paper); color: var(--ink); border-radius: 4px; }
+  .pm-crow.trump { padding-bottom: 3px; margin-bottom: 2px; border-bottom: 1px solid var(--tile-edge); }
+  .pm-count small { font-size: 12px; text-align: center; opacity: .85; } .pm-count small b { background: var(--paper); color: var(--ink); border-radius: 4px; padding: 0 4px; }
   .pm-tools { display: flex; gap: 8px; align-items: center; } .pm-back svg { width: 18px; height: 18px; }
   @media (max-width: 380px) { .pm-back span { display: none; } .pm-back { padding: 6px 10px; } .pm-me { font-size: 15px; } }
   .pm-tog .pm-chev { width: 16px; height: 16px; margin-left: -2px; transition: transform .2s var(--ease); }
@@ -2101,8 +2108,16 @@ function pbeats(a, b, led, t) { if (a.s === b.s) return a.r > b.r; return t < 4 
 function pwinner(trick) { const led = trick[0].c.s, t = ptrump(); let best = trick[0]; trick.forEach(e => { if (pbeats(e.c, best.c, led, t)) best = e; }); return best; }
 function plegal(hand, trick) { if (!trick.length) return hand; const led = trick[0].c.s; const f = hand.filter(c => c.s === led); return f.length ? f : hand; }
 
-const PTIPS = [["pct", "Chances on cards", "The % on each card"], ["est", "Hand estimate", "Strength and how many hands it should win, while guessing"], ["tap", "Card details", "Tap a card to see why, while playing"]];
-function ptip(k) { return P.tips !== false && (P.tipset || {})[k] !== false; }
+const PRANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+function pcounter() {
+  const t = ptrump(), gone = [...P.played, ...P.trick.map(e => e.c), ...(P.phase === "won" && P.last ? P.last.trick.map(e => e.c) : [])], mine = P.hands[0];
+  const order = [0, 1, 2, 3].sort((a, b) => (b === t) - (a === t));
+  const rows = order.map(su => `<div class="pm-crow ${su === t ? "trump" : ""}"><svg viewBox="0 0 24 24" fill="currentColor" style="color:${SUITS[su].c}" aria-label="${SUITS[su].n}">${SUIT_PATH[SUITS[su].k]}</svg>${PRANKS.map((r, k) => { const rk = k + 2, g = gone.some(c => c.s === su && c.r === rk), m = mine.some(c => c.s === su && c.r === rk);
+    return `<span class="${g ? "gone" : m ? "mine" : ""}">${r}</span>`; }).join("")}</div>`).join("");
+  return `<section class="pm-count" aria-label="Card counter">${rows}<small><s>Played</s> · <b>Yours</b> · the rest are still out</small></section>`;
+}
+const PTIPS = [["pct", "Chances on cards", "The % on each card"], ["est", "Hand estimate", "Strength and how many hands it should win, while guessing"], ["tap", "Card details", "Tap a card to see why, while playing"], ["count", "Card counter", "Which cards have been played this round", false]];
+function ptip(k) { const t = PTIPS.find(x => x[0] === k), v = (P.tipset || {})[k]; return P.tips !== false && (v ?? t?.[3] ?? true) !== false; }
 function ptipAny() { return PTIPS.some(t => ptip(t[0])); }
 function ptipBtn(light) {
   const on = ptipAny(), menu = ui.ptipMenu ? `<div class="pm-tmenu" role="menu">${PTIPS.map(([k, n, d]) => `<button class="pm-switch" role="menuitemcheckbox" data-a="prtipset" data-v="${k}" aria-pressed="${ptip(k)}" aria-checked="${ptip(k)}"><i></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>` : "";
@@ -2321,18 +2336,20 @@ function pviewPlay() {
   const led = P.trick[0]?.c.s;
   let status;
   if (won) { const wc = P.last.trick.find(e => e.p === w).c, ledS = P.last.trick[0].c.s;
-    status = `<div class="pm-banner"><b>${w === 0 ? "You win the hand!" : `${pnm(w)} wins the hand`}</b><small>${wc.s === ptrump() && ledS !== wc.s ? `The ${pcardName(wc)} is a trump` : `The ${pcardName(wc)} was the highest ${SUITS[ledS].k}`}</small><button class="btn btn-ghost" data-a="prcontinue">Next</button></div>`; }
+    status = `<div class="pm-banner"><b>${w === 0 ? "You win the hand!" : `${pnm(w)} wins the hand`}</b><small>${wc.s === ptrump() && ledS !== wc.s ? `The ${pcardName(wc)} is a trump` : `The ${pcardName(wc)} was the highest ${SUITS[ledS].k}`}</small></div>`; }
   else if (myTurn) status = `<p class="pm-status">Your turn<small>${led == null ? "You lead. Play any card." : P.hands[0].some(c => c.s === led) ? `${SUITS[led].n} were led. You have to follow ${SUITS[led].k}.` : `You have no ${SUITS[led].k}, so play any card.`}</small></p>`;
   else status = `<p class="pm-status">${pnm(P.turn)} is thinking…</p>`;
   const hand = P.hands[0].map((c, i) => { const ok = myTurn && L.some(x => psame(x, c)), o = tip?.play[i];
     return `<button class="pm-hc ${myTurn ? (ok ? "ok" : "no") : ""}" data-a="prcard" data-i="${i}" ${ok ? "" : "disabled"} aria-label="${pcardName(c)}">${pcard(c)}${o ? `<em class="pm-od">${Math.round(o.win * 100)}%</em>` : ""}</button>`; }).join("");
   return `<header class="band hp-band"><div class="bar">${wordmark()}${pquitBtn()}</div><div class="pm-mbar">${s.k === "nt" ? "No trumps" : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg>${s.n} are trumps`} · Round ${P.round + 1} of ${P.start}</div></header>
     <div class="body pm-play">${pquitBar()}<div class="pm-opps ${pn() > 3 ? "many" : ""}">${opps}</div>
+      ${ptip("count") ? pcounter() : ""}
       <div class="pm-trick">${tcards}</div>
       ${status}
-      <div class="pm-me"><span class="pm-score">Guessed <b>${P.bids[0]}</b> · won <b>${P.won[0]}</b></span><span class="pm-tools">${pundo.length ? `<button class="pm-tog pm-back" data-a="prundo" aria-label="Go back a step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back</span></button>` : ""}${ptipBtn(false)}</span></div>
+      <div class="pm-me"><span class="pm-score">Guessed <b>${P.bids[0]}</b> · won <b>${P.won[0]}</b></span>${ptipBtn(false)}</div>
       <div class="pm-hand play ${P.hands[0].length > 8 ? "big" : ""}" style="--n:${P.hands[0].length}">${hand}</div>
       ${ptip("tap") && myTurn ? `<p class="pm-hint">Tap a card to see its odds</p>` : ""}
+      <div class="btn-row actions"><button class="btn btn-ghost" data-a="prundo" ${pundo.length ? "" : "disabled"}>Back</button><button class="btn btn-primary" data-a="prcontinue" ${won ? "" : "disabled"}>Next</button></div>
     </div>${ui.pcard != null ? pdetail(ui.pcard) : ""}`;
 }
 function pdetail(i) {
