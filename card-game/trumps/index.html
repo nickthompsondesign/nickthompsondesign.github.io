@@ -494,6 +494,71 @@
   .mtip span, .mlegend li { display: flex; align-items: center; gap: 6px; } .mtip i, .mlegend i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
   .mlegend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px; color: var(--ink); } .mlegend b { font-variant-numeric: tabular-nums; }
   .mtip[hidden] { display: none; }
+  /* practice mode */
+  :root { --pm-card-shadow: 0 2px 0 rgba(0,0,0,.12), 0 6px 14px rgba(0,0,0,.22); --pm-knob-shadow: 0 1px 3px rgba(0,0,0,.25); --pm-glow-live: 0 0 0 3px rgba(63,210,127,.35);
+    --pm-glow-gold: 0 0 0 3px rgba(242,201,76,.45); --pm-lift: 0 10px 24px rgba(0,0,0,.35); --pm-scrim: rgba(0,0,0,.45); }
+  .pm-card { position: relative; display: block; width: 54px; height: 78px; border-radius: 9px; background: var(--paper); box-shadow: var(--pm-card-shadow); flex: 0 0 auto; }
+  .pm-card b { position: absolute; top: 4px; left: 7px; font-size: 19px; line-height: 1; font-weight: 800; }
+  .pm-card .pm-small { position: absolute; top: 25px; left: 6px; width: 12px; height: 12px; }
+  .pm-card .pm-big { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; }
+  .pm-hand { display: flex; justify-content: center; padding: 14px 0 4px; --ov: calc(-1 * clamp(10px, (var(--n) - 6) * 4px + 10px, 30px)); }
+  .pm-hand > * + * { margin-left: var(--ov); }
+  .pm-hand.odds { padding-bottom: 14px; }
+  /* big hands sit in two rows so every card and its chance stay readable */
+  .pm-hand.big { flex-wrap: wrap; row-gap: 24px; --ov: -10px; padding-left: 10px; }
+  .pm-hc { position: relative; padding: 0; border: 0; background: none; transition: transform .15s var(--ease); }
+  .pm-hc.ok { transform: translateY(-14px); } .pm-hc.ok .pm-card { outline: 3px solid var(--live); outline-offset: -1px; }
+  .pm-hc.no .pm-card { filter: brightness(.62) saturate(.6); }
+  .pm-hc:disabled { cursor: default; }
+  .pm-od { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); padding: 1px 7px; border-radius: 99px; background: var(--accent); color: var(--on-band); font-size: 12px; font-weight: 700; font-style: normal; line-height: 18px; white-space: nowrap; box-shadow: 0 0 0 2px var(--paper); }
+  .pm-label { font-size: 15px; font-weight: 700; color: var(--ink-soft); text-align: center; }
+  .pm-wait { text-align: center; color: var(--ink-soft); font-size: 17px; margin: 16px 0 8px; }
+  .pm-rate { margin: 16px 0 6px; padding: 10px 12px; border-radius: 12px; background: var(--surf2); }
+  .pm-rate > div:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: 600; } .pm-rate > div:first-child b { font-size: 22px; color: var(--accent); }
+  .pm-rbar { height: 10px; border-radius: 99px; background: var(--paper); margin: 6px 0; overflow: hidden; } .pm-rbar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .pm-rate small { font-size: 14px; color: var(--ink-soft); }
+  .pm-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .pm-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pm-grid4 button, .pm-grid3 button { min-height: 54px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surf2); font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .pm-grid3 button { font-size: 17px; } .pm-grid3 small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-soft); }
+  .pm-grid4 .on, .pm-grid3 .on { background: var(--accent); color: var(--on-band); border-color: var(--accent); } .pm-grid3 .on small { color: var(--on-band); opacity: .85; }
+  .pm-names { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; } .pm-names span { padding: 6px 12px; border-radius: 99px; background: var(--surf2); font-size: 15px; }
+  .pm-switch { display: flex; gap: 12px; align-items: flex-start; width: 100%; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; }
+  .pm-switch i, .pm-tog i { flex: 0 0 auto; width: 42px; height: 26px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
+  .pm-switch i:after, .pm-tog i:after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); box-shadow: var(--pm-knob-shadow); transition: transform .2s var(--ease); }
+  .pm-switch[aria-pressed="true"] i, .pm-tog[aria-pressed="true"] i { background: var(--accent); }
+  .pm-switch[aria-pressed="true"] i:after, .pm-tog[aria-pressed="true"] i:after { transform: translateX(16px); }
+  .pm-switch b { display: block; font-size: 17px; } .pm-switch small { display: block; font-size: 15px; color: var(--ink-soft); }
+  .pm-mbar { display: flex; align-items: center; gap: 10px; color: var(--on-band); margin-top: 6px; font-size: 16px; font-weight: 600; } .pm-mbar svg { width: 24px; height: 24px; }
+  .body.pm-play { display: flex; flex-direction: column; gap: 10px; }
+  .pm-opps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pm-opp { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--tile-glass); border: 1.5px solid var(--tile-edge); color: var(--on-felt); transition: box-shadow .2s, border-color .2s; }
+  .pm-opps.many .pm-opp { padding: 6px 10px; } .pm-opp span { display: block; font-weight: 700; font-size: 17px; } .pm-opp small { font-size: 14px; opacity: .9; }
+  .pm-av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--accent); font-weight: 800; font-size: 18px; flex: 0 0 auto; }
+  .pm-opp.turn { border-color: var(--live); box-shadow: var(--pm-glow-live); } .pm-opp.win { border-color: var(--gold); box-shadow: var(--pm-glow-gold); }
+  .pm-trick { flex: 1; min-height: 120px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pm-t { display: grid; justify-items: center; gap: 4px; color: var(--on-felt); font-size: 13px; animation: pmIn .25s var(--ease); }
+  .pm-t .pm-card { transform: scale(1.08); } .pm-t.best .pm-card { box-shadow: 0 0 0 4px var(--gold), var(--pm-lift); }
+  @keyframes pmIn { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { .pm-t { animation: none; } }
+  .pm-status { text-align: center; color: var(--on-felt); font-size: 18px; font-weight: 600; margin: 0; } .pm-status small { display: block; font-weight: 400; font-size: 15px; opacity: .9; margin-top: 2px; }
+  .pm-banner { align-self: center; display: grid; justify-items: center; gap: 2px; padding: 12px 18px; border-radius: 16px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: var(--shadow-pop); }
+  .pm-banner b { font-size: 17px; } .pm-banner small { font-size: 14px; color: var(--ink-soft); } .pm-banner .btn { min-height: 40px; margin-top: 6px; padding: 0 18px; }
+  .pm-me { display: flex; justify-content: space-between; align-items: center; color: var(--on-felt); font-size: 16px; padding: 0 4px; }
+  .pm-tog { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--tile-glass); border: 1.5px solid var(--tile-edge); color: var(--on-felt); font: inherit; font-size: 15px; font-weight: 600; }
+  .pm-tog i { width: 34px; height: 20px; } .pm-tog i:after { width: 14px; height: 14px; } .pm-tog[aria-pressed="true"] i { background: var(--live); } .pm-tog[aria-pressed="true"] i:after { transform: translateX(14px); }
+  .pm-hint { text-align: center; color: var(--on-felt); font-size: 14px; opacity: .85; margin: 0; }
+  .pm-scrim { position: fixed; inset: 0; background: var(--pm-scrim); z-index: 40; }
+  .pm-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 520px; margin: 0 auto; background: var(--paper); border-radius: 24px 24px 0 0; padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: var(--shadow-pop); color: var(--ink); max-height: 90vh; overflow: auto; }
+  .pm-top { display: flex; gap: 14px; align-items: center; } .pm-sheet h2 { margin: 0; font-size: 22px; }
+  .pm-big { font-size: 40px; font-weight: 800; line-height: 1; color: var(--accent); } .pm-big small { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+  .pm-why { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 16px; } .pm-why li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; } .pm-why b { white-space: nowrap; }
+  .pm-suits { margin-top: 14px; } .pm-suits h3 { margin: 0 0 8px; font-size: 16px; }
+  .pm-srow { display: grid; grid-template-columns: 22px 80px 1fr 44px; align-items: center; gap: 8px; font-size: 15px; margin-top: 6px; } .pm-srow svg { width: 20px; height: 20px; } .pm-srow span, .pm-srow b { color: var(--ink); }
+  .pm-bar { height: 10px; border-radius: 99px; background: var(--surf2); overflow: hidden; } .pm-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .pm-srow b { text-align: right; font-variant-numeric: tabular-nums; }
+  .pm-foot { margin: 12px 0; font-size: 14px; color: var(--ink-soft); }
+  .pm-quit { padding: 12px 14px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pop); font-size: 16px; } .pm-quit .btn-row { margin-top: 10px; }
+
   .mnote { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
   .game-facts ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; } .game-facts li { font-size: 16px; line-height: 1.35; color: var(--on-felt); }
   .publish-note { margin: 0 0 12px; } .all-tours { width: 100%; margin-top: 16px; }
@@ -1256,6 +1321,7 @@ function viewSetup() {
     : `<div class="choices" role="group" aria-label="Game type">
         <button class="choice" data-a="gametype" data-v="single">${ICON.oneCard}<div><b>Single game</b><span>Play one game and see who wins.</span></div></button>
         <button class="choice" data-a="gametype" data-v="tour">${ICON.trophy}<div><b>Tournament</b><span>Keep a table of wins and points across games with the same players.</span></div></button>
+        <button class="choice" data-a="gametype" data-v="practice">${logoMark()}<div><b>Practice mode</b><span>Play a real game against the computer, with tips to help you learn.</span></div></button>
       </div>`;
   }
   if (step === 1) body += S.editing ? `<section class="panel">${playersBlock()}</section>` : `<section class="panel fill" style="--fill-max:${(lockedPlayers() ? 96 : 104) + n() * 76}px">${playersBlock()}</section>`;
@@ -1997,9 +2063,291 @@ function fitScreen() {
   if (S.phase === "done") { const z = Math.min(1, document.documentElement.clientWidth / 340); if (z < 1) { app.style.zoom = z; app.style.setProperty("--app-h", screenH() / z + "px"); } return; } // the game story scrolls
   fitApp(app);
 }
+/* ---------- Practice mode: a real game against the computer ----------
+   Kept apart from the scorer: its own state (P) and save slot, so scores, saved games and tournaments are never touched.
+   Cards are { s, r }: s is the suit's index in SUITS (0 hearts, 1 spades, 2 diamonds, 3 clubs), r is 2-14 (14 = ace).
+   The trump for a round is a SUITS index too, where 4 means No trump. */
+const PKEY = "trumps-practice-v1";
+const BOTS = ["Ruby", "Otto", "Mabel", "Felix"];
+let P = (() => { try { return JSON.parse(localStorage.getItem(PKEY) || "null"); } catch (e) { return null; } })();
+let ptimer = null;
+const pcache = {};
+const psave = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
+const prank = r => ({ 11: "J", 12: "Q", 13: "K", 14: "A" })[r] || String(r);
+const prname = r => ({ 11: "jack", 12: "queen", 13: "king", 14: "ace" })[r] || String(r);
+const pcardName = c => `${prname(c.r)} of ${SUITS[c.s].k}`;
+const psame = (a, b) => a.s === b.s && a.r === b.r;
+const ptrump = () => P.trumps[P.round];
+const pcount = () => P.start - P.round;
+const pn = () => P.players.length;
+const pnm = i => esc(P.players[i].name);
+function pdeck() { const d = []; for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) d.push({ s, r }); return d; }
+function psort(hand) { const t = ptrump(), key = c => (c.s === t ? -1 : c.s) * 100 - c.r; return hand.slice().sort((a, b) => key(a) - key(b)); }
+// a beats b (the card currently winning), given the suit led and the trump
+function pbeats(a, b, led, t) { if (a.s === b.s) return a.r > b.r; return t < 4 && a.s === t; }
+function pwinner(trick) { const led = trick[0].c.s, t = ptrump(); let best = trick[0]; trick.forEach(e => { if (pbeats(e.c, best.c, led, t)) best = e; }); return best; }
+function plegal(hand, trick) { if (!trick.length) return hand; const led = trick[0].c.s; const f = hand.filter(c => c.s === led); return f.length ? f : hand; }
+
+function pdefaults() { return { phase: "setup", opp: P?.opp || 2, level: P?.level || "normal", length: P?.length || 7, tips: P?.tips ?? true }; }
+function pstart() {
+  const n = P.opp + 1;
+  P.players = [{ name: "You" }, ...BOTS.slice(0, P.opp).map(name => ({ name }))];
+  P.start = Math.min(P.length, maxCards(n));
+  P.trumps = trumpOrder(P.start, true, S.noTrump !== false);
+  P.round = 0; P.totals = Array(n).fill(0); P.history = [];
+  P.dealer = Math.floor(Math.random() * n);
+  pdeal();
+}
+function pdeal() {
+  const n = pn(), d = shuffle(pdeck()), c = pcount();
+  P.hands = P.players.map((_, i) => d.slice(i * c, i * c + c));
+  P.hands[0] = psort(P.hands[0]);
+  P.bids = Array(n).fill(null); P.won = Array(n).fill(0); P.trick = []; P.played = []; P.voids = P.players.map(() => []);
+  P.leader = (P.dealer + 1) % n; P.turn = P.leader;
+  P.bidOrder = Array.from({ length: n }, (_, k) => (P.leader + k) % n); P.bidPos = 0; P.draft = null;
+  P.phase = "guess"; P.last = null; ui.pcard = null;
+  psave();
+}
+// The guess the last player isn't allowed to make, so the guesses can't add up to the cards dealt.
+function pforbidden() { if (P.bidPos !== pn() - 1) return null; const sum = P.bids.reduce((t, b) => t + (b || 0), 0), f = pcount() - sum; return f >= 0 ? f : null; }
+
+/* ---------- Odds: deal the unseen cards out many times and count ---------- */
+function punseen(me) {
+  const seen = [...P.hands[me], ...P.played, ...P.trick.map(e => e.c)];
+  return pdeck().filter(c => !seen.some(x => psame(x, c)));
+}
+// One random deal of the cards `me` can't see to the other players, keeping to suits they're known to be out of.
+function psample(me, pool) {
+  let best = null;
+  for (let tries = 0; tries < 12; tries++) {
+    const cards = shuffle(pool.slice()), out = {};
+    let ok = true;
+    P.players.forEach((_, j) => {
+      if (j === me) return;
+      const want = P.hands[j].length, h = [];
+      for (let k = 0; k < cards.length && h.length < want; k++) if (!P.voids[j].includes(cards[k].s)) { h.push(cards[k]); cards.splice(k, 1); k--; }
+      if (h.length < want) { ok = false; while (h.length < want && cards.length) h.push(cards.pop()); }
+      out[j] = h;
+    });
+    best = out; if (ok) break;
+  }
+  return best;
+}
+// Chance each card in `me`'s hand wins a hand at some point this round (used for guessing and the hand rating).
+function pguessOdds(me, hand, sims) {
+  const t = ptrump(), pool = punseen(me), wins = hand.map(() => 0);
+  for (let k = 0; k < sims; k++) {
+    const deal = psample(me, pool), opps = Object.values(deal);
+    hand.forEach((c, i) => {
+      // higher cards out there can be used up on your lower cards of the same suit, so count them against those
+      const higher = opps.reduce((n, h) => n + h.filter(x => x.s === c.s && x.r > c.r).length, 0);
+      if (higher > hand.filter(x => x.s === c.s && x.r < c.r).length) return;
+      if (t < 4 && c.s !== t && opps.some(h => !h.some(x => x.s === c.s) && h.some(x => x.s === t))) return;
+      wins[i] += higher ? .5 : 1; // only half a chance when the higher cards have to fall first
+    });
+  }
+  return wins.map(w => w / sims);
+}
+// Chance a card wins the hand in play now, if everyone still to play beats it when they can.
+function ptrickOdds(me, c, sims) {
+  const t = ptrump(), pool = punseen(me), trick = [...P.trick, { p: me, c }], led = trick[0].c.s;
+  if (pwinner(trick).p !== me) return { win: 0, ruff: 0, higher: 0, lost: true }; // already beaten by a card on the table
+  const best0 = pwinner(trick).c, later = [];
+  for (let k = 1; k < pn(); k++) { const j = (me + k) % pn(); if (!trick.some(e => e.p === j)) later.push(j); }
+  let win = 0, ruff = 0, higher = 0;
+  for (let k = 0; k < sims; k++) {
+    const deal = psample(me, pool); let beaten = false, ruffed = false, hi = false;
+    later.forEach(j => { const h = deal[j], L = h.some(x => x.s === led) ? h.filter(x => x.s === led) : h;
+      if (L.some(x => pbeats(x, best0, led, t))) { beaten = true; if (L.some(x => x.s === best0.s && x.r > best0.r)) hi = true; else ruffed = true; } });
+    if (!beaten) win++; if (ruffed) ruff++; if (hi) higher++;
+  }
+  return { win: win / sims, ruff: ruff / sims, higher: higher / sims };
+}
+function ptips() {
+  const key = [P.round, P.phase, P.hands[0].length, P.trick.length].join(":");
+  if (pcache.key === key) return pcache.v;
+  let v;
+  if (P.phase === "guess") {
+    const odds = pguessOdds(0, P.hands[0], 400), exp = odds.reduce((a, b) => a + b, 0);
+    // hand rating: how this hand compares with random hands of the same size this round
+    let beat = 0; const N = 120, d = pdeck(), saved = P.hands[0];
+    for (let k = 0; k < N; k++) { const h = shuffle(d.slice()).slice(0, saved.length); P.hands[0] = h; const e = pguessOdds(0, h, 25).reduce((a, b) => a + b, 0); if (e < exp) beat++; }
+    P.hands[0] = saved;
+    v = { odds, exp, strength: Math.round(beat / N * 100) };
+  } else {
+    const L = plegal(P.hands[0], P.trick);
+    v = { play: P.hands[0].map(c => L.some(x => psame(x, c)) ? ptrickOdds(0, c, 300) : null) };
+  }
+  pcache.key = key; pcache.v = v; return v;
+}
+
+/* ---------- The computer players ---------- */
+function pbotBid(i) {
+  const sims = { easy: 40, normal: 150, hard: 400 }[P.level];
+  let est = pguessOdds(i, P.hands[i], sims).reduce((a, b) => a + b, 0);
+  if (P.level === "easy") est += Math.random() * 3 - 1.5;
+  let b = Math.max(0, Math.min(pcount(), Math.round(est)));
+  const f = pforbidden(); if (b === f) b = est < f ? Math.max(0, f - 1) : (f + 1 <= pcount() ? f + 1 : f - 1);
+  return b;
+}
+function pbotCard(i) {
+  const hand = P.hands[i], L = plegal(hand, P.trick), t = ptrump(), need = P.bids[i] - P.won[i];
+  const power = c => c.r + (c.s === t ? 20 : 0), low = a => a.slice().sort((x, y) => power(x) - power(y));
+  if (P.level === "easy" && Math.random() < .55) return L[Math.floor(Math.random() * L.length)];
+  if (!P.trick.length) {
+    if (P.level === "hard") { const o = L.map(c => ptrickOdds(i, c, 80).win); const k = need > 0 ? o.indexOf(Math.max(...o)) : o.indexOf(Math.min(...o)); return L[k]; }
+    return need > 0 ? low(L).at(-1) : low(L)[0];
+  }
+  const led = P.trick[0].c.s, best = pwinner(P.trick).c;
+  const winners = low(L.filter(c => pbeats(c, best, led, t))), losers = low(L.filter(c => !pbeats(c, best, led, t)));
+  if (need > 0) return winners.length ? winners[0] : losers[0];
+  return losers.length ? losers.at(-1) : winners[0];
+}
+function pplay(i, c) {
+  const led = P.trick[0]?.c.s;
+  P.hands[i] = P.hands[i].filter(x => !psame(x, c));
+  if (P.trick.length && c.s !== led && !P.voids[i].includes(led)) P.voids[i].push(led);
+  P.trick.push({ p: i, c }); ui.pcard = null;
+  if (P.trick.length === pn()) {
+    const w = pwinner(P.trick).p; P.won[w]++;
+    P.last = { trick: P.trick, winner: w }; P.phase = "won";
+  } else P.turn = (i + 1) % pn();
+  psave(); render();
+}
+function pnextTrick() {
+  if (P.phase !== "won") return;
+  P.played.push(...P.trick.map(e => e.c)); P.leader = P.last.winner; P.turn = P.leader; P.trick = [];
+  if (!P.hands[0].length) {
+    const pts = P.players.map((_, i) => score(P.bids[i], P.won[i]) || 0);
+    pts.forEach((v, i) => { P.totals[i] += v; });
+    P.history.push({ bids: P.bids.slice(), won: P.won.slice(), pts, trump: ptrump(), exp: P.expMe ?? null });
+    P.phase = "result";
+  } else P.phase = "play";
+  psave(); render();
+}
+function pschedule() {
+  clearTimeout(ptimer);
+  if (S.phase !== "practice" || !P) return;
+  if (P.phase === "guess" && P.bidOrder[P.bidPos] !== 0) ptimer = setTimeout(() => {
+    const i = P.bidOrder[P.bidPos]; P.bids[i] = pbotBid(i); P.bidPos++;
+    if (P.bidPos === pn()) P.phase = "play";
+    psave(); render();
+  }, 650);
+  else if (P.phase === "play" && P.turn !== 0) ptimer = setTimeout(() => pplay(P.turn, pbotCard(P.turn)), 800);
+  else if (P.phase === "won") ptimer = setTimeout(pnextTrick, 1900);
+}
+
+/* ---------- Screens ---------- */
+function pcard(c, cls = "", extra = "") {
+  const s = SUITS[c.s];
+  return `<span class="pm-card ${cls}" style="color:${s.c}" ${extra}><b>${prank(c.r)}</b><svg class="pm-small" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg><svg class="pm-big" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg></span>`;
+}
+const pquitBtn = () => `<button class="ib" data-a="prquit" aria-label="Leave practice">${ICON.close}</button>`;
+function pband(title, sub) { return `<header class="band"><div class="bar">${wordmark()}${pquitBtn()}</div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</header>`; }
+function pquitBar() {
+  return ui.pquit ? `<div class="pm-quit" role="alertdialog" aria-label="Leave practice"><span>Leave practice? Your game is saved for next time.</span>
+    <div class="btn-row"><button class="btn btn-ghost" data-a="prstay">Keep playing</button><button class="btn btn-primary" data-a="prleave">Leave</button></div></div>` : "";
+}
+function viewPractice() {
+  if (!P) P = pdefaults();
+  return ({ setup: pviewSetup, guess: pviewGuess, play: pviewPlay, won: pviewPlay, result: pviewResult, done: pviewDone }[P.phase] || pviewSetup)();
+}
+function pviewSetup() {
+  const opts = (a, list, cur) => list.map(([v, label, sm]) => `<button class="${String(cur) === String(v) ? "on" : ""}" data-a="${a}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${label}${sm ? `<small>${sm}</small>` : ""}</button>`).join("");
+  return pband("Practice mode", "Play a real game against the computer") + `<div class="body">
+    <section class="panel"><h2>Opponents</h2><div class="pm-grid4">${opts("propp", [[1, "1"], [2, "2"], [3, "3"], [4, "4"]], P.opp)}</div>
+      <div class="pm-names">${["You", ...BOTS.slice(0, P.opp)].map(n => `<span>${n}</span>`).join("")}</div></section>
+    <section class="panel"><h2>Difficulty</h2><div class="pm-grid3">${opts("prlevel", [["easy", "Easy", "Learning"], ["normal", "Normal", "Fair fight"], ["hard", "Hard", "Card counters"]], P.level)}</div></section>
+    <section class="panel"><h2>Game length</h2><div class="seg">${[[7, "Quick · 7 rounds"], [13, "Full · 13 rounds"]].map(([v, l]) => `<button class="${P.length === v ? "on" : ""}" data-a="prlength" data-v="${v}" aria-pressed="${P.length === v}">${l}</button>`).join("")}</div>
+      <button class="pm-switch" data-a="prtips" aria-pressed="${!!P.tips}"><i></i><span><b>Tips</b><small>Win chances, a hand rating and advice as you play.</small></span></button></section>
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="prback">Back</button><button class="btn btn-primary" data-a="prdeal">Deal the cards</button></div></div>`;
+}
+function phero() {
+  const s = SUITS[ptrump()];
+  return `<header class="band"><div class="bar">${wordmark()}${pquitBtn()}</div><div class="hero">${suitBadge(s, pcount())}<div><div class="trump">${s.n}</div><div class="round-line">Round ${P.round + 1} of ${P.start}</div><div class="leads">Leads: <b>${pnm(P.leader)}</b></div></div></div></header>`;
+}
+function pviewGuess() {
+  const myTurn = P.bidOrder[P.bidPos] === 0, f = pforbidden(), tip = P.tips ? ptips() : null, c = pcount();
+  if (tip) P.expMe = tip.exp;
+  const strip = P.bidOrder.map((i, k) => `<button class="${k === P.bidPos ? "now" : k < P.bidPos ? "" : "wait"}" disabled aria-current="${k === P.bidPos}"><span>${pnm(i)}</span><b>${P.bids[i] ?? "–"}</b></button>`).join("");
+  const cards = P.hands[0].map((cd, i) => pcard(cd, "", "") .replace("</span>", tip ? `<em class="pm-od">${Math.round(tip.odds[i] * 100)}%</em></span>` : "</span>")).join("");
+  return phero() + `<div class="body">${pquitBar()}<div class="strip">${strip}</div>
+    <section class="panel bid"><div class="pm-label">Your hand${tip ? " · chance each card wins a hand" : ""}</div>
+      <div class="pm-hand ${tip ? "odds" : ""} ${P.hands[0].length > 8 ? "big" : ""}" style="--n:${P.hands[0].length}">${cards}</div>
+      ${tip ? `<div class="pm-rate"><div><span>Hand strength</span><b>${tip.strength}%</b></div><div class="pm-rbar"><i style="width:${tip.strength}%"></i></div><small>Better than ${tip.strength}% of hands. Your cards should win about <b>${tip.exp.toFixed(1)}</b> hands.</small></div>` : ""}
+      ${myTurn ? `<div class="picks many" style="--cols:${c + 1 > 8 ? 5 : 4}">${Array.from({ length: c + 1 }, (_, v) => `<button class="pick" data-a="prbid" data-v="${v}" ${v === f ? "disabled" : ""} aria-pressed="${P.draft === v}"><span>${v}</span></button>`).join("")}</div>
+        <div class="meta">${f != null ? `You guess last, so ${f} is off: the guesses can't add up to ${c}.` : "How many hands will you win?"}</div>`
+      : `<p class="pm-wait">${pnm(P.bidOrder[P.bidPos])} is thinking…</p>`}
+    </section>
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="prquit">Leave</button><button class="btn btn-primary" data-a="prguess" ${myTurn && P.draft != null ? "" : "disabled"}>${P.draft != null && myTurn ? `Guess ${P.draft}` : "Guess"}</button></div></div>`;
+}
+function pviewPlay() {
+  const s = SUITS[ptrump()], won = P.phase === "won", trick = won ? P.last.trick : P.trick, w = won ? P.last.winner : null;
+  const opps = P.players.map((p, i) => i === 0 ? "" : `<div class="pm-opp ${P.turn === i && !won ? "turn" : ""} ${w === i ? "win" : ""}"><div class="pm-av">${esc(p.name[0])}</div><div><span>${esc(p.name)}</span><small>Won ${P.won[i]} of ${P.bids[i]}</small></div></div>`).join("");
+  const tcards = trick.map(e => `<div class="pm-t ${w === e.p ? "best" : ""}">${pcard(e.c)}<small>${pnm(e.p)}</small></div>`).join("");
+  const L = plegal(P.hands[0], P.trick), myTurn = !won && P.turn === 0, tip = P.tips && myTurn ? ptips() : null;
+  const led = P.trick[0]?.c.s;
+  let status;
+  if (won) { const wc = P.last.trick.find(e => e.p === w).c, ledS = P.last.trick[0].c.s;
+    status = `<div class="pm-banner"><b>${w === 0 ? "You win the hand!" : `${pnm(w)} wins the hand`}</b><small>${wc.s === ptrump() && ledS !== wc.s ? `The ${pcardName(wc)} is a trump` : `The ${pcardName(wc)} was the highest ${SUITS[ledS].k}`}</small><button class="btn btn-ghost" data-a="prcontinue">Next</button></div>`; }
+  else if (myTurn) status = `<p class="pm-status">Your turn<small>${led == null ? "You lead. Play any card." : P.hands[0].some(c => c.s === led) ? `${SUITS[led].n} were led. You have to follow ${SUITS[led].k}.` : `You have no ${SUITS[led].k}, so play any card.`}</small></p>`;
+  else status = `<p class="pm-status">${pnm(P.turn)} is thinking…</p>`;
+  const hand = P.hands[0].map((c, i) => { const ok = myTurn && L.some(x => psame(x, c)), o = tip?.play[i];
+    return `<button class="pm-hc ${myTurn ? (ok ? "ok" : "no") : ""}" data-a="prcard" data-i="${i}" ${ok ? "" : "disabled"} aria-label="${pcardName(c)}">${pcard(c)}${o ? `<em class="pm-od">${Math.round(o.win * 100)}%</em>` : ""}</button>`; }).join("");
+  return `<header class="band hp-band"><div class="bar">${wordmark()}${pquitBtn()}</div><div class="pm-mbar">${s.k === "nt" ? "No trumps" : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg>${s.n} are trumps`} · Round ${P.round + 1} of ${P.start}</div></header>
+    <div class="body pm-play">${pquitBar()}<div class="pm-opps ${pn() > 3 ? "many" : ""}">${opps}</div>
+      <div class="pm-trick">${tcards}</div>
+      ${status}
+      <div class="pm-me"><span>You guessed <b>${P.bids[0]}</b> · won <b>${P.won[0]}</b></span><button class="pm-tog" data-a="prtips" aria-pressed="${!!P.tips}"><i></i>Tips</button></div>
+      <div class="pm-hand play ${P.hands[0].length > 8 ? "big" : ""}" style="--n:${P.hands[0].length}">${hand}</div>
+      ${P.tips && myTurn ? `<p class="pm-hint">Tap a card to see its odds</p>` : ""}
+    </div>${ui.pcard != null ? pdetail(ui.pcard) : ""}`;
+}
+function pdetail(i) {
+  const c = P.hands[0][i]; if (!c) return "";
+  const o = ptrickOdds(0, c, 500), t = ptrump(), pool = punseen(0);
+  const higher = pool.filter(x => x.s === c.s && x.r > c.r).length, trumpsOut = t < 4 ? pool.filter(x => x.s === t).length : 0;
+  const deal = Array.from({ length: 300 }, () => Object.values(psample(0, pool)));
+  const rows = [0, 1, 2, 3].map(s => { const mine = P.hands[0].filter(x => x.s === s).sort((a, b) => b.r - a.r)[0];
+    const pct = mine ? Math.round(deal.filter(opps => opps.some(h => h.some(x => x.s === s && x.r > mine.r))).length / deal.length * 100) : null;
+    return `<div class="pm-srow" style="color:${SUITS[s].c}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[SUITS[s].k]}</svg><span>${mine ? prname(mine.r)[0].toUpperCase() + prname(mine.r).slice(1) : `No ${SUITS[s].k}`}</span><span class="pm-bar">${pct != null ? `<i style="width:${pct}%"></i>` : ""}</span><b>${pct != null ? pct + "%" : "–"}</b></div>`; }).join("");
+  return `<div class="pm-scrim" data-a="prclose"></div><div class="pm-sheet" role="dialog" aria-label="${pcardName(c)} odds">
+    <div class="pm-top">${pcard(c)}<div><h2>${pcardName(c)[0].toUpperCase() + pcardName(c).slice(1)}</h2><div class="pm-big">${Math.round(o.win * 100)}% <small>chance to win this hand</small></div></div></div>
+    <ul class="pm-why"><li><span>Higher ${SUITS[c.s].k} you haven't seen</span><b>${higher || "None"}</b></li>
+      ${t < 4 && c.s !== t ? `<li><span>Someone's out of ${SUITS[c.s].k} and trumps it</span><b>${Math.round(o.ruff * 100)}%</b></li>` : ""}
+      ${t < 4 ? `<li><span>Trumps you haven't seen</span><b>${trumpsOut} of 13</b></li>` : ""}</ul>
+    <div class="pm-suits"><h3>Could someone beat your best card?</h3>${rows}</div>
+    <p class="pm-foot">Worked out from the cards you can see and what's been played.</p>
+    <div class="btn-row"><button class="btn btn-ghost" data-a="prclose">Close</button><button class="btn btn-primary" data-a="prplay" data-i="${i}">Play this card</button></div></div>`;
+}
+function pstandings(list) {
+  const order = list.map((_, i) => i).sort((a, b) => P.totals[b] - P.totals[a]);
+  return order.map(i => { const pos = new Set(P.totals.filter(v => v > P.totals[i])).size + 1; return { i, pos }; });
+}
+function pviewResult() {
+  const h = P.history.at(-1), last = P.round + 1 >= P.start;
+  const rows = pstandings(P.players).map(({ i, pos }) => `<div class="res">${medal(pos)}<div style="flex:1;min-width:0"><div class="n">${pnm(i)}</div><div class="sm">Guessed ${h.bids[i]}, won ${h.won[i]} ${statusTag(h.bids[i], h.won[i])}</div></div><span class="pts">+${h.pts[i]}</span><span class="tot">${P.totals[i]}</span></div>`).join("");
+  const b = h.bids[0], t = h.won[0];
+  const coach = b === t ? `Spot on! You guessed ${b} and won ${t}.${h.exp != null ? ` Your cards were worth about ${h.exp.toFixed(1)}.` : ""}`
+    : t > b ? `You guessed ${b} but won ${t}. Try playing your high cards early when you don't want hands.` : `You guessed ${b} but won ${t}. Guess a little lower next time, or save your trumps for later.`;
+  return pband("Round results", `Round ${P.round + 1} of ${P.start}`) + `<div class="body">
+    <section class="panel"><h2>Scores this round</h2><div class="rows">${rows}</div></section>
+    <section class="panel fun-fact"><h2>Coach</h2><p>${coach}</p></section>
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="prquit">Leave</button><button class="btn btn-primary" data-a="prnext">${last ? "Final scores" : "Next round"}</button></div></div>`;
+}
+function pviewDone() {
+  const rows = pstandings(P.players).map(({ i, pos }) => `<div class="res">${medal(pos)}<div style="flex:1"><div class="n">${pnm(i)}</div></div><span class="tot">${P.totals[i]}</span></div>`).join("");
+  const right = P.history.filter(h => h.bids[0] === h.won[0]).length, place = pstandings(P.players).find(x => x.i === 0).pos;
+  return pband("Game over", `Practice · ${P.level[0].toUpperCase() + P.level.slice(1)}`) + `<div class="body">
+    <section class="panel"><div class="rows">${rows}</div></section>
+    <section class="panel fun-fact"><h2>How you did</h2><p>${place === 1 ? "You won! " : `You finished ${ordinal(place)}. `}You guessed right in ${right} of ${P.history.length} rounds.${place === 1 && P.level !== "hard" ? " Try a harder level next time." : ""}</p></section>
+    <div class="btn-row actions"><button class="btn btn-ghost" data-a="prleave">Home</button><button class="btn btn-primary" data-a="pragain">Play again</button></div></div>`;
+}
+
 function render() {
-  const v = { intro: viewIntro, setup: viewSetup, bid: viewBid, play: viewPlay, tricks: viewTricks, result: viewResult, done: viewDone }[S.phase] || viewSetup;
-  const color = inGame() ? suitFor(S.round).c : S.phase === "intro" ? "#1F6B45" : NEUTRAL;
+  const v = { intro: viewIntro, setup: viewSetup, bid: viewBid, play: viewPlay, tricks: viewTricks, result: viewResult, done: viewDone, practice: viewPractice }[S.phase] || viewSetup;
+  const pr = S.phase === "practice" && P && ["guess", "play", "won", "result"].includes(P.phase);
+  const color = inGame() ? suitFor(S.round).c : pr ? SUITS[ptrump()].c : S.phase === "intro" ? "#1F6B45" : NEUTRAL;
   document.documentElement.style.setProperty("--suit", color);
   document.querySelector('meta[name="theme-color"]').content = color;
   const top = document.querySelector(".sheet")?.scrollTop || 0;
@@ -2012,6 +2360,7 @@ function render() {
   if (now) { const st = now.parentElement; st.scrollLeft = now.offsetLeft - (st.clientWidth - now.offsetWidth) / 2; }
   screenTransition();
   playBackdrop();
+  pschedule();
   save();
 }
 
@@ -2082,7 +2431,7 @@ function playTakeover(entering, commit) {
 }
 // Called after every render: keeps the background in step if a screen was reached another way (a reload, a menu).
 function playBackdrop() {
-  const bg = playBg(), want = S.phase === "play";
+  const bg = playBg(), want = S.phase === "play" || (S.phase === "practice" && !!P && (P.phase === "play" || P.phase === "won"));
   document.body.classList.toggle("in-play", want);
   playOpen = want;
   bg.classList.toggle("on", want);
@@ -2165,6 +2514,25 @@ function newGameKeeping(keep, leaderShift) {
 }
 const clampCard = (v, r) => Math.max(0, Math.min(cardsFor(r), v));
 const A = {
+  // practice mode
+  propp(el) { P.opp = +el.dataset.v; psave(); render(); },
+  prlevel(el) { P.level = el.dataset.v; psave(); render(); },
+  prlength(el) { P.length = +el.dataset.v; psave(); render(); },
+  prtips() { P.tips = !P.tips; psave(); render(); },
+  prback() { S.phase = "setup"; S.setupStep = 0; S.tourPage = false; save(); render(); },
+  prdeal() { pstart(); render(); scrollTo(0, 0); },
+  prbid(el) { P.draft = +el.dataset.v; render(); },
+  prguess() { if (P.draft == null || P.bidOrder[P.bidPos] !== 0) return; P.bids[0] = P.draft; P.draft = null; P.bidPos++; if (P.bidPos === pn()) P.phase = "play"; psave(); render(); },
+  prcard(el) { const i = +el.dataset.i, c = P.hands[0][i]; if (!c || P.phase !== "play" || P.turn !== 0) return;
+    if (P.tips) { ui.pcard = i; render(); } else pplay(0, c); },
+  prplay(el) { const c = P.hands[0][+el.dataset.i]; if (c && P.turn === 0 && P.phase === "play") pplay(0, c); },
+  prclose() { ui.pcard = null; render(); },
+  prcontinue() { pnextTrick(); },
+  prnext() { if (P.round + 1 >= P.start) { P.phase = "done"; psave(); render(); return; } P.round++; P.dealer = (P.dealer + 1) % pn(); pdeal(); render(); scrollTo(0, 0); },
+  pragain() { P = Object.assign(pdefaults(), { opp: P.opp, level: P.level, length: P.length, tips: P.tips }); pstart(); render(); scrollTo(0, 0); },
+  prquit() { if (!P || P.phase === "setup" || P.phase === "done") return A.prleave(); ui.pquit = true; render(); },
+  prstay() { ui.pquit = false; render(); },
+  prleave() { ui.pquit = false; ui.pcard = null; clearTimeout(ptimer); if (P && P.phase === "done") P = pdefaults(); psave(); S.phase = "intro"; save(); render(); scrollTo(0, 0); },
   name(el) {
     const i = S.players.findIndex(p => p.id === el.dataset.id); if (i < 0) return;
     S.players[i].name = el.value; save();
@@ -2244,6 +2612,7 @@ const A = {
     render(); scrollTo(0, 0);
   },
   gametype(el) {
+    if (el.dataset.v === "practice") { if (!P || !P.phase) P = pdefaults(); S.phase = "practice"; save(); render(); scrollTo(0, 0); return; }
     if (el.dataset.v === "tour") { if (!S.tour) S.tour = { mode: "new", name: "" }; S.tourPage = true; }
     else { S.tour = null; S.tourPage = false; S.setupStep = 1; }
     render(); scrollTo(0, 0);
