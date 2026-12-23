@@ -547,6 +547,17 @@
   .pm-tog { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--tile-glass); border: 1.5px solid var(--tile-edge); color: var(--on-felt); font: inherit; font-size: 15px; font-weight: 600; }
   .pm-tog i { width: 34px; height: 20px; } .pm-tog i:after { width: 14px; height: 14px; } .pm-tog[aria-pressed="true"] i { background: var(--live); } .pm-tog[aria-pressed="true"] i:after { transform: translateX(14px); }
   .pm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pm-head .pm-label { text-align: left; }
+  .pm-twrap { position: relative; }
+  .pm-score { white-space: nowrap; }
+  .pm-tmenu .pm-switch { margin-top: 0; }
+  .pm-tools { display: flex; gap: 8px; align-items: center; } .pm-back svg { width: 18px; height: 18px; }
+  @media (max-width: 380px) { .pm-back span { display: none; } .pm-back { padding: 6px 10px; } .pm-me { font-size: 15px; } }
+  .pm-tog .pm-chev { width: 16px; height: 16px; margin-left: -2px; transition: transform .2s var(--ease); }
+  .pm-tog[aria-expanded="true"] .pm-chev { transform: rotate(180deg); }
+  .pm-tscrim { position: fixed; inset: 0; z-index: 40; background: transparent; border: 0; }
+  .pm-tmenu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 41; width: min(290px, 86vw); display: grid; gap: 4px; padding: 8px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pop); text-align: left; }
+  .panel .pm-tmenu { bottom: auto; top: calc(100% + 8px); }
+  .pm-tmenu .pm-switch { width: 100%; padding: 10px; border-radius: 12px; }
   .pm-tog.light { background: var(--surf2); border-color: var(--line); color: var(--ink); }
   .pm-hint { text-align: center; color: var(--on-felt); font-size: 14px; opacity: .85; margin: 0; }
   .pm-scrim { position: fixed; inset: 0; background: var(--pm-scrim); z-index: 40; }
@@ -2090,8 +2101,17 @@ function pbeats(a, b, led, t) { if (a.s === b.s) return a.r > b.r; return t < 4 
 function pwinner(trick) { const led = trick[0].c.s, t = ptrump(); let best = trick[0]; trick.forEach(e => { if (pbeats(e.c, best.c, led, t)) best = e; }); return best; }
 function plegal(hand, trick) { if (!trick.length) return hand; const led = trick[0].c.s; const f = hand.filter(c => c.s === led); return f.length ? f : hand; }
 
-function pdefaults() { return { phase: "setup", opp: P?.opp || 2, level: P?.level || "normal", length: P?.length || 7, tips: P?.tips ?? true }; }
-function pstart() {
+const PTIPS = [["pct", "Chances on cards", "The % on each card"], ["est", "Hand estimate", "Strength and how many hands it should win, while guessing"], ["tap", "Card details", "Tap a card to see why, while playing"]];
+function ptip(k) { return P.tips !== false && (P.tipset || {})[k] !== false; }
+function ptipAny() { return PTIPS.some(t => ptip(t[0])); }
+function ptipBtn(light) {
+  const on = ptipAny(), menu = ui.ptipMenu ? `<div class="pm-tmenu" role="menu">${PTIPS.map(([k, n, d]) => `<button class="pm-switch" role="menuitemcheckbox" data-a="prtipset" data-v="${k}" aria-pressed="${ptip(k)}" aria-checked="${ptip(k)}"><i></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>` : "";
+  return `<div class="pm-twrap">${ui.ptipMenu ? `<button class="pm-tscrim" data-a="prtipmenu" aria-label="Close tips menu"></button>` : ""}<button class="pm-tog ${light ? "light" : ""}" data-a="prtipmenu" aria-expanded="${!!ui.ptipMenu}" aria-pressed="${on}"><i></i>Tips<svg class="pm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${menu}</div>`;
+}
+function pdefaults() { return { phase: "setup", opp: P?.opp || 2, level: P?.level || "normal", length: P?.length || 7, tips: P?.tips ?? true, tipset: P?.tipset || {} }; }
+let pundo = [];
+function psnap() { pundo.push(JSON.stringify(P)); if (pundo.length > 30) pundo.shift(); }
+function pstart() { pundo = [];
   const n = P.opp + 1;
   P.players = [{ name: "You" }, ...BOTS.slice(0, P.opp).map(name => ({ name }))];
   P.start = Math.min(P.length, maxCards(n));
@@ -2165,12 +2185,21 @@ function ptrickOdds(me, c, sims) {
   }
   return { win: win / sims, ruff: ruff / sims, higher: higher / sims };
 }
+// a higher card of the same suit can never be less likely to win than a lower one in the same hand (smooths sampling noise)
+function pmono(hand, vals, get = v => v, set = (o, v) => v) {
+  const out = vals.slice();
+  for (let su = 0; su < 4; su++) {
+    const idx = hand.map((c, i) => i).filter(i => hand[i].s === su && out[i] != null).sort((a, b) => hand[a].r - hand[b].r);
+    let best = 0; idx.forEach(i => { best = Math.max(best, get(out[i])); out[i] = set(out[i], best); });
+  }
+  return out;
+}
 function ptips() {
   const key = [P.round, P.phase, P.hands[0].length, P.trick.length].join(":");
   if (pcache.key === key) return pcache.v;
   let v;
   if (P.phase === "guess") {
-    const odds = pguessOdds(0, P.hands[0], 400), exp = odds.reduce((a, b) => a + b, 0);
+    const odds = pmono(P.hands[0], pguessOdds(0, P.hands[0], 400)), exp = odds.reduce((a, b) => a + b, 0);
     // hand rating: how this hand compares with random hands of the same size this round
     let beat = 0; const N = 120, d = pdeck(), saved = P.hands[0];
     for (let k = 0; k < N; k++) { const h = shuffle(d.slice()).slice(0, saved.length); P.hands[0] = h; const e = pguessOdds(0, h, 25).reduce((a, b) => a + b, 0); if (e < exp) beat++; }
@@ -2178,7 +2207,7 @@ function ptips() {
     v = { odds, exp, strength: Math.round(beat / N * 100) };
   } else {
     const L = plegal(P.hands[0], P.trick);
-    v = { play: P.hands[0].map(c => L.some(x => psame(x, c)) ? ptrickOdds(0, c, 300) : null) };
+    v = { play: pmono(P.hands[0], P.hands[0].map(c => L.some(x => psame(x, c)) ? ptrickOdds(0, c, 300) : null), o => o.win, (o, w) => Object.assign({}, o, { win: w })) };
   }
   pcache.key = key; pcache.v = v; return v;
 }
@@ -2206,7 +2235,7 @@ function pbotCard(i) {
   if (need > 0) return winners.length ? winners[0] : losers[0];
   return losers.length ? losers.at(-1) : winners[0];
 }
-function pplay(i, c) {
+function pplay(i, c) { if (i === 0) psnap();
   const led = P.trick[0]?.c.s;
   P.hands[i] = P.hands[i].filter(x => !psame(x, c));
   if (P.trick.length && c.s !== led && !P.voids[i].includes(led)) P.voids[i].push(led);
@@ -2262,7 +2291,7 @@ function pviewSetup() {
       <div class="pm-names">${["You", ...BOTS.slice(0, P.opp)].map(n => `<span>${n}</span>`).join("")}</div></section>
     <section class="panel"><h2>Difficulty</h2><div class="pm-grid3">${opts("prlevel", [["easy", "Easy", "Learning"], ["normal", "Normal", "Fair fight"], ["hard", "Hard", "Card counters"]], P.level)}</div></section>
     <section class="panel"><h2>Game length</h2><div class="seg">${[[7, "Quick · 7 rounds"], [13, "Full · 13 rounds"]].map(([v, l]) => `<button class="${P.length === v ? "on" : ""}" data-a="prlength" data-v="${v}" aria-pressed="${P.length === v}">${l}</button>`).join("")}</div>
-      <button class="pm-switch" data-a="prtips" aria-pressed="${!!P.tips}"><i></i><span><b>Tips</b><small>Win chances, a hand rating and advice as you play.</small></span></button></section>
+      <button class="pm-switch" data-a="prtips" aria-pressed="${ptipAny()}"><i></i><span><b>Tips</b><small>Win chances, a hand rating and advice as you play.</small></span></button></section>
     <div class="btn-row actions"><button class="btn btn-ghost" data-a="prback">Back</button><button class="btn btn-primary" data-a="prdeal">Deal the cards</button></div></div>`;
 }
 function phero() {
@@ -2270,25 +2299,25 @@ function phero() {
   return `<header class="band"><div class="bar">${wordmark()}${pquitBtn()}</div><div class="hero">${suitBadge(s, pcount())}<div><div class="trump">${s.n}</div><div class="round-line">Round ${P.round + 1} of ${P.start}</div><div class="leads">Leads: <b>${pnm(P.leader)}</b></div></div></div></header>`;
 }
 function pviewGuess() {
-  const myTurn = P.bidOrder[P.bidPos] === 0, f = pforbidden(), tip = P.tips ? ptips() : null, c = pcount();
+  const myTurn = P.bidOrder[P.bidPos] === 0, f = pforbidden(), tipOn = ptip("pct") || ptip("est"), tip = tipOn ? ptips() : null, pct = tip && ptip("pct"), est = tip && ptip("est"), c = pcount();
   if (tip) P.expMe = tip.exp;
   const strip = P.bidOrder.map((i, k) => `<button class="${k === P.bidPos ? "now" : k < P.bidPos ? "" : "wait"}" disabled aria-current="${k === P.bidPos}"><span>${pnm(i)}</span><b>${P.bids[i] ?? "–"}</b></button>`).join("");
-  const cards = P.hands[0].map((cd, i) => pcard(cd, "", "") .replace("</span>", tip ? `<em class="pm-od">${Math.round(tip.odds[i] * 100)}%</em></span>` : "</span>")).join("");
+  const cards = P.hands[0].map((cd, i) => pcard(cd, "", "") .replace("</span>", pct ? `<em class="pm-od">${Math.round(tip.odds[i] * 100)}%</em></span>` : "</span>")).join("");
   return phero() + `<div class="body">${pquitBar()}<div class="strip">${strip}</div>
-    <section class="panel bid"><div class="pm-head"><span class="pm-label">Your hand${tip ? " · chance to win a hand" : ""}</span><button class="pm-tog light" data-a="prtips" aria-pressed="${!!P.tips}"><i></i>Tips</button></div>
-      <div class="pm-hand ${tip ? "odds" : ""} ${P.hands[0].length > 8 ? "big" : ""}" style="--n:${P.hands[0].length}">${cards}</div>
-      ${tip ? `<div class="pm-rate"><div><span>Hand strength</span><b>${tip.strength}%</b></div><div class="pm-rbar"><i style="width:${tip.strength}%"></i></div><small>Better than ${tip.strength}% of hands. Your cards should win about <b>${tip.exp.toFixed(1)}</b> hands.</small></div>` : ""}
+    <section class="panel bid"><div class="pm-head"><span class="pm-label">Your hand${pct ? " · chance to win a hand" : ""}</span>${ptipBtn(true)}</div>
+      <div class="pm-hand ${pct ? "odds" : ""} ${P.hands[0].length > 8 ? "big" : ""}" style="--n:${P.hands[0].length}">${cards}</div>
+      ${est ? `<div class="pm-rate"><div><span>Hand strength</span><b>${tip.strength}%</b></div><div class="pm-rbar"><i style="width:${tip.strength}%"></i></div><small>Better than ${tip.strength}% of hands. Your cards should win about <b>${tip.exp.toFixed(1)}</b> hands.</small></div>` : ""}
       ${myTurn ? `<div class="picks many" style="--cols:${c + 1 > 8 ? 5 : 4}">${Array.from({ length: c + 1 }, (_, v) => `<button class="pick" data-a="prbid" data-v="${v}" ${v === f ? "disabled" : ""} aria-pressed="${P.draft === v}"><span>${v}</span></button>`).join("")}</div>
         <div class="meta">${f != null ? `You guess last, so ${f} is off: the guesses can't add up to ${c}.` : "How many hands will you win?"}</div>`
       : `<p class="pm-wait">${pnm(P.bidOrder[P.bidPos])} is thinking…</p>`}
     </section>
-    <div class="btn-row actions"><button class="btn btn-ghost" data-a="prquit">Leave</button><button class="btn btn-primary" data-a="prguess" ${myTurn && P.draft != null ? "" : "disabled"}>${P.draft != null && myTurn ? `Guess ${P.draft}` : "Guess"}</button></div></div>`;
+    <div class="btn-row actions">${pundo.length ? `<button class="btn btn-ghost" data-a="prundo">Back</button>` : `<button class="btn btn-ghost" data-a="prquit">Leave</button>`}<button class="btn btn-primary" data-a="prguess" ${myTurn && P.draft != null ? "" : "disabled"}>${P.draft != null && myTurn ? `Guess ${P.draft}` : "Guess"}</button></div></div>`;
 }
 function pviewPlay() {
   const s = SUITS[ptrump()], won = P.phase === "won", trick = won ? P.last.trick : P.trick, w = won ? P.last.winner : null;
   const opps = P.players.map((p, i) => i === 0 ? "" : `<div class="pm-opp ${P.turn === i && !won ? "turn" : ""} ${w === i ? "win" : ""}"><div class="pm-av">${esc(p.name[0])}</div><div><span>${esc(p.name)}</span><small>Won ${P.won[i]} of ${P.bids[i]}</small></div></div>`).join("");
   const tcards = trick.map(e => `<div class="pm-t ${w === e.p ? "best" : ""}">${pcard(e.c)}<small>${pnm(e.p)}</small></div>`).join("");
-  const L = plegal(P.hands[0], P.trick), myTurn = !won && P.turn === 0, tip = P.tips && myTurn ? ptips() : null;
+  const L = plegal(P.hands[0], P.trick), myTurn = !won && P.turn === 0, tip = ptip("pct") && myTurn ? ptips() : null;
   const led = P.trick[0]?.c.s;
   let status;
   if (won) { const wc = P.last.trick.find(e => e.p === w).c, ledS = P.last.trick[0].c.s;
@@ -2301,9 +2330,9 @@ function pviewPlay() {
     <div class="body pm-play">${pquitBar()}<div class="pm-opps ${pn() > 3 ? "many" : ""}">${opps}</div>
       <div class="pm-trick">${tcards}</div>
       ${status}
-      <div class="pm-me"><span>You guessed <b>${P.bids[0]}</b> · won <b>${P.won[0]}</b></span><button class="pm-tog" data-a="prtips" aria-pressed="${!!P.tips}"><i></i>Tips</button></div>
+      <div class="pm-me"><span class="pm-score">Guessed <b>${P.bids[0]}</b> · won <b>${P.won[0]}</b></span><span class="pm-tools">${pundo.length ? `<button class="pm-tog pm-back" data-a="prundo" aria-label="Go back a step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back</span></button>` : ""}${ptipBtn(false)}</span></div>
       <div class="pm-hand play ${P.hands[0].length > 8 ? "big" : ""}" style="--n:${P.hands[0].length}">${hand}</div>
-      ${P.tips && myTurn ? `<p class="pm-hint">Tap a card to see its odds</p>` : ""}
+      ${ptip("tap") && myTurn ? `<p class="pm-hint">Tap a card to see its odds</p>` : ""}
     </div>${ui.pcard != null ? pdetail(ui.pcard) : ""}`;
 }
 function pdetail(i) {
@@ -2521,18 +2550,21 @@ const A = {
   propp(el) { P.opp = +el.dataset.v; psave(); render(); },
   prlevel(el) { P.level = el.dataset.v; psave(); render(); },
   prlength(el) { P.length = +el.dataset.v; psave(); render(); },
-  prtips() { P.tips = !P.tips; psave(); render(); },
+  prtips() { const on = !ptipAny(); P.tips = on; P.tipset = on ? {} : P.tipset; psave(); render(); },
+  prundo() { if (!pundo.length) return; clearTimeout(ptimer); P = JSON.parse(pundo.pop()); P.draft = null; ui.pcard = null; ui.ptipMenu = false; psave(); render(); },
+  prtipmenu() { ui.ptipMenu = !ui.ptipMenu; render(); },
+  prtipset(el) { const k = el.dataset.v; P.tips = true; P.tipset = Object.assign({}, P.tipset); P.tipset[k] = !ptip(k); if (!ptipAny()) P.tips = false, P.tipset = {}; psave(); render(); },
   prback() { S.phase = "setup"; S.setupStep = 0; S.tourPage = false; save(); render(); },
   prdeal() { pstart(); render(); scrollTo(0, 0); },
   prbid(el) { P.draft = +el.dataset.v; render(); },
-  prguess() { if (P.draft == null || P.bidOrder[P.bidPos] !== 0 || P.draft === pforbidden()) return; P.bids[0] = P.draft; P.draft = null; P.bidPos++; if (P.bidPos === pn()) P.phase = "play"; psave(); render(); },
+  prguess() { if (P.draft == null || P.bidOrder[P.bidPos] !== 0 || P.draft === pforbidden()) return; psnap(); P.bids[0] = P.draft; P.draft = null; P.bidPos++; if (P.bidPos === pn()) P.phase = "play"; psave(); render(); },
   prcard(el) { const i = +el.dataset.i, c = P.hands[0][i]; if (!c || P.phase !== "play" || P.turn !== 0) return;
-    if (P.tips) { ui.pcard = i; render(); } else pplay(0, c); },
+    if (ptip("tap")) { ui.pcard = i; render(); } else pplay(0, c); },
   prplay(el) { const c = P.hands[0][+el.dataset.i]; if (c && P.turn === 0 && P.phase === "play") pplay(0, c); },
   prclose() { ui.pcard = null; render(); },
   prcontinue() { pnextTrick(); },
   prnext() { if (P.round + 1 >= P.start) { P.phase = "done"; psave(); render(); return; } P.round++; P.dealer = (P.dealer + 1) % pn(); pdeal(); render(); scrollTo(0, 0); },
-  pragain() { P = Object.assign(pdefaults(), { opp: P.opp, level: P.level, length: P.length, tips: P.tips }); pstart(); render(); scrollTo(0, 0); },
+  pragain() { P = Object.assign(pdefaults(), { opp: P.opp, level: P.level, length: P.length, tips: P.tips, tipset: P.tipset }); pstart(); render(); scrollTo(0, 0); },
   prquit() { if (!P || P.phase === "setup" || P.phase === "done") return A.prleave(); ui.pquit = true; render(); },
   prstay() { ui.pquit = false; render(); },
   prleave() { ui.pquit = false; ui.pcard = null; clearTimeout(ptimer); if (P && P.phase === "done") P = pdefaults(); psave(); S.phase = "intro"; save(); render(); scrollTo(0, 0); },
