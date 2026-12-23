@@ -498,7 +498,7 @@
   .pm-card { position: relative; display: block; width: 54px; height: 78px; border-radius: 9px; background: var(--paper); box-shadow: var(--pm-card-shadow); flex: 0 0 auto; }
   .pm-card b { position: absolute; top: 4px; left: 7px; font-size: 19px; line-height: 1; font-weight: 800; }
   .pm-card .pm-small { position: absolute; top: 25px; left: 6px; width: 12px; height: 12px; }
-  .pm-card .pm-big { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; }
+  .pm-card .pm-pip { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; }
   .pm-hand { display: flex; justify-content: center; padding: 14px 0 4px; --ov: calc(-1 * clamp(10px, (var(--n) - 6) * 4px + 10px, 30px)); }
   .pm-hand > * + * { margin-left: var(--ov); }
   .pm-hand.odds { padding-bottom: 14px; }
@@ -506,7 +506,7 @@
   .pm-hand.big { flex-wrap: wrap; row-gap: 24px; --ov: -10px; padding-left: 10px; }
   .pm-hc { position: relative; padding: 0; border: 0; background: none; transition: transform .15s var(--ease); }
   .pm-hc.ok { transform: translateY(-14px); } .pm-hc.ok .pm-card { outline: 3px solid var(--live); outline-offset: -1px; }
-  .pm-hc.no .pm-card { filter: brightness(.62) saturate(.6); }
+  .pm-hc.no .pm-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--pm-scrim); }
   .pm-hc:disabled { cursor: default; }
   .pm-od { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); padding: 1px 7px; border-radius: 99px; background: var(--accent); color: var(--on-band); font-size: 12px; font-weight: 700; font-style: normal; line-height: 18px; white-space: nowrap; box-shadow: 0 0 0 2px var(--paper); }
   .pm-label { font-size: 15px; font-weight: 700; color: var(--ink-soft); text-align: center; }
@@ -2187,7 +2187,8 @@ function pbotBid(i) {
   let est = pguessOdds(i, P.hands[i], sims).reduce((a, b) => a + b, 0);
   if (P.level === "easy") est += Math.random() * 3 - 1.5;
   let b = Math.max(0, Math.min(pcount(), Math.round(est)));
-  const f = pforbidden(); if (b === f) b = est < f ? Math.max(0, f - 1) : (f + 1 <= pcount() ? f + 1 : f - 1);
+  const f = pforbidden();
+  if (b === f) b = (est < f && f > 0) || f === pcount() ? f - 1 : f + 1;
   return b;
 }
 function pbotCard(i) {
@@ -2240,7 +2241,7 @@ function pschedule() {
 /* ---------- Screens ---------- */
 function pcard(c, cls = "", extra = "") {
   const s = SUITS[c.s];
-  return `<span class="pm-card ${cls}" style="color:${s.c}" ${extra}><b>${prank(c.r)}</b><svg class="pm-small" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg><svg class="pm-big" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg></span>`;
+  return `<span class="pm-card ${cls}" style="color:${s.c}" ${extra}><b>${prank(c.r)}</b><svg class="pm-small" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg><svg class="pm-pip" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_PATH[s.k]}</svg></span>`;
 }
 const pquitBtn = () => `<button class="ib" data-a="prquit" aria-label="Leave practice">${ICON.close}</button>`;
 function pband(title, sub) { return `<header class="band"><div class="bar">${wordmark()}${pquitBtn()}</div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</header>`; }
@@ -2522,7 +2523,7 @@ const A = {
   prback() { S.phase = "setup"; S.setupStep = 0; S.tourPage = false; save(); render(); },
   prdeal() { pstart(); render(); scrollTo(0, 0); },
   prbid(el) { P.draft = +el.dataset.v; render(); },
-  prguess() { if (P.draft == null || P.bidOrder[P.bidPos] !== 0) return; P.bids[0] = P.draft; P.draft = null; P.bidPos++; if (P.bidPos === pn()) P.phase = "play"; psave(); render(); },
+  prguess() { if (P.draft == null || P.bidOrder[P.bidPos] !== 0 || P.draft === pforbidden()) return; P.bids[0] = P.draft; P.draft = null; P.bidPos++; if (P.bidPos === pn()) P.phase = "play"; psave(); render(); },
   prcard(el) { const i = +el.dataset.i, c = P.hands[0][i]; if (!c || P.phase !== "play" || P.turn !== 0) return;
     if (P.tips) { ui.pcard = i; render(); } else pplay(0, c); },
   prplay(el) { const c = P.hands[0][+el.dataset.i]; if (c && P.turn === 0 && P.phase === "play") pplay(0, c); },
