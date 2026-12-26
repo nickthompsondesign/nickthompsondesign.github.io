@@ -63,7 +63,7 @@
   .hint { font-size: 14px; color: var(--mut); }
 
   /* intro */
-  .intro { flex: 1; display: flex; flex-direction: column; padding: calc(28px + env(safe-area-inset-top,0px)) 24px var(--gap-b); color: #fff; background: repeating-conic-gradient(from 0deg at 50% 46%, var(--band) 0 10deg, var(--ray) 10deg 20deg); }
+  .intro { flex: 1; display: flex; flex-direction: column; padding: calc(28px + env(safe-area-inset-top,0px)) 24px var(--gap-b); color: #fff; background: var(--band); }
   .intro h1 { font-size: clamp(60px, 19vw, 84px); font-weight: 800; letter-spacing: -.055em; line-height: .95; text-align: center; }
   .intro .tag { text-align: center; text-wrap: balance; font-size: 17px; margin-top: 10px; }
   .intro .by { text-align: center; font-size: 14px; margin-top: 2px; }
@@ -143,7 +143,7 @@
   .turn { overflow: hidden; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--pop); color: var(--pop-ink); padding: calc(8px + env(safe-area-inset-top,0px)) 16px var(--gap-b); text-align: center; animation: flash .45s var(--ease); }
   .turn .ib { background: rgba(0,0,0,.12); } .turn .bar .count { flex: 1; text-align: left; }
   .turn.dark { background: var(--band); color: #fff; } .turn.dark .ib { background: rgba(0,0,0,.25); } .turn.dark :focus-visible { outline-color: var(--pop); }
-  .turn.big { position: relative; background: var(--accent); } .turn.big.land { background: repeating-conic-gradient(from 0deg at 50% 46%, var(--band) 0 10deg, var(--ray) 10deg 20deg); }
+  .turn.big { position: relative; background: var(--accent); } .turn.big.land { background: var(--band); }
   .turn .mid { position: relative; } .num { position: relative; display: grid; place-items: center; min-height: clamp(180px, 34vh, 280px); }
   .turn .num h1 { line-height: 1; overflow-wrap: normal; white-space: nowrap; color: #fff; }
   .cd { position: absolute; inset: 0; display: grid; place-items: center; font-size: 220px; font-weight: 800; line-height: 1; color: var(--pop); } .cd span { animation: tick .7s var(--ease) both; } @keyframes tick { from { transform: scale(1.7); opacity: 0; } }
@@ -277,6 +277,19 @@
   @media (max-width: 350px) { .turnrow .say { font-size: 14px; } .dbtn { padding: 0 10px; font-size: 14px; } }
   @media (max-height: 610px) { .cols { display: none !important; } .body { gap: 11px; padding-top: 10px; } .stand p { margin-bottom: 4px; } .fact { font-size: 15px; } }
   @media (orientation: landscape) and (max-height: 500px) { .stand p { display: none; } .stand + .res { margin-top: 0; } .body:has(.res) { gap: 8px; } .body .fact { display: none; } .res .first .cup svg { width: 40px; height: 40px; } .res .r.first { padding: 8px 14px 11px; } .res .first .gap { margin-top: 5px; } }
+  ::selection { background: var(--pop); color: var(--pop-ink); } input, textarea { caret-color: var(--band); } a { text-underline-offset: 3px; }
+  .turn.big { isolation: isolate; } .ranges { position: absolute; inset: 0; overflow: hidden; z-index: -1; } .ranges i { position: absolute; height: 7.5%; border-radius: 99px; background: var(--ray); animation: closein .7s var(--ease) both; animation-delay: calc(var(--i) * 18ms); } @keyframes closein { from { transform: translateX(calc(var(--d) * 70vw)); } }
+  .reel.empty::before { content: ""; position: absolute; left: 24%; right: 24%; top: 50%; height: 3px; margin-top: 14px; border-radius: 2px; background: var(--surf3); }
+  .final { position: relative; overflow: hidden; text-align: left; padding-right: 20px; } .final .bar { flex: none; } .fin { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -8px 0 -16px; padding: 4px 13px 8px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .champ { margin: auto 0; text-align: center; padding: 6px 0; } .champ svg { width: 108px; height: 108px; display: block; margin: 0 auto 4px; } .champ svg path[fill="none"] { stroke: var(--accent); } .champ svg path:not([fill="none"]) { fill: var(--accent); } .champ p { font-size: 20px; font-weight: 700; } .turn .champ h1 { font-size: clamp(44px, 14vw, 66px); line-height: 1.05; margin: 2px 0 10px; } .turn .champ h1.m { font-size: clamp(36px, 11.4vw, 54px); } .turn .champ h1.l { font-size: clamp(26px, 8vw, 38px); }
+  .champ .score { display: inline-block; background: var(--accent); color: #fff; border-radius: 14px; padding: 7px 20px; font: 400 21px "Dela Gothic One", sans-serif; box-shadow: var(--d3); } .champ .why { font-size: 16px; font-weight: 600; margin-top: 12px; text-wrap: balance; }
+  .rest { list-style: none; margin: 0; padding: 0; background: var(--surf); border-radius: 18px; box-shadow: var(--b5); padding: 4px 14px; } .rest li { display: flex; align-items: center; gap: 12px; min-height: 54px; } .rest li + li { border-top: 1px solid var(--line); } .rest em { font-style: normal; width: 34px; height: 34px; font-size: 15px; } .rest span { flex: 1; } .rest b { display: block; font-size: 18px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rest small, .star small { font-size: 14px; color: var(--mut); } .rest strong { font: 400 19px "Dela Gothic One", sans-serif; }
+  .star { background: var(--surf); border-radius: 18px; box-shadow: var(--b5); padding: 12px 14px; } .star h2 { font: 400 16px "Dela Gothic One", sans-serif; } .turn .star p { font-size: 17px; line-height: 1.35; margin: 3px 0 2px; } .star small { display: block; line-height: 1.3; }
+  .final .row { flex: none; margin-top: 8px; } .final .bits { position: absolute; left: 50%; top: 34%; }
+  @media (max-height: 610px) { .champ svg { width: 72px; height: 72px; } }
+  @media (orientation: landscape) and (max-height: 500px) { .fin { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; align-content: start; } .champ { grid-row: span 2; margin: 0; } .champ svg { width: 60px; height: 60px; } .turn .champ h1 { font-size: 34px !important; margin-bottom: 4px; } .final .btn { min-height: 44px; } }
+  @media (min-width: 560px) and (min-height: 501px) { #app { max-width: 600px; } .band, .foot { border-radius: 0; clip-path: inset(0 -100vmax -8px); } .band { box-shadow: 0 0 0 100vmax var(--band); } .foot { box-shadow: 0 0 0 100vmax var(--deep); } .turn, .intro { box-shadow: 0 0 0 100vmax var(--band); } .turn { overflow: visible; } .turn.big:not(.land) { box-shadow: 0 0 0 100vmax var(--accent); } .turn.final { box-shadow: 0 0 0 100vmax var(--pop); } .ranges { inset: 0 -60vw; } html { overflow: hidden; } .final { overflow: visible; } }
+  .final .btn.pri { background: var(--accent); color: #fff; box-shadow: var(--d5); } .final .fin { padding-top: 14px; }
 </style>
 </head>
 <body>
@@ -303,7 +316,7 @@ if (S.opt.v !== 2) { S.opt.v = 2; S.opt.hide = true; }
 const passing = () => S.opt.hide && !R().done; // each person gets the phone in turn, and guesses stay hidden
 const word = () => S.opt.teams ? "team" : "player", Word = () => S.opt.teams ? "Team" : "Player";
 const closest = () => S.opt.style === "close";
-const ui = { lo: "", hi: "", f: "lo", dbl: false, truth: "", who: null, go: false, nudged: false, sheet: null, warned: false, enter: false };
+const ui = { lo: "", hi: "", f: "lo", dbl: false, truth: "", who: null, go: false, sheet: null, warned: false, enter: false };
 const save = () => write(KEY, S);
 
 /* ---- numbers ---- */
@@ -439,25 +452,36 @@ const V = {
     const nth = n => n + (["th", "st", "nd", "rd"][n > 3 ? 0 : n]);
     const row = (p, i) => { const x = s[p.id], l = x.a ? pc(x.a.lo) : 0, w = x.a ? Math.max(x.ok || closest() ? 7 : 2.5, pc(x.a.hi) - l) : 0;
       const left = closest() ? Math.max(0, Math.min(93, l - 3.5)) : Math.min(x.a && x.size === 0 && x.ok ? 46.5 : l, 97.5), pos = 1 + list.filter(q => val(q) < val(p)).length;
-      return `<div class="r${x.ok ? " ok" : ""}${x.best ? " first" : ""}" style="--i:${i}"><div class="top">${x.best ? `<span class="cup"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14H8c0 12 5 17 13 18M46 14h10c0 12-5 17-13 18" fill="none" stroke="#FFC61A" stroke-width="5"/><path d="M16 8h32v16c0 11-7 18-16 18s-16-7-16-18zM28 40h8v10h-8zM19 50h26v7H19z" fill="#FFC61A"/></svg><em>1st</em></span>` : `<em>${x.none || !closest() && !x.ok ? "Miss" : nth(pos)}</em>`}
+      return `<div class="r${x.ok ? " ok" : ""}${x.best ? " first" : ""}" style="--i:${i}"><div class="top">${x.best ? `<span class="cup">${CUP}<em>1st</em></span>` : `<em>${x.none || !closest() && !x.ok ? "Miss" : nth(pos)}</em>`}
         <div class="who2"><b${p.name.length > 9 ? ' class="long"' : ""}>${esc(p.name)}</b><span>${x.a ? (x.size || closest() ? rng(x.a) : fmt(x.a.lo)) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><span class="pts${x.pts < 0 ? " neg" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span></div>
         ${x.a ? `<div class="gap"><div class="track"><i style="left:${left}%;width:${w}%"></i><u></u></div><b>${gap(x)}</b></div>` : ""}</div>`; };
     return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}" role="heading" aria-level="1">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : right || closest() ? "" : `<p class="fact">Nobody got it. That was a tough one.</p>`}
       ${standings(t)}<section class="res${list.length > 4 ? " many" : ""}" style="--gw:${gw}em">${list.map(row).join("")}</section><p class="key">The black line shows the answer.</p></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
-  done: () => { const { list, split } = placings(), w = list.filter(x => x.pos === 1), rs = counted().map(score);
-    return head(`<h1>${w.length > 1 ? "It's a draw" : esc(w[0].p.name) + (w[0].p.name.length > 9 ? " wins" : " wins!")}</h1><p class="sub">${w.length > 1 ? w.map(x => esc(x.p.name)).join(" and ") + " share it." : split ? `More than one got there. ${closest() ? "Closest" : "Smallest range"} on the last question wins.` : `After ${rs.length} question${rs.length === 1 ? "" : "s"}.`}</p>`) + `<div class="body"><section class="panel rows">${list.map(x => {
-      const mine = rs.map(s => s[x.p.id]).filter(Boolean), ok = mine.filter(m => m.ok).length, best = mine.filter(m => m.best).length;
-      return `<div class="place"><span class="rank ${["g", "s", "b"][x.pos - 1] || ""}" aria-label="Place ${x.pos}">${x.pos}</span><div><b>${esc(x.p.name)}</b><span>${closest() ? best === 0 ? "Never closest" : `Closest ${best === 1 ? "once" : best === 2 ? "twice" : best + " times"}` : `${ok} of ${mine.length} right, ${best} smallest`}</span></div><span class="tot">${x.t}</span></div>`; }).join("")}</section></div>` + foot(B("backreveal", "Back", "sec"), `<button class="btn pri" data-a="sheet" data-v="again">Play again${I.next}</button>`); }
+  done: () => {
+    const { list, split } = placings(), w = list.filter(x => x.pos === 1), rest = list.filter(x => x.pos > 1), rs = counted().map(score), n = rs.length;
+    const stat = p => { const m = rs.map(s => s[p.id]).filter(Boolean), won = m.filter(x => x.best).length, ok = m.filter(x => x.ok).length; return closest() ? `Closest on ${won} of ${m.length}` : `${ok} of ${m.length} right, won ${won}`; };
+    // The guess of the game: the tightest one for the size of the answer. Years are judged out of 100.
+    let star = null; counted().forEach((q, k) => S.players.forEach(p => { const x = rs[k][p.id]; if (!x || !x.ok || !x.a) return; const v = x.size / (/year/i.test(q.q.t) && q.q.a > 999 && q.q.a < 2200 ? 100 : Math.abs(q.q.a) || 1); if (!star || v < star.v) star = { v, p, x, q: q.q }; }));
+    return `<section class="turn final"><div class="fin">
+      <div class="champ">${CUP}<p>${w.length > 1 ? "It's a draw" : "The winner is"}</p><h1 class="${w.length > 1 ? "l" : nameSize(w[0].p.name)}">${w.map(x => esc(x.p.name)).join(" and ")}</h1><p class="score">${w[0].t} point${w[0].t === 1 ? "" : "s"}${w.length > 1 ? " each" : ""}</p><p class="why">${split ? `More than one got there. ${closest() ? "Closest" : "Smallest range"} on the last question wins.` : w.length === 1 ? `Won ${rs.filter(s => s[w[0].p.id]?.best).length} of ${n} question${n === 1 ? "" : "s"}` : `After ${n} question${n === 1 ? "" : "s"}`}</p></div>
+      ${rest.length ? `<ol class="rest">${rest.map(x => `<li><em class="rank ${["", "s", "b"][x.pos - 1] || ""}">${x.pos}</em><span><b>${esc(x.p.name)}</b><small>${stat(x.p)}</small></span><strong>${x.t}</strong></li>`).join("")}</ol>` : ""}
+      ${star ? `<div class="star"><h2>Guess of the game</h2><p><b>${esc(star.p.name)}</b> said ${rng(star.x.a).replace("Exactly", "exactly")}. The answer was ${fmt(star.q.a)}.</p>${star.q.t ? `<small>${esc(star.q.t)}</small>` : ""}</div>` : ""}</div>
+      ${ui.party ? `<div class="bits" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => { const t = i / 40 * 6.283, d = 40 + (i * 37) % 40; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.4)}vmin;--r:${i * 67}deg;background:${["#7C2D12", "#fff", "#FF7A1A"][i % 3]}"></i>`; }).join("")}</div>` : ""}
+      <div class="row">${B("backreveal", "Back", "sec")}<button class="btn pri dark" data-a="sheet" data-v="again">Play again${I.next}</button></div></section>`;
+  }
 };
 // Pass the phone: tap a name, add a guess, and it comes back here with that guess hidden.
+const CUP = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14H8c0 12 5 17 13 18M46 14h10c0 12-5 17-13 18" fill="none" stroke="#FFC61A" stroke-width="5"/><path d="M16 8h32v16c0 11-7 18-16 18s-16-7-16-18zM28 40h8v10h-8zM19 50h26v7H19z" fill="#FFC61A"/></svg>`;
 const nameSize = n => n.length > 10 ? "l" : n.length > 6 ? "m" : "";
 function passView() {
   const r = R(), t = totals(), inn = S.players.filter(p => r.ans[p.id]).length, all = inn === S.players.length;
-  if (ui.go) return head(`<p class="qbig">${esc(r.q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("unpick", "Back", "sec"), B("submit", "Submit"));
+  if (ui.go) return head(`<p class="qbig">${esc(r.q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("unpick", "Back", "sec"), `<button class="btn pri" data-a="submit" id="sub"></button>`);
   return head("", qn()) + `<div class="body hub"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="3" maxlength="160" aria-label="Your question" placeholder="Type your question, or leave it blank and read it out">${esc(r.q.t)}</textarea>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p>`}</section>
     <p class="who" aria-live="polite">${all ? "Everyone's in. Hold the phone up!" : inn ? "Who's next?" : "Who's guessing first?"}</p>
     <div class="picks" style="--c:${S.players.length > 6 ? 3 : 2}">${S.players.map(p => { const d = !!r.ans[p.id]; return `<button class="${d ? "in" : ""}${p.name.length > 8 ? " long" : ""}" data-a="pick" data-v="${p.id}"><span>${esc(p.name)}</span><small>${d ? I.tick + "In" : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div></div>` + foot(inn || r.q.own ? "" : B("skip", "Skip", "sec"), B("reveal", r.q.own ? "Add answer" : "Show answer", "pri", !inn));
 }
+// Bars of different ranges behind the answer. They slide in from both sides and close on it.
+const RANGES = `<div class="ranges" aria-hidden="true">${[[4, -12, 58], [15, 48, 70], [26, 6, 44], [37, 62, 50], [48, -20, 62], [59, 34, 78], [70, -6, 40], [81, 52, 60], [92, 10, 66]].map(([t, l, w], i) => `<i style="top:${t}%;left:${l}%;width:${w}%;--d:${i % 2 ? 1 : -1};--i:${i}"></i>`).join("")}</div>`;
 // Counts 3, 2, 1, spins the digits, then lands on the answer. A tap skips straight to it.
 let beat = 0;
 function runReveal() {
@@ -477,7 +501,7 @@ function land() { clearInterval(beat); ui.step = "in"; render(); navigator.vibra
 function showView() {
   const r = R(), as = fmt(r.q.a);
   const z = t => { const n = t.replace(/[,.]/g, "").length + .4 * t.replace(/\d/g, "").length; return `font-size:min(${Math.min(190, Math.round(500 / n))}px, ${Math.min(42, (100 / n).toFixed(1))}vw, 38vh)`; }, inn = ui.step === "in";
-    return `<section class="turn dark big${inn ? " land" : ""}" data-a="showwin"><div class="mid"><p class="tq">${esc(r.q.t || "Your question")}</p><p>${inn ? "The answer is" : "Ready?"}</p>
+    return `<section class="turn dark big${inn ? " land" : ""}" data-a="showwin">${inn ? RANGES : ""}<div class="mid"><p class="tq">${esc(r.q.t || "Your question")}</p><p>${inn ? "The answer is" : "Ready?"}</p>
       <div class="num"><h1 style="${z(as)}">${inn ? as : ""}</h1><b class="cd" aria-hidden="true"></b></div>${inn ? `<div class="bits" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 6.283, d = 34 + (i * 37) % 30; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.35)}vmin;--r:${i * 67}deg;background:${["#FFD84D", "#fff", "#FF9A4D"][i % 3]}"></i>`; }).join("")}</div>` : ""}</div>
       <div class="row"${inn ? "" : ' style="visibility:hidden"'}>${B("showwin", "Who won?")}</div></section>`;
 }
@@ -511,9 +535,9 @@ const limits = f => { const on = S.phase === "answers" && !closest(), lo = num(u
 const nudge = (v, k, st, f) => { const [a, b] = limits(f); return String(Math.min(b, Math.max(a, tidy(Number(v) + k * st)))); };
 const wrongWay = () => !closest() && num(ui.lo) !== null && num(ui.hi) !== null && num(ui.lo) > num(ui.hi);
 function sayWrongWay() { ui.spun = true; if (ui.f === "lo") toast(`The lowest can't be more than ${show(ui.hi)}. Change one of them.`, 4500); else toast(`The highest can't be less than ${show(ui.lo)}. Change one of them.`, 4500); }
-const tip = () => { const f = ui.f, [a, b] = limits(f); return f === "hi" && num(ui.lo) !== null ? `Has to be ${show(ui.lo)} or more` : f === "lo" && b !== Infinity ? `Has to be ${show(ui.hi)} or less` : "Type a number, then drag it up or down"; };
+const tip = () => { const f = ui.f, [a, b] = limits(f); if (draft() && num(ui[f]) === null) return `Or press Just ${show(ui.lo || ui.hi)} for one exact number`; return f === "hi" && num(ui.lo) !== null ? `Has to be ${show(ui.lo)} or more` : f === "lo" && b !== Infinity ? `Has to be ${show(ui.hi)} or less` : "Type a number, then drag it up or down"; };
 function reel(v, f) {
-  if (v === "" || v === ".") return `<div class="reel"><b></b></div>`;
+  if (v === "" || v === ".") return `<div class="reel empty"><b>${v}</b></div>`;
   const st = stepFor(v), n = Number(v), [a, b] = limits(f), side = k => { const x = tidy(n + k * st); return x < a || x > b ? "" : show(String(x)); }, c = sizeCls(show(v));
   return `<div class="reel spun"><div class="strip">${[-2, -1, 0, 1, 2].map(k => k ? `<small class="${c}">${side(k)}</small>` : `<b class="${c}">${show(v)}</b>`).join("")}</div></div>`;
 }
@@ -554,8 +578,9 @@ function draft() {
   if (lo === null && hi === null) return null; if (lo === null) lo = hi; if (hi === null) hi = lo;
   return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
-const clearDraft = () => { ui.lo = ui.hi = ""; ui.f = "lo"; ui.dbl = false; ui.who = null; ui.fresh = false; ui.go = false; ui.spun = false; ui.nudged = false; };
-const paint = () => { const e = document.getElementById("entry"); if (e) { const q = mark2(); e.innerHTML = entryHTML(); refocus(q); } };
+const clearDraft = () => { ui.lo = ui.hi = ""; ui.f = "lo"; ui.dbl = false; ui.who = null; ui.fresh = false; ui.go = false; ui.spun = false; };
+const subText = () => closest() || num(ui.lo) !== null && num(ui.hi) !== null ? "Submit" : num(ui.lo) !== null && ui.f === "lo" ? "Set highest" : num(ui.hi) !== null && ui.f === "hi" ? "Set lowest" : draft() ? `Just ${show(ui.lo || ui.hi)}` : "Submit";
+const paint = () => { const e = document.getElementById("entry"), b = document.getElementById("sub"); if (b) { b.innerHTML = subText() + I.next; b.disabled = !draft(); b.className = "btn " + (/^Just/.test(subText()) ? "sec" : "pri"); } if (e) { const q = mark2(); e.innerHTML = entryHTML(); refocus(q); } };
 
 const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</button>`;
 const SH = {
@@ -601,7 +626,7 @@ function syncBack() {
 addEventListener("popstate", () => {
   if (draining) { draining = false; if (S.phase !== "intro") syncBack(); return; }
   if (ui.sheet) A.close(); else if (S.phase === "intro") return syncBack(); else if (S.phase === "show") A.showwin(); else {
-    const b = app.querySelector(".foot .btn.sec"), old = S.phase === "reveal" && S.cur < S.rounds.length - 1;
+    const b = app.querySelector(".foot .btn.sec, .final .btn.sec"), old = S.phase === "reveal" && S.cur < S.rounds.length - 1;
     if (old) A.latest(); else if (b && b.dataset.a !== "skip") A[b.dataset.a](); else A.home();
   }
   syncBack();
@@ -656,7 +681,8 @@ const A = {
   unpick() { clearDraft(); toastEl.innerHTML = ""; render(); },
   submit() {
     const c = current(), d = draft(); if (!d) return toast("Type your guess first."); if (wrongWay()) return sayWrongWay();
-    if (!closest() && (ui.lo === "" || ui.hi === "") && !ui.nudged) { ui.nudged = true; ui.f = ui.lo === "" ? "lo" : "hi"; paint(); return toast(`Now add the ${ui.f === "lo" ? "lowest" : "highest"}. If you mean one exact number, press Submit again.`, 5000); }
+    if (!closest() && (num(ui.lo) === null) !== (num(ui.hi) === null) && (ui.f === "lo" ? num(ui.lo) : num(ui.hi)) !== null) { ui.f = ui.f === "lo" ? "hi" : "lo"; ui.spun = false; ui.moved = Date.now(); return paint(); }
+    if (Date.now() - (ui.moved || 0) < 600) return; // a double tap on Set highest shouldn't send an exact guess
     R().ans[c.id] = { ...d, ...(ui.dbl ? { d: 1 } : {}) }; clearDraft(); toastEl.innerHTML = ""; save(); render();
   },
   nextguess() { const c = current(); if (c && draft()) A.give(c); },
@@ -688,7 +714,7 @@ const A = {
   latest() { S.cur = S.rounds.length - 1; go(R().done ? "reveal" : S.was && S.was !== "reveal" ? S.was : firstPhase()); },
   prev() { A.open(S.cur - 1); },
   open(v) { if (!(S.cur < S.rounds.length - 1)) S.was = S.phase === "truth" ? "answers" : S.phase; S.cur = +v; clearDraft(); closeSheet(); go("reveal"); },
-  finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; go("done"); },
+  finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; ui.party = true; go("done"); ui.party = false; navigator.vibrate?.([80, 60, 160]); },
   backreveal() { S.cur = S.rounds.length - 1; go("reveal"); },
   again() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
   menu() { openSheet("menu"); }, sheet(v) { openSheet(v); }, close() { if (ui.sheet === "players") return A.saveplayers(); closeSheet(); }
