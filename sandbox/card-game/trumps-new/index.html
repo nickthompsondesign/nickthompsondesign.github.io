@@ -278,9 +278,11 @@
   .add { width: 100%; min-height: 48px; margin-top: 8px; border-radius: 14px; border: 1.5px dashed var(--edge-strong); background: transparent; color: var(--mut); font-size: 16px; }
 
   /* Seating */
+  .stat-tabs { margin-bottom: 14px; } .stat-tabs button { flex: 1; }
+  .sheet-facts { margin-top: 14px; background: var(--surf2); border-color: var(--line); color: var(--ink); box-shadow: none; } .sheet-facts h2, .sheet-facts li::marker { color: var(--ink-soft); }
   .seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surf2); border: 1px solid var(--line); margin-bottom: 8px; }
   .seg button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--mut); font-size: 15px; font-weight: 600; }
-  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+  .seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
   .seating[data-view="list"] .table-view, .seating[data-view="table"] .seat-list { display: none; }
   .seat-list { list-style: none; margin: 0; padding: 0; }
   .seat-row { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 0; border-bottom: 1px solid var(--line); transition: transform .25s var(--ease), background .2s, box-shadow .2s; }
@@ -332,6 +334,8 @@
   .suggest button.on { background: var(--surf2); }
   .name-row span.seat-name { flex: 1; font-size: 17px; font-weight: 600; padding: 8px 0; }
   .name-row input.seat-name { flex: 1; }
+  .gbtn { flex: 0 0 auto; min-width: 64px; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1.5px dashed var(--line); background: transparent; color: var(--mut); font-size: 15px; font-weight: 600; }
+  .gbtn.set { border-style: solid; border-color: var(--accent); background: var(--surf2); color: var(--ink); }
   /* Round in play: A pill in the header */
   .live-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; margin-left: 8px; padding: 4px 12px 4px 8px; border-radius: 999px; background: var(--paper); color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
   .leads + .live-pill { margin-left: 12px; }
@@ -1206,9 +1210,20 @@ function nameCounts() {
     out[k] = { name: cur ? cur.name : name, c: Math.max(cur ? cur.c : 0, +c || 0) };
   };
   Object.entries(localNames()).forEach(([k, c]) => add(k, c));
-  Object.entries(SHARED_NAMES).forEach(([k, c]) => add(k, c));
+  Object.entries(SHARED_NAMES).forEach(([k, c]) => { if (k[0] !== "_") add(k, c); });
   loadTours().forEach(t => t.players.forEach(p => add(p.name, t.games.length)));
   return out;
+}
+// He / she for each player, so the facts can say "his" and "her". Kept per name on this phone, and in names.json under "_gender".
+const GKEY = "trumps-gender-v1";
+function localGenders() { try { return JSON.parse(localStorage.getItem(GKEY) || "{}") || {}; } catch (e) { return {}; } }
+function genders() { return Object.assign({}, SHARED_NAMES._gender || {}, localGenders()); }
+function gOf(p) { if (!p) return ""; return p.g || genders()[String(p.name || "").trim().toLowerCase()] || ""; }
+const PRON = { they: ["he", "she", "they"], their: ["his", "her", "their"], them: ["him", "her", "them"], themselves: ["himself", "herself", "themselves"], em: ["him", "her", "'em"], theirs: ["his", "hers", "theirs"], gets: ["gets", "gets", "get"] };
+function pr(p, w) { const g = gOf(p); return PRON[w][g === "m" ? 0 : g === "f" ? 1 : 2]; }
+function setGender(p, g) {
+  p.g = g; const name = String(p.name || "").trim().toLowerCase(); if (!name || isDefaultName(name)) return;
+  const l = localGenders(); if (g) l[name] = g; else l[name] = ""; try { localStorage.setItem(GKEY, JSON.stringify(l)); } catch (e) {}
 }
 function recordNames(players) {
   const counts = nameCounts(), local = localNames();
@@ -1271,6 +1286,13 @@ fetch("names.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(
 }).catch(() => {});
 const PUBLISH_URL = "https://github.com/nickthompsondesign/nickthompsondesign.github.io/upload/main/card-game/trumps";
 const tourById = id => loadTours().find(t => t.id === id);
+// Cheeky endings for the fun facts. The pick is fixed for a given round of a given game, so looking back shows the same line.
+function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function quip(list, r, key, p) {
+  const seed = S.players.map(p => p.name).join("|") + "|" + (S.startedAt || "") + "|" + r + "|" + key;
+  let h = 5381; for (let i = 0; i < seed.length; i++) h = (h * 33 + seed.charCodeAt(i)) >>> 0;
+  return list[h % list.length].replace(/\{(\w+)\}/g, (m, w) => PRON[w] ? pr(p, w) : m);
+}
 function tourStandings(t) {
   const rows = t.players.map(p => ({ id: p.id, name: p.name, wins: 0, points: 0, games: 0 }));
   t.games.forEach(g => {
@@ -1304,6 +1326,7 @@ function playersBlock() {
       <span class="seatno">${i + 1}</span>
       ${locked ? `<span class="seat-name">${esc(p.name)}</span>`
         : `<input class="seat-name" value="${esc(p.name)}" data-a="name" data-id="${p.id}" aria-label="Player ${i + 1} name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" enterkeyhint="next" />`}
+      <button class="gbtn${gOf(p) ? " set" : ""}" data-a="gender" data-id="${p.id}" aria-label="${esc(p.name)}: ${gOf(p) === "m" ? "he" : gOf(p) === "f" ? "she" : "he or she not set"}. Tap to change">${gOf(p) === "m" ? "He" : gOf(p) === "f" ? "She" : "He/She"}</button>
       ${locked ? "" : `<button class="sq x" data-a="remove" data-id="${p.id}" ${n() <= 2 ? "disabled" : ""} aria-label="Remove ${esc(p.name)}">${ICON.close}</button>`}
     </li>`).join("")}</ol>
     ${locked ? `<p class="hint" style="margin:12px 0 0">These are the tournament's players. For different players, start a new tournament.</p>`
@@ -1542,10 +1565,10 @@ function factFor(r, avoid) {
   const out = list.filter(p => total(p.id) + maxFrom(r + 1) < top && total(p.id) - pts(p, r) + maxFrom(r) >= topBefore);
   if (out.length) {
     const alive = list.filter(p => total(p.id) + maxFrom(r + 1) >= top), names = alive.map(nm);
-    const text = alive.length === 1 ? `Nobody can catch ${names[0]} now. Start the engraving.`
+    const text = alive.length === 1 ? `Nobody can catch ${names[0]} now. ${quip(["Start the engraving.", "Get the trophy polished.", "Someone fetch the bunting.", "Book the open-top bus.", "Game over, bar the shouting.", "Everyone else is playing for pride.", "Cue the lap of honour.", "Get the kettle on, it's done."], r, "won")}`
       : alive.length === 2 ? `It's a two-horse race now: ${names[0]} or ${names[1]}.`
       : alive.length === 3 ? `Only ${names[0]}, ${names[1]} and ${names[2]} can still win it.`
-      : out.length === 1 ? `${nm(out[0])} can't win now. Still time to be a spoiler.` : `${out.map(nm).join(" and ")} can't win now.`;
+      : out.length === 1 ? `${nm(out[0])} can't win now. ${quip(["Still time to be a spoiler.", "Nothing to lose now. Dangerous.", "Playing for pride now, bless {em}.", "Free to cause chaos now.", "Time to ruin someone else's night."], r, "out", out[0])}` : `${out.map(nm).join(" and ")} can't win now.`;
     return { type: "out", text };
   }
   // 2. a new leader
@@ -1569,8 +1592,8 @@ function factFor(r, avoid) {
   const star = best1(S.players, p => pts(p, r));
   const tp = tourPast();
   if (star && tp && pts(star, r) >= 12 && pts(star, r) > prevBest && pts(star, r) > tp.topRound && tp.games.some(g => g.results.some(x => x.log)))
-    return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round ever in ${tp.name}. Show-off!` };
-  if (star && r >= 3 && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round of the game. Show-off!` };
+    return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round ever in ${tp.name}. ${quip(["Show-off!", "Steady on!", "Proper flash, that.", "Leave some for the rest!"], r, "show")}` };
+  if (star && r >= 3 && pts(star, r) >= 15 && pts(star, r) > prevBest) return { type: "record", text: `${nm(star)}'s +${pts(star, r)} is the best round of the game. ${quip(["Show-off!", "Steady on!", "Proper flash, that.", "Leave some for the rest!"], r, "show")}` };
 
   // 4. patterns: for each player, how their guessing compares between two situations, and what going over
   // or under has led to. The strongest pattern not used in the last three rounds wins.
@@ -1599,19 +1622,19 @@ function factFor(r, avoid) {
       if (sp.k === "after") {
         const X = nm(p), aR = hi.x === "a";
         if (lo.h === 0) text = aR ? `After a miss, ${X} always misses the next one too.` : `After a right guess, ${X} always misses the next one.`;
-        else if (hi.h === hi.n) text = aR ? `When ${X} guesses right, they get the next one right too. Every time!` : `Every time ${X} misses, they get the next one right. Never down for long!`;
+        else if (hi.h === hi.n) text = aR ? `When ${X} guesses right, ${pr(p, "they")} ${pr(p, "gets")} the next one right too. Every time!` : `Every time ${X} misses, ${pr(p, "they")} ${pr(p, "gets")} the next one right. Never down for long!`;
         else return;
       } else
       if (lo.h === 0) text = `${nm(p)} hasn't got a single guess ${cb[0]}right${cb[1]}.`;
-      else if (hi.h === hi.n) text = `${nm(p)} has got every guess ${ca[0]}right${ca[1]}. Lucky charm?`;
+      else if (hi.h === hi.n) text = `${nm(p)} has got every guess ${ca[0]}right${ca[1]}. ${quip(["Lucky charm?", "Someone check {their} sleeves.", "Smells fishy.", "Proper jammy."], r, "charm", p)}`;
       else return;
       found.push({ type: "p-" + sp.k, who: p.id, text, w: d * Math.min(hi.n, lo.n) + 1 });
     });
     // big guesses that come off
     const big = rs.filter(i => rd(i).bids[p.id] >= 3);
     if (big.length >= 2) { const k = big.filter(i => hit(p, i)).length;
-      if (k === big.length) found.push({ type: "big", who: p.id, text: `${nm(p)} has got ${big.length === 2 ? "both" : "all " + big.length} big guesses (3 or more) right. Confidence pays.`, w: big.length + 1.5 });
-      else if (k === 0 && big.length >= 3) found.push({ type: "big", who: p.id, text: `${nm(p)} has missed ${big.length === 2 ? "both" : "all " + big.length} big guesses (3 or more). Ambitious.`, w: big.length + .5 }); }
+      if (k === big.length) found.push({ type: "big", who: p.id, text: `${nm(p)} has got ${big.length === 2 ? "both" : "all " + big.length} big guesses (3 or more) right. ${quip(["Confidence pays.", "Big talk, big delivery.", "Cocky, but fair."], r, "bigok")}`, w: big.length + 1.5 });
+      else if (k === 0 && big.length >= 3) found.push({ type: "big", who: p.id, text: `${nm(p)} has missed ${big.length === 2 ? "both" : "all " + big.length} big guesses (3 or more). ${quip(["Ambitious.", "Big talk, small delivery.", "Eyes bigger than their belly."], r, "bigbad")}`, w: big.length + .5 }); }
   });
 
   const facts = [ // other kinds of fact; the round number picks where to start
@@ -1619,24 +1642,24 @@ function factFor(r, avoid) {
       const ps = S.players.filter(p => rounds(p).length >= 3); if (ps.length < 2) return null;
       const rate = p => rounds(p).filter(i => hit(p, i)).length / rounds(p).length, p = best1(ps, rate); if (!p) return null;
       const n = rounds(p).length, h = rounds(p).filter(i => hit(p, i)).length;
-      return h === n ? `${nm(p)} has got every guess right so far. Suspicious.` : `${nm(p)} guesses right ${pc(h, n)} of the time. Best at the table.`;
+      return h === n ? `${nm(p)} has got every guess right so far. ${quip(["Suspicious.", "Someone check {their} sleeves.", "Something's not right here.", "Bang to rights."], r, "sus", p)}` : `${nm(p)} guesses right ${pc(h, n)} of the time. Best at the table.`;
     },
     () => { // over or under-guessing habit
       let bestP = null, bestK = 0, way = "";
       S.players.forEach(p => { const rs = rounds(p); if (rs.length < 4) return;
         const over = rs.filter(i => rd(i).tricks[p.id] > rd(i).bids[p.id]).length, under = rs.filter(i => rd(i).tricks[p.id] < rd(i).bids[p.id]).length;
         [[over, "more"], [under, "fewer"]].forEach(([k, w]) => { if (k >= 3 && k * 2 >= rs.length && k > bestK) { bestP = p; bestK = k; way = w; } }); });
-      return bestP ? `${nm(bestP)} has gone ${way === "more" ? "over" : "under"} on ${pc(bestK, rounds(bestP).length)} of their guesses. ${way === "more" ? "Guess higher!" : "Guess lower!"}` : null;
+      return bestP ? `${nm(bestP)} has gone ${way === "more" ? "over" : "under"} on ${pc(bestK, rounds(bestP).length)} of ${pr(bestP, "their")} guesses. ${way === "more" ? quip(["Guess higher!", "Aim higher, sunshine!", "Have a bit more faith!"], r, "hi") : quip(["Guess lower!", "Rein it in!", "Bit greedy, that."], r, "lo")}` : null;
     },
     () => { // what missed guesses have cost
       const cands = list.slice(1).map(p => ({ p, m: rounds(p).filter(i => !hit(p, i)).length, gap: top - total(p.id) })).filter(o => o.m * 10 > o.gap && o.m >= 2);
       if (!cands.length) return null; const o = cands.sort((a, b) => b.m - a.m)[0];
-      return `${nm(o.p)} is ${o.gap} points off first. Their misses have cost them ${o.m * 10}. So close!`;
+      return `${nm(o.p)} is ${o.gap} points off first. ${cap(pr(o.p, "their"))} misses have cost ${pr(o.p, "them")} ${o.m * 10}. ${quip(["So close!", "Gutting.", "Kicking {themselves}.", "That's gotta hurt."], r, "close", o.p)}`;
     },
     () => { // where the points come from
       const ps = S.players.filter(p => rounds(p).length >= 3 && total(p.id) > 0); if (ps.length < 2) return null;
       const share = p => rounds(p).filter(i => hit(p, i)).length * 10 / total(p.id), p = best1(ps, share);
-      return p && share(p) >= .5 ? `${Math.round(share(p) * 100)}% of ${nm(p)}'s points are bonuses for guessing right. Brains over cards.` : null;
+      return p && share(p) >= .5 ? `${Math.round(share(p) * 100)}% of ${nm(p)}'s points are bonuses for guessing right. ${quip(["Brains over cards.", "Clever clogs.", "All head, no hand."], r, "brains")}` : null;
     },
     () => { // this trump suit
       const st = suitFor(r), same = []; for (let i = 0; i <= r; i++) if (roundDone(i) && suitFor(i).k === st.k) same.push(i);
@@ -1657,21 +1680,21 @@ function factFor(r, avoid) {
       const p = best1(S.players, q => rounds(q).filter(i => rd(i).bids[q.id] === 0).length); if (!p) return null;
       const z = rounds(p).filter(i => rd(i).bids[p.id] === 0), h = z.filter(i => hit(p, i)).length;
       if (z.length < 3) return null;
-      return h === z.length ? `${nm(p)} has guessed zero ${times(z.length)} and got it every time. The art of doing nothing.` : `${nm(p)} has guessed zero ${times(z.length)} but only got it ${h ? times(h) : "right none of them"}.`.replace("got it right none of them", "got none right");
+      return h === z.length ? `${nm(p)} has guessed zero ${times(z.length)} and got it every time. ${quip(["The art of doing nothing.", "Professional skiver.", "Doing nothing, beautifully."], r, "zero")}` : `${nm(p)} has guessed zero ${times(z.length)} but only got it ${h ? times(h) : "right none of them"}.`.replace("got it right none of them", "got none right");
     },
     () => { // changes of lead
       let k = 0; for (let i = 1; i <= r; i++) { const a = leaderAt(i - 1), b = leaderAt(i); if (a && b && a.id !== b.id) k++; }
-      return k >= 2 ? `First place has changed hands ${times(k)}. Nobody's safe!` : null;
+      return k >= 2 ? `First place has changed hands ${times(k)}. ${quip(["Nobody's safe!", "Proper ding-dong, this.", "What a scrap!"], r, "safe")}` : null;
     },
     () => { // last place: still in it?
       const last = list[list.length - 1], gap = top - total(last.id); if (list.length < 2 || gap <= 0 || gap > maxFrom(r + 1)) return null;
       const k = Math.ceil(gap / 10);
-      return k <= left ? `${nm(last)} is ${gap} points off first. ${k} right guess${k === 1 ? "" : "es"} could close the gap. Don't give up!` : null;
+      return k <= left ? `${nm(last)} is ${gap} points off first. ${k} right guess${k === 1 ? "" : "es"} could close the gap. ${quip(["Don't give up!", "Not over yet!", "Chin up!", "Still in it, just about."], r, "chin")}` : null;
     },
     () => { // the table's guesses this round
       const B = S.players.reduce((t, p) => t + (rd(r).bids[p.id] ?? 0), 0);
-      if (B > c) return `Everyone's guesses added up to ${B}, but there were only ${c} hands. Someone had to miss!`;
-      if (B < c) return `Everyone's guesses added up to ${B}, with ${c} hands to win. Too modest!`;
+      if (B > c) return `Everyone's guesses added up to ${B}, but there were only ${c} hands. ${quip(["Someone had to miss!", "Greedy lot.", "Someone's going home disappointed."], r, "miss")}`;
+      if (B < c) return `Everyone's guesses added up to ${B}, with ${c} hands to win. ${quip(["Too modest!", "Shy bunch.", "Somebody got a freebie."], r, "modest")}`;
       return null;
     },
   ];
@@ -1679,21 +1702,21 @@ function factFor(r, avoid) {
   if (r >= 2) {
     const recent = p => [r, r - 1, r - 2].reduce((t, i) => t + (roundDone(i) && rd(i).bids[p.id] != null ? pts(p, i) : 0), 0);
     const hot = best1(S.players, recent), vals = S.players.map(recent).sort((a, b) => b - a);
-    if (hot && recent(hot) >= 25 && recent(hot) - vals[1] >= 8) found.push({ type: "m-hot", who: hot.id, w: 3.5, text: `${nm(hot)} has scored ${recent(hot)} in the last 3 rounds, more than anyone. On fire!` });
+    if (hot && recent(hot) >= 25 && recent(hot) - vals[1] >= 8) found.push({ type: "m-hot", who: hot.id, w: 3.5, text: `${nm(hot)} has scored ${recent(hot)} in the last 3 rounds, more than anyone. ${quip(["On fire!", "Red hot!", "Can't stop, won't stop.", "Someone cool {them} down."], r, "hot", hot)}` });
     const cold = best1(S.players, p => -recent(p));
-    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: recent(cold) ? `${nm(cold)} has scored just ${recent(cold)} in the last 3 rounds. Cold spell.` : `${nm(cold)} hasn't scored in the last 3 rounds. Cold spell.` });
+    if (cold && recent(cold) <= 5 && S.players.length > 2) found.push({ type: "m-cold", who: cold.id, w: 3, text: recent(cold) ? `${nm(cold)} has scored just ${recent(cold)} in the last 3 rounds. ${quip(["Cold spell.", "Gone off the boil.", "Having a mare.", "Someone get {them} a cuppa."], r, "cold", cold)}` : `${nm(cold)} hasn't scored in the last 3 rounds. ${quip(["Cold spell.", "Gone off the boil.", "Having a mare.", "Someone get {them} a cuppa."], r, "cold", cold)}` });
   }
   if (r >= 3 && list.length > 1) {
     const a = list[0], b = list[1], now = total(a.id) - total(b.id), then = totalAt(a, r - 3) - totalAt(b, r - 3);
-    if (now > 0 && then > 0 && now - then >= 12) found.push({ type: "m-gap", who: a.id, w: 4, text: `3 rounds ago ${nm(a)} was ${then} ahead of ${nm(b)}. Now it's ${now}. Pulling away!` });
-    else if (now > 0 && then - now >= 12) found.push({ type: "m-gap", who: b.id, w: 4, text: `3 rounds ago ${nm(b)} was ${then} behind ${nm(a)}. Now it's just ${now}. The chase is on!` });
+    if (now > 0 && then > 0 && now - then >= 12) found.push({ type: "m-gap", who: a.id, w: 4, text: `3 rounds ago ${nm(a)} was ${then} ahead of ${nm(b)}. Now it's ${now}. ${quip(["Pulling away!", "See ya later!", "Off into the distance."], r, "away")}` });
+    else if (now > 0 && then - now >= 12) found.push({ type: "m-gap", who: b.id, w: 4, text: `3 rounds ago ${nm(b)} was ${then} behind ${nm(a)}. Now it's just ${now}. ${quip(["The chase is on!", "Squeaky bum time!", "Here we go!"], r, "chase")}` });
     const placeAt = (p, i) => new Set(S.players.map(q => totalAt(q, i)).filter(v => v > totalAt(p, i))).size + 1;
     const moves = S.players.map(p => ({ p, from: placeAt(p, r - 3), to: placeAt(p, r) })), cnt = S.players.length;
     const word = n => n === cnt && cnt > 2 ? "last" : ordinal(n);
     const up = moves.filter(m => m.from - m.to >= 2).sort((x, y) => (y.from - y.to) - (x.from - x.to))[0];
     if (up) found.push({ type: "m-move", who: up.p.id, w: 3.5, text: `${nm(up.p)} has climbed from ${word(up.from)} to ${word(up.to)} in 3 rounds.` });
     const down = moves.filter(m => m.to - m.from >= 2 && m.from === 1)[0];
-    if (down) found.push({ type: "m-move", who: down.p.id, w: 3.5, text: `${nm(down.p)} has dropped from 1st to ${word(down.to)} in 3 rounds. Wobble?` });
+    if (down) found.push({ type: "m-move", who: down.p.id, w: 3.5, text: `${nm(down.p)} has dropped from 1st to ${word(down.to)} in 3 rounds. ${quip(["Wobble?", "The wheels are coming off.", "Bit of a slump, that."], r, "wobble")}` });
     // on course: everyone keeps scoring at their game average
     if (left >= 2) {
       const proj = p => total(p.id) + total(p.id) / (r + 1) * left, po = [...S.players].sort((x, y) => proj(y) - proj(x));
@@ -1710,8 +1733,8 @@ function factFor(r, avoid) {
       if (logs.length >= 2 && r < S.startCards * .6) {
         const late = logs.filter(l => { const h = Math.floor(l.length / 2), a = l.slice(0, h).reduce((x, y) => x + y, 0), b = l.slice(h).reduce((x, y) => x + y, 0); return b > a * 1.3; }).length;
         const early = logs.filter(l => { const h = Math.floor(l.length / 2), a = l.slice(0, h).reduce((x, y) => x + y, 0), b = l.slice(h).reduce((x, y) => x + y, 0); return a > b * 1.3; }).length;
-        if (late === logs.length && p.id !== list[0].id) found.push({ type: "t-shape", who: p.id, w: 3.5, text: `In ${tp.name}, ${nm(p)} usually finishes strong. Don't count them out.` });
-        else if (early === logs.length && p.id === list[0].id) found.push({ type: "t-shape", who: p.id, w: 3.5, text: `In ${tp.name}, ${nm(p)} usually starts fast, then fades. Hold on tight.` });
+        if (late === logs.length && p.id !== list[0].id) found.push({ type: "t-shape", who: p.id, w: 3.5, text: `In ${tp.name}, ${nm(p)} usually finishes strong. ${quip(["Don't count {them} out.", "Watch this space."], r, "strong", p)}` });
+        else if (early === logs.length && p.id === list[0].id) found.push({ type: "t-shape", who: p.id, w: 3.5, text: `In ${tp.name}, ${nm(p)} usually starts fast, then fades. ${quip(["Hold on tight.", "Don't get comfy."], r, "fade")}` });
       }
       // pace against their usual total at this point
       const cum = tp.res(p).map(tp.roundPts).filter(l => l.length > r).map(l => l.slice(0, r + 1).reduce((x, y) => x + y, 0));
@@ -1729,14 +1752,14 @@ function factFor(r, avoid) {
       const past = tp.res(p); if (!past.length) return;
       const best = Math.max(...past.map(x => x.score)), worst = Math.min(...past.map(x => x.score));
       const proj = total(p.id) / played * S.startCards, mine = past.flatMap(tp.roundPts);
-      if (mine.length && pts(p, r) >= 12 && pts(p, r) > Math.max(...mine)) found.push({ type: "t-round", who: p.id, w: 4.5, text: `${nm(p)}'s +${pts(p, r)} is their best round ever in ${tp.name}.` });
-      if (played >= 4 && proj > best * 1.05) found.push({ type: "t-best", who: p.id, w: 4, text: `${nm(p)} is on course for their best game ever in ${tp.name}.` });
-      if (played >= 4 && past.length >= 2 && proj < worst * .95) found.push({ type: "t-worst", who: p.id, w: 3.5, text: `${nm(p)} is heading for their lowest score in ${tp.name}. Rally time.` });
+      if (mine.length && pts(p, r) >= 12 && pts(p, r) > Math.max(...mine)) found.push({ type: "t-round", who: p.id, w: 4.5, text: `${nm(p)}'s +${pts(p, r)} is ${pr(p, "their")} best round ever in ${tp.name}.` });
+      if (played >= 4 && proj > best * 1.05) found.push({ type: "t-best", who: p.id, w: 4, text: `${nm(p)} is on course for ${pr(p, "their")} best game ever in ${tp.name}.` });
+      if (played >= 4 && past.length >= 2 && proj < worst * .95) found.push({ type: "t-worst", who: p.id, w: 3.5, text: `${nm(p)} is heading for ${pr(p, "their")} lowest score in ${tp.name}. ${quip(["Rally time.", "Not {their} night.", "Plenty of time to sort it out. Probably."], r, "rally", p)}` });
     });
     const lead = leaderAt(r);
     if (lead && tp.games.length >= 2 && tp.res(lead).length >= 2) {
       const w = tp.wins(lead);
-      if (w === 0) found.push({ type: "t-wins", who: lead.id, w: 4.5, text: `${nm(lead)} has never won a game in ${tp.name}. Could this be the one?` });
+      if (w === 0) found.push({ type: "t-wins", who: lead.id, w: 4.5, text: `${nm(lead)} has never won a game in ${tp.name}. ${quip(["Could this be the one?", "First time for everything."], r, "first")}` });
       else if (S.players.every(q => q === lead || tp.wins(q) < w)) found.push({ type: "t-wins", who: lead.id, w: 3, text: `${nm(lead)} has won ${w} of ${tp.games.length} games in ${tp.name}, and leads this one too.` });
     }
     // sharpest guesser across the tournament, this game included
@@ -1835,7 +1858,7 @@ function gameFacts() {
   if (worst >= Math.min(3, ps.length) && fin(win) > fin(order[1])) F.push({ who: win.id, w: 3 + worst, t: `Comeback: ${nm(win)} was ${worst === ps.length ? "last" : ["", "", "2nd", "3rd"][worst] || worst + "th"} after round ${when} and still won.` });
   // so close
   if (order.length > 1) { const gap = fin(win) - fin(order[1]), k = Math.ceil((gap + 1) / 10);
-    if (gap > 0 && k <= 2) F.push({ who: order[1].id, w: 5, t: gap < 10 ? `${nm(order[1])} missed out by just ${gap}. One more right guess and it was theirs.` : gap === 10 ? `${nm(order[1])} missed out by just 10. One more right guess and it was a tie.` : `Two more right guesses and ${nm(order[1])} would have won.` }); }
+    if (gap > 0 && k <= 2) F.push({ who: order[1].id, w: 5, t: gap < 10 ? `${nm(order[1])} missed out by just ${gap}. One more right guess and it was ${pr(order[1], "theirs")}.` : gap === 10 ? `${nm(order[1])} missed out by just 10. One more right guess and it was a tie.` : `Two more right guesses and ${nm(order[1])} would have won.` }); }
   // took the lead for good
   let since = n; for (let i = n; i >= 1; i--) { if (placeAt(win, i) === 1 && lines.filter(l => l.pts[i] === lines.find(q => q.p.id === win.id).pts[i]).length === 1) since = i; else break; }
   if (since === 1 && n > 3) F.push({ who: win.id, w: 3.5, t: `${nm(win)} led from round 1 to the end. Never in doubt.` });
@@ -1947,6 +1970,13 @@ function moreMenu(t) {
 function publishNote() {
   return ui.published ? `<p class="hint publish-note" role="status">Saved tournaments.json and names.json. <a href="${PUBLISH_URL}" target="_blank" rel="noopener">Open the GitHub upload page</a>, add both files and commit.</p>` : "";
 }
+// Tabs at the top of the table sheet: this game's scores, its stats, and the tournament it belongs to.
+function statTabs(on) {
+  if (!inGame() && S.phase !== "done") return "";
+  const t = S.tournamentId && tourById(S.tournamentId);
+  const tabs = [["scores", "Scores"], ["gstats", "Game stats"], ...(t ? [["tours", "Tournament"]] : [])];
+  return `<div class="seg stat-tabs" role="tablist" aria-label="Scores and stats">${tabs.map(([v, l]) => `<button role="tab" aria-selected="${on === v}" class="${on === v ? "on" : ""}" data-a="sheet" data-v="${v}"${v === "tours" ? ` data-id="${S.tournamentId}"` : ""}>${l}</button>`).join("")}</div>`;
+}
 function viewSheet() {
   if (!ui.sheet) return "";
   const close = `<button class="ib" data-a="close" aria-label="Close">${ICON.close}</button>`;
@@ -1954,7 +1984,7 @@ function viewSheet() {
   if (ui.sheet === "scores") {
     const played = Array.from({ length: S.startCards }, (_, r) => r).filter(roundDone);
     const g = !!S.showGuesses;
-    body = `<div class="sheet-head"><h2>Scores</h2>${close}</div>
+    body = `<div class="sheet-head"><h2>Scores</h2>${close}</div>${statTabs("scores")}
       <label class="switch"><input type="checkbox" data-a="showguesses" ${g ? "checked" : ""} /><span>Show guesses</span></label>
       <div class="tbl-wrap"><table class="simple"><thead><tr><th></th>${S.players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead>
       <tfoot><tr><td>Total</td>${S.players.map(p => `<td>${total(p.id)}</td>`).join("")}</tr></tfoot>
@@ -1963,6 +1993,11 @@ function viewSheet() {
         return `<tr class="edit" data-a="editround" data-r="${r}"><td>${r + 1}</td>${S.players.map(p => `<td>${score(x.bids[p.id], x.tricks[p.id]) ?? "–"}${g && x.bids[p.id] != null ? `<small>${x.bids[p.id]}/${x.tricks[p.id]}</small>` : ""}</td>`).join("")}</tr>`;
       }).join("") : `<tr><td colspan="${n() + 1}" class="empty">No rounds played yet</td></tr>`}</tbody></table></div>
       ${played.length ? `<p class="hint" style="margin:10px 0 0">${g ? "Guess / won under each score. " : ""}Tap a round to fix it.</p>` : ""}`;
+  } else if (ui.sheet === "gstats") {
+    const chart = momentumChart(), facts = gameFacts();
+    body = `<div class="sheet-head"><h2>Game stats</h2>${close}</div>${statTabs("gstats")}
+      ${chart || facts.length ? `${chart}${facts.length ? `<section class="panel fun-fact game-facts sheet-facts" aria-label="Game facts"><h2>Game facts</h2><ul>${facts.map(t => `<li>${t}</li>`).join("")}</ul></section>` : ""}`
+        : `<p class="hint">Stats show up after a few rounds. Check back after round 3.</p>`}`;
   } else if (ui.sheet === "menu") {
     body = `<div class="sheet-head"><h2>Settings</h2>${close}</div>
       <div class="sec menu-list">
@@ -1990,7 +2025,7 @@ function viewSheet() {
     const tours = loadTours(), t = ui.tourId && tours.find(x => x.id === ui.tourId);
     if (t) {
       const rows = tourStandings(t);
-      body = `<div class="sheet-head"><h2>${esc(t.name)} <span class="count">(${t.players.length})</span></h2><div class="head-btns">${moreMenu(t)}${close}</div></div>${publishNote()}
+      body = `<div class="sheet-head"><h2>${esc(t.name)} <span class="count">(${t.players.length})</span></h2><div class="head-btns">${moreMenu(t)}${close}</div></div>${t.id === S.tournamentId ? statTabs("tours") : ""}${publishNote()}
         <p class="hint">${plural(t.games.length, "game")} played. A win is the top score in a game.</p>
         <div class="tbl-wrap"><table class="simple tour"><thead><tr><th scope="col">Player</th><th scope="col">Wins</th><th scope="col">Points</th></tr></thead>
         <tbody>${rows.map((r, i) => {
@@ -2585,7 +2620,9 @@ const A = {
   prleave() { ui.pquit = false; ui.pcard = null; clearTimeout(ptimer); if (P && P.phase === "done") P = pdefaults(); psave(); S.phase = "intro"; save(); render(); scrollTo(0, 0); },
   name(el) {
     const i = S.players.findIndex(p => p.id === el.dataset.id); if (i < 0) return;
-    S.players[i].name = el.value; save();
+    S.players[i].name = el.value; delete S.players[i].g; save();
+    const gb = app.querySelector(`.gbtn[data-id="${el.dataset.id}"]`), g = gOf(S.players[i]);
+    if (gb) { gb.textContent = g === "m" ? "He" : g === "f" ? "She" : "He/She"; gb.classList.toggle("set", !!g); }
     app.querySelectorAll(`[data-a="leader"][data-i="${i}"], .seat[data-sid="${el.dataset.id}"]`).forEach(c => c.textContent = el.value);
   },
   rotate(el) { S.tableRot = (((S.tableRot || 0) + +el.dataset.d) % n() + n()) % n(); save(); patchSeats(); },
@@ -2706,7 +2743,7 @@ const A = {
     } else if (S.tour && S.tour.mode === "existing") S.tournamentId = S.tour.id;
     S.players.forEach((p, i) => { if (!p.name.trim()) p.name = "Player " + (i + 1); });
     recordNames(S.players);
-    S.trumps = trumpOrder(S.startCards, S.randomTrumps); S.rounds = []; ui.pick = "";
+    S.trumps = trumpOrder(S.startCards, S.randomTrumps); S.rounds = []; S.startedAt = Date.now(); ui.pick = "";
     startRound(0); render(); lockOn(); roundIntro();
   },
   bid(el) { const r = S.round, p = orderFor(r)[S.bidStep]; S.draft = stepValue(S.draft, +el.dataset.d, cardsFor(r), forbidden(r, rd(r).bids, p.id)); render(); },
@@ -2782,11 +2819,13 @@ const A = {
     if (S.tournamentId === el.dataset.id) S.tournamentId = null;
     if (!loadTours().length) ui.sheet = null; render();
   },
+  gender(el) { const p = S.players.find(x => x.id === el.dataset.id); if (!p) return; const g = gOf(p); setGender(p, g === "m" ? "f" : g === "f" ? "" : "m"); save(); render(); },
   moremenu() { ui.more = !ui.more; ui.confirmDel = null; render(); },
   async publishtours() {
     ui.more = false;
     const data = JSON.stringify(loadTours().map(({ shared, ...x }) => x), null, 2);
     const names = Object.fromEntries(Object.values(nameCounts()).sort((a, b) => b.c - a.c).map(v => [v.name, v.c]));
+    const gs = Object.fromEntries(Object.entries(genders()).filter(([, g]) => g)); if (Object.keys(gs).length) names._gender = gs;
     const files = [new File([data], "tournaments.json", { type: "application/json" }), new File([JSON.stringify(names, null, 2)], "names.json", { type: "application/json" })];
     try {
       if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, title: "Trumps shared files" });
