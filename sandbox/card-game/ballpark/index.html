@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#4E1230" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Ballpark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Ballpark | Nick Thompson Design</title>
+<link rel="icon" type="image/png" href="icon-192.png" />
+<meta name="description" content="A family quiz where every answer is a number and you guess the range it falls in." />
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+  @font-face { font-family: "Bricolage"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  :root {
+    --bg: #7E2349; --band: #4E1230; --accent: #5E1638; --deep: #3A0B23;
+    --surf: #FFFDF8; --surf2: #F1E8E4; --surf3: #E2D3CE; --ink: #221019; --mut: #655059; --line: rgba(34,16,25,.15); --edge: rgba(34,16,25,.22);
+    --pop: #FFD84D; --pop-ink: #2E2200; --good: #14663F; --good-bar: #2E9E68; --bad: #A3202F; --bad-bar: #C9A9A6;
+    --shadow: 0 6px 18px rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.2);
+    --gap-b: max(20px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    --ease: cubic-bezier(.16,1,.3,1);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { background: var(--bg); color: var(--ink); font: 400 16px/1.4 "Bricolage", system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; font: inherit; color: inherit; }
+  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; border: 0; background: none; padding: 0; }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button { transition: transform .12s var(--ease); }
+  :focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+  h1, h2, p { margin: 0; }
+  #app { max-width: 520px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
+
+  .band { flex: none; background: var(--band); color: #fff; padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 16px; border-radius: 0 0 26px 26px; box-shadow: 0 0 0 2px var(--surf); }
+  .bar { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .word { flex: 1; font-weight: 800; font-size: 22px; letter-spacing: -.04em; display: flex; align-items: center; gap: 8px; }
+  .word svg { width: 38px; height: 24px; }
+  .count { font-size: 15px; font-weight: 600; }
+  .ib { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.25); flex: none; }
+  .ib svg, .btn svg { width: 20px; height: 20px; flex: none; }
+  .band h1 { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-top: 8px; }
+  .band .sub { font-size: 15px; margin-top: 6px; }
+  .band .qsmall { font-size: 18px; font-weight: 600; line-height: 1.25; margin-top: 2px; text-wrap: pretty; }
+
+  .body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .body > * { flex-shrink: 0; }
+  .foot { flex: none; display: flex; gap: 8px; padding: 10px 16px var(--gap-b); background: var(--deep); }
+  .btn { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 56px; padding: 8px 14px; border-radius: 16px; font-size: 18px; font-weight: 650; white-space: nowrap; }
+  .btn.pri { background: var(--accent); color: #fff; border: 2px solid var(--surf); }
+  .btn.sec { background: var(--surf); color: var(--ink); }
+  .btn:disabled { background: #E4DDD1; color: #5e574d; border-color: transparent; cursor: not-allowed; }
+  .panel { background: var(--surf); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+  .panel h2 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 10px; }
+  .hint { font-size: 14px; color: var(--mut); }
+
+  /* intro */
+  .intro { flex: 1; display: flex; flex-direction: column; padding: calc(28px + env(safe-area-inset-top,0px)) 24px var(--gap-b); color: #fff; }
+  .intro h1 { font-size: clamp(60px, 19vw, 84px); font-weight: 800; letter-spacing: -.055em; line-height: .95; text-align: center; }
+  .intro .tag { text-align: center; text-wrap: balance; font-size: 17px; margin-top: 10px; }
+  .intro .by { text-align: center; font-size: 14px; margin-top: 2px; }
+  .intro a { color: inherit; font-weight: 700; }
+  .intro .art { flex: 1; min-height: 0; margin: 8px -24px; }
+  .intro .art svg { width: 100%; height: 100%; display: block; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .stack .btn { flex: none; width: 100%; }
+  .btn.dark { background: var(--band); color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+
+  /* players */
+  .prow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .prow input { flex: 1; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--edge); background: #fff; padding: 8px 14px; font-size: 18px; font-weight: 600; }
+  .prow .ib, .sheet .ib { background: var(--surf2); }
+  .add { width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px dashed var(--mut); font-weight: 650; font-size: 17px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 6px 16px; border-radius: 12px; background: var(--surf2); font-weight: 600; font-size: 16px; }
+  .seg { display: grid; grid-template-columns: repeat(var(--c,2), minmax(0,1fr)); gap: 8px; }
+  .seg button { min-height: 56px; border-radius: 14px; background: var(--surf2); font-weight: 650; font-size: 16px; line-height: 1.15; padding: 8px; }
+  .seg button small { display: block; font-size: 13px; font-weight: 500; margin-top: 3px; }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  .check { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; min-height: 52px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; }
+  .check:first-of-type { border-top: 0; }
+  .check small { display: block; font-weight: 400; font-size: 14px; color: var(--mut); }
+  .sw { flex: none; width: 50px; height: 30px; border-radius: 15px; background: #8d7a82; position: relative; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; left: 3px; top: 3px; transition: transform .2s var(--ease); }
+  .check[aria-checked=true] .sw { background: var(--good); } .check[aria-checked=true] .sw::after { transform: translateX(20px); }
+
+  .opts { gap: 8px; padding-top: 10px; } .opts .panel { padding: 11px 14px; } .opts .panel h2 { font-size: 17px; margin-bottom: 6px; }
+  .opts .seg button { min-height: 48px; padding: 5px 6px; } .opts .check { min-height: 46px; line-height: 1.25; } .opts .panel:last-child { padding-bottom: 4px; } .opts .panel:last-child h2 { margin: 0; }
+  @media (max-width: 380px) { .opts .seg button small { font-size: 12px; letter-spacing: -.02em; } }
+
+  /* question */
+  .ask { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 16px; padding: 24px 20px; }
+  .ask .q { font-size: clamp(30px, 8.6vw, 42px); line-height: 1.1; font-weight: 750; letter-spacing: -.035em; text-wrap: balance; }
+  .ask textarea { width: 100%; border: 1.5px solid var(--edge); border-radius: 14px; padding: 14px; font-size: 20px; font-weight: 600; resize: none; background: #fff; }
+  .scores { display: flex; gap: 4px; overflow-x: auto; background: var(--surf); border-radius: 16px; padding: 8px; box-shadow: var(--shadow); scrollbar-width: none; }
+  .scores div { flex: 1 0 64px; text-align: center; }
+  .scores span { display: block; font-size: 13px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scores b { font-size: 20px; font-weight: 800; line-height: 1.1; }
+
+  /* answers */
+  .entry { flex: 1; min-height: 0; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .fields { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; color: #fff; font-weight: 600; flex: none; }
+  .fields.one { grid-template-columns: 1fr; }
+  .field { background: var(--surf); color: var(--ink); border-radius: 16px; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid transparent; }
+  .field.on { border-color: var(--pop); }
+  .field span { font-size: 13px; color: var(--mut); line-height: 1.2; }
+  .field b { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; min-height: 1.1em; white-space: nowrap; }
+  .field b.m { font-size: 22px; } .field b.l { font-size: 16px; }
+  .field.on b::after { content: ""; display: inline-block; width: 2px; height: .8em; margin-left: 2px; background: var(--ink); animation: blink 1s steps(2) infinite; vertical-align: -.05em; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .pad { flex: 1 1 220px; min-height: 164px; max-height: 300px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; }
+  .pad button { background: var(--accent); color: #fff; border-radius: 12px; font-size: 24px; font-weight: 700; display: grid; place-items: center; }
+  .pad button svg { width: 26px; height: 26px; }
+  .pad .fn { background: var(--band); font-size: 17px; }
+  .pad .fn[aria-pressed=true] { background: var(--pop); color: var(--pop-ink); }
+  .say { flex: none; color: #fff; font-size: 16px; font-weight: 650; text-align: center; min-height: 22px; }
+  .names { flex: none; display: grid; grid-template-columns: repeat(var(--c,2), minmax(0,1fr)); gap: 6px; }
+  .names button { min-height: 52px; border-radius: 12px; background: var(--surf); padding: 4px 8px; line-height: 1.15; font-weight: 700; font-size: 17px; border: 2px solid transparent; }
+  .names button span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .names button small { display: block; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .names button.in { background: var(--accent); color: #fff; border-color: rgba(255,255,255,.75); }
+  .names.ready button:not(.in) { background: var(--pop); color: var(--pop-ink); }
+  @media (max-height: 690px) { .field { height: 60px; } .names button { min-height: 46px; } .pad { min-height: 148px; } .band .qsmall { font-size: 16px; } }
+
+  /* reveal */
+  .ans { font-weight: 800; letter-spacing: -.05em; line-height: 1; font-size: clamp(56px, 20vw, 88px); margin-top: 6px; }
+  .ans.m { font-size: clamp(40px, 13vw, 60px); } .ans.l { font-size: clamp(32px, 11vw, 48px); }
+  .rows { padding: 4px 14px; }
+  .r { display: grid; grid-template-columns: minmax(0,1fr) 46px 38px; column-gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .r:first-child { border-top: 0; }
+  .r .n { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+  .r .n b { font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .r .n span { font-size: 14px; color: var(--mut); white-space: nowrap; flex: none; }
+  .track { position: relative; height: 14px; border-radius: 7px; background: var(--surf2); overflow: hidden; margin-top: 5px; }
+  .track i { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--bad-bar); }
+  .r.ok .track i { background: var(--good-bar); }
+  .track u { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--ink); }
+  .pts { justify-self: end; min-width: 44px; text-align: center; font-size: 17px; font-weight: 800; border-radius: 10px; padding: 5px 4px; color: var(--mut); background: var(--surf2); }
+  .pts.p { background: var(--good); color: #fff; } .pts.top { background: var(--pop); color: var(--pop-ink); } .pts.neg { color: var(--bad); }
+  .tot { font-size: 24px; font-weight: 800; text-align: right; letter-spacing: -.03em; }
+  .cols { display: flex; justify-content: flex-end; font-size: 13px; color: var(--mut); gap: 8px; padding-top: 8px; }
+  .cols span:first-child { margin-right: auto; }
+  .fact { color: #fff; text-align: center; font-size: 16px; text-wrap: balance; }
+  .enter .track i { animation: grow .5s var(--ease) both; } @keyframes grow { from { transform: scaleX(0); } }
+  .enter .ans { animation: drop .5s var(--ease) both; } @keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
+  .enter .pts { animation: pop .45s var(--ease) both; animation-delay: calc(.35s + var(--i) * .07s); } @keyframes pop { from { transform: scale(.3); opacity: 0; } }
+
+  /* done */
+  .win { text-align: center; color: #fff; padding: 8px 0 4px; }
+  .place { display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--line); }
+  .place:first-child { border-top: 0; }
+  .rank { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--surf2); flex: none; }
+  .rank.g { background: #F5B70A; } .rank.s { background: #C9D0D8; } .rank.b { background: #D9935F; }
+  .place div { flex: 1; } .place div b { display: block; font-size: 19px; line-height: 1.15; } .place div span { font-size: 14px; color: var(--mut); }
+
+  /* sheets */
+  .overlay { position: fixed; inset: 0; background: rgba(40,6,22,.72); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; background: var(--surf); border-radius: 26px 26px 0 0; padding: 16px 16px var(--gap-b); animation: up .28s var(--ease); }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sheet h2 { font-size: 24px; font-weight: 750; letter-spacing: -.03em; }
+  .sheet p, .sheet li { font-size: 16px; line-height: 1.5; } .sheet p + p { margin-top: 8px; } .sheet ul { margin: 4px 0 14px; padding-left: 20px; } .sheet h3 { font-size: 17px; margin: 14px 0 2px; }
+  .menu { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 56px; font-size: 18px; font-weight: 600; border-top: 1px solid var(--line); text-align: left; gap: 12px; }
+  .menu.red { color: var(--bad); }
+  .menu span { font-weight: 500; font-size: 15px; } .menu b { font-weight: 750; white-space: nowrap; }
+  .sheet .btn.sec { background: var(--surf2); } .row { display: flex; gap: 8px; margin-top: 14px; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(86px + var(--gap-b)); max-width: 488px; margin: 0 auto; z-index: 40; background: var(--pop); color: var(--pop-ink); border-radius: 14px; padding: 12px 16px; font-weight: 650; text-align: center; box-shadow: var(--shadow); }
+  .toast button { text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 8px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="questions.js"></script>
+<script>
+"use strict";
+const KEY = "ballpark-v1", USED = "ballpark-used-v1", NAMES = "trumps-names-v1", HIDDEN = "trumps-names-hidden-v1";
+const app = document.getElementById("app"), layer = document.getElementById("layer"), toastEl = document.getElementById("toast");
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = { back: svg("M15 5l-7 7 7 7"), next: svg("M9 5l7 7-7 7"), x: svg("M6 6l12 12M18 6L6 18"), menu: svg("M4 7h16M4 12h16M4 17h16"), del: svg("M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5") };
+const mark = `<svg viewBox="0 0 38 24" aria-hidden="true"><rect x="1" y="9" width="36" height="8" rx="4" fill="#fff"/><rect x="9" y="7" width="20" height="12" rx="6" fill="#2E9E68"/><rect x="18" y="1" width="4" height="22" rx="2" fill="#FFD84D"/></svg>`;
+
+const defaults = () => ({ phase: "intro", players: [{ id: 1, name: "Player 1" }, { id: 2, name: "Player 2" }], nid: 3, rounds: [], cur: 0,
+  opt: { goal: "p15", src: "app", hide: false, dbl: true, exact: false, minus: false } });
+let S = Object.assign(defaults(), read(KEY, {}));
+const ui = { lo: "", hi: "", f: "lo", dbl: false, truth: "", sheet: null, warned: false, enter: false };
+const save = () => write(KEY, S);
+
+/* ---- numbers ---- */
+const tidy = v => Math.round(v * 1e6) / 1e6;
+const fmt = v => Math.abs(v) < 10000 ? String(tidy(v)) : tidy(v).toLocaleString("en-GB", { maximumFractionDigits: 6 });
+const show = s => { if (s === "") return ""; const [a, b] = s.split("."); return (a.length > 4 ? Number(a).toLocaleString("en-GB") : a) + (b !== undefined ? "." + b : ""); };
+const sizeCls = s => s.length > 11 ? "l" : s.length > 7 ? "m" : "";
+const rng = a => a.lo === a.hi ? "Exactly " + fmt(a.lo) : `${fmt(a.lo)} to ${fmt(a.hi)}`;
+
+/* ---- scoring ---- */
+const R = () => S.rounds[S.cur];
+function score(r) {
+  const out = {}; if (!r || r.q.a == null) return out;
+  const who = (r.who || S.players.map(p => p.id)).filter(id => S.players.some(p => p.id === id));
+  who.forEach(id => { const a = r.ans[id]; out[id] = a ? { ok: a.lo <= r.q.a && r.q.a <= a.hi, size: tidy(a.hi - a.lo), pts: 0, a } : { none: true, ok: false, pts: 0 }; });
+  const right = who.filter(id => out[id].ok), min = Math.min(...right.map(id => out[id].size)), max = Math.max(...right.map(id => out[id].size));
+  const all = right.length === who.length && who.length > 2;
+  who.forEach(id => {
+    const x = out[id];
+    if (x.ok) {
+      x.best = x.size === min;
+      x.pts = x.best ? 3 : who.length === 2 ? 0 : all && x.size === max ? 0 : 1;
+      if (S.opt.exact && x.size === 0) x.pts = 5;
+      if (x.a.d) x.pts *= 2;
+    } else if (S.opt.minus && !x.none) x.pts = -1;
+  });
+  return out;
+}
+const counted = () => S.rounds.filter(r => r.done);
+const totals = () => { const t = {}; S.players.forEach(p => t[p.id] = 0); counted().forEach(r => { const s = score(r); for (const id in s) t[id] += s[id].pts; }); return t; };
+const usedDouble = id => S.rounds.some((r, i) => i !== S.cur && r.ans[id] && r.ans[id].d);
+const goalN = () => +S.opt.goal.slice(1);
+function isOver() { const t = totals(); return S.opt.goal[0] === "p" ? Object.values(t).some(v => v >= goalN()) : counted().length >= goalN(); }
+function placings() {
+  const t = totals(), last = score(counted().at(-1)), top = S.opt.goal[0] === "p" ? S.players.filter(p => t[p.id] >= goalN()) : [];
+  let winners = null;
+  if (top.length > 1) { // more than one got there: smallest right range on the last question wins
+    const sz = p => last[p.id] && last[p.id].ok ? last[p.id].size : Infinity, m = Math.min(...top.map(sz));
+    winners = new Set(top.filter(p => sz(p) === m).map(p => p.id));
+  }
+  const key = p => (winners && winners.has(p.id) ? 1e6 : t[p.id]);
+  const list = [...S.players].sort((a, b) => key(b) - key(a) || t[b.id] - t[a.id]);
+  return { split: !!winners && winners.size < top.length, list: list.map(p => ({ p, t: t[p.id], pos: 1 + list.filter(o => key(o) > key(p)).length })) };
+}
+
+/* ---- questions ---- */
+function pickQuestion() {
+  let used = new Set(read(USED, [])), pool = QUESTIONS.filter(q => !used.has(q[0]));
+  if (!pool.length) { used = new Set(); pool = QUESTIONS; }
+  const q = pool[Math.floor(Math.random() * pool.length)]; used.add(q[0]); write(USED, [...used]);
+  return { t: q[0], a: q[1], f: q[2] || "" };
+}
+const newQ = () => S.opt.src === "app" ? pickQuestion() : { t: "", a: null, own: true };
+function addRound() { S.rounds.push({ q: newQ(), ans: {}, done: false }); S.cur = S.rounds.length - 1; go("ask"); }
+
+/* ---- names, shared with Trumps on this phone ---- */
+const isDefault = s => /^player \d+$/i.test(s.trim());
+function known() {
+  const hid = new Set(read(HIDDEN, [])), on = new Set(S.players.map(p => p.name.trim().toLowerCase()));
+  return Object.entries(read(NAMES, {})).filter(([k]) => k[0] !== "_" && !hid.has(k.toLowerCase()) && !on.has(k.toLowerCase())).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+}
+function remember() {
+  const l = read(NAMES, {});
+  S.players.forEach(p => { const n = p.name.trim(); if (!n || isDefault(n)) return; const k = Object.keys(l).find(x => x.toLowerCase() === n.toLowerCase()); l[k || n] = (+l[k] || 0) + 1; });
+  write(NAMES, l);
+}
+function tidyNames() { S.players.forEach((p, i) => { p.name = p.name.trim() || "Player " + (i + 1); }); }
+const dupName = () => { const s = S.players.map((p, i) => (p.name.trim() || "Player " + (i + 1)).toLowerCase()); return s.find((x, i) => s.indexOf(x) !== i); };
+
+/* ---- views ---- */
+const head = (inner, count) => `<header class="band"><div class="bar"><span class="word">${mark}Ballpark</span>${count ? `<span class="count">${count}</span><button class="ib" data-a="menu" aria-label="Menu">${I.menu}</button>` : ""}</div>${inner}</header>`;
+const foot = (l, r) => `<div class="foot">${l || ""}${r || ""}</div>`;
+const B = (a, t, c = "pri", dis) => `<button class="btn ${c}" data-a="${a}"${dis ? " disabled" : ""}>${c === "sec" && t === "Back" ? I.back : ""}${t}${c === "pri" ? I.next : ""}</button>`;
+const qn = () => `Question ${S.cur + 1}${S.opt.goal[0] === "q" ? " of " + goalN() : ""}`;
+function playersPanel() {
+  const k = known();
+  return `<section class="panel"><h2>Who's playing?</h2>${S.players.map((p, i) => `<div class="prow"><input data-p="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="Player ${i + 1} name" autocomplete="off" autocapitalize="words" enterkeyhint="done">${S.players.length > 2 ? `<button class="ib" data-a="rm" data-v="${p.id}" aria-label="Remove ${esc(p.name)}">${I.x}</button>` : ""}</div>`).join("")}
+    ${S.players.length < 10 ? `<button class="add" data-a="add">Add a player</button>` : `<p class="hint">Ten players is the most.</p>`}</section>
+    ${k.length && S.players.length <= 10 ? `<section class="panel"><h2>Played before</h2><div class="chips">${k.map(n => `<button class="chip" data-a="known" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div></section>` : ""}`;
+}
+const sw = (k, t, d) => `<button class="check" role="switch" aria-checked="${!!S.opt[k]}" data-a="tog" data-v="${k}"><span>${t}<small>${d}</small></span><span class="sw"></span></button>`;
+const segB = (k, v, t, d) => `<button data-a="opt" data-k="${k}" data-v="${v}" aria-pressed="${String(S.opt[k]) === String(v)}">${t}${d ? `<small>${d}</small>` : ""}</button>`;
+
+const V = {
+  intro: () => `<div class="intro"><h1>Ballpark</h1><p class="tag">You don't need to know it. Just get close.</p><p class="by">by <a href="https://nickthompsondesign.co.uk">Nick Thompson</a></p>
+    <div class="art"><svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Three guesses as bars, with a line marking the right answer">
+      ${Array.from({ length: 27 }, (_, i) => `<rect x="${i * 15 - 1}" y="${i % 5 ? 262 : 250}" width="2" height="${i % 5 ? 12 : 24}" fill="#fff" opacity=".55"/>`).join("")}
+      <rect x="0" y="273" width="390" height="2" fill="#fff" opacity=".55"/>
+      <rect x="28" y="84" width="300" height="42" rx="21" fill="#FFFDF8"/><text x="50" y="112" font-size="20" font-weight="700" fill="#221019">10 to 300</text>
+      <rect x="150" y="140" width="118" height="42" rx="21" fill="#58C48E"/>
+      <rect x="244" y="196" width="118" height="42" rx="21" fill="#C98BA5"/>
+      <rect x="218" y="44" width="6" height="232" rx="3" fill="#FFD84D"/><rect x="176" y="6" width="90" height="48" rx="16" fill="#FFD84D"/><text x="221" y="40" font-size="30" font-weight="800" text-anchor="middle" fill="#2E2200">193</text></svg></div>
+    <div class="stack">${S.rounds.length ? `<button class="btn sec" data-a="resume">Carry on game</button><button class="btn dark" data-a="sheet" data-v="new">New game</button>` : `<button class="btn sec" data-a="setup">Start game</button>`}<button class="btn dark" data-a="sheet" data-v="how">How to play</button></div></div>`,
+  players: () => head(`<h1>Players</h1><p class="sub">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
+  options: () => head(`<h1>Game options</h1><p class="sub">Step 2 of 2</p>`) + `<div class="body opts">
+    <section class="panel"><h2>Questions</h2><div class="seg">${segB("src", "app", "From the app", QUESTIONS.length + " ready to go")}${segB("src", "own", "Your own", "Or a box of cards")}</div></section>
+    <section class="panel"><h2>Giving answers</h2><div class="seg">${segB("hide", "false", "Read them out", "One person types")}${segB("hide", "true", "Pass the phone", "Guesses stay hidden")}</div></section>
+    <section class="panel"><h2>Play to</h2><div class="seg" style="--c:4">${segB("goal", "p10", "10", "points")}${segB("goal", "p15", "15", "points")}${segB("goal", "p20", "20", "points")}${segB("goal", "q10", "10", "questions")}</div></section>
+    <section class="panel"><h2>Extra rules</h2>${sw("dbl", "One double each", "Use it once to double your points")}${sw("exact", "Spot on scores 5", "For guessing one exact number")}${sw("minus", "Wrong loses a point", "Makes people play safer")}</section></div>` + foot(B("toplayers", "Back", "sec"), B("start", "Start")),
+  ask: () => { const r = R(), t = totals();
+    return head(`<h1>${r.q.own ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q">${esc(r.q.t)}</p><p class="hint">${S.opt.hide ? "Think of a lowest and highest number." : "Everyone write down a lowest and highest number."}</p>`}</section>
+    <div class="scores">${S.players.map(p => `<div><span>${esc(p.name)}</span><b>${t[p.id]}</b></div>`).join("")}</div></div>` + foot(r.q.own ? "" : B("skip", "Skip", "sec"), B("toans", "Add guesses")); },
+  answers: () => head(`<p class="qsmall">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("toask", "Back", "sec"), B("reveal", R().q.own ? "Add answer" : "Show answer")),
+  truth: () => head(`<p class="qsmall">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("toans", "Back", "sec"), B("settruth", "Show answer")),
+  reveal: () => {
+    const r = R(), s = score(r), t = totals(), a = r.q.a, as = fmt(a);
+    const ds = Object.values(s).filter(x => x.a).flatMap(x => [Math.abs(x.a.lo - a), Math.abs(x.a.hi - a)]).filter(Boolean).sort((x, y) => x - y);
+    const half = ds.length ? Math.min(ds.at(-1), ds[ds.length >> 1] * 4) * 1.08 : 1, pc = v => Math.max(0, Math.min(100, 50 + (v - a) / half * 50));
+    const list = S.players.filter(p => s[p.id]).sort((x, y) => s[y.id].pts - s[x.id].pts || s[y.id].ok - s[x.id].ok || (s[x.id].size ?? 1e99) - (s[y.id].size ?? 1e99));
+    const right = list.filter(p => s[p.id].ok).length, edit = S.cur < S.rounds.length - 1;
+    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : right ? "" : `<p class="fact">Nobody got it. That was a tough one.</p>`}
+      <section class="panel rows"><div class="cols"><span>Black line is the answer</span><span style="width:46px;text-align:center">Points</span><span style="width:38px;text-align:right">Total</span></div>${list.map((p, i) => { const x = s[p.id];
+        const l = x.a ? pc(x.a.lo) : 0, w = x.a ? Math.max(x.ok ? 7 : 2.5, pc(x.a.hi) - l) : 0, left = Math.min(x.a && x.size === 0 && x.ok ? 46.5 : l, 97.5);
+        return `<div class="r${x.ok ? " ok" : ""}" style="--i:${i}"><div><div class="n"><b>${esc(p.name)}</b><span>${x.a ? rng(x.a) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><div class="track">${x.a ? `<i style="left:${left}%;width:${w}%"></i>` : ""}<u></u></div></div><span class="pts${x.pts < 0 ? " neg" : x.best && x.pts ? " top" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span><span class="tot">${t[p.id]}</span></div>`; }).join("")}</section></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
+  done: () => { const { list, split } = placings(), w = list.filter(x => x.pos === 1), rs = counted().map(score);
+    return head(`<h1>${w.length > 1 ? "It's a draw" : esc(w[0].p.name) + (w[0].p.name.length > 9 ? " wins" : " wins!")}</h1><p class="sub">${w.length > 1 ? w.map(x => esc(x.p.name)).join(" and ") + " share it." : split ? "More than one got there. Smallest range on the last question wins." : `After ${rs.length} question${rs.length === 1 ? "" : "s"}.`}</p>`) + `<div class="body"><section class="panel rows">${list.map(x => {
+      const mine = rs.map(s => s[x.p.id]).filter(Boolean), ok = mine.filter(m => m.ok).length, best = mine.filter(m => m.best).length;
+      return `<div class="place"><span class="rank ${["g", "s", "b"][x.pos - 1] || ""}" aria-label="Place ${x.pos}">${x.pos}</span><div><b>${esc(x.p.name)}</b><span>${ok} of ${mine.length} right, ${best} smallest</span></div><span class="tot">${x.t}</span></div>`; }).join("")}</section></div>` + foot(B("backreveal", "Back", "sec"), B("again", "Play again")); }
+};
+function entryHTML() {
+  const pad = `<div class="pad">${["1", "2", "3", "del", "4", "5", "6", "000", "7", "8", "9", S.phase === "answers" && S.opt.dbl ? "dbl" : "clr", ".", "0", "to"].map(k => {
+    if (k === "to") return S.phase === "answers" ? `<button class="fn" style="grid-column:span 2" data-a="swap">${ui.f === "lo" ? "Go to highest" : "Go to lowest"}</button>` : `<button class="fn" style="grid-column:span 2" data-k="00">00</button>`;
+    if (k === "dbl") return `<button class="fn" data-a="dbl" aria-pressed="${ui.dbl}">Double</button>`;
+    return `<button class="${/\d$/.test(k) && k !== "000" || k === "." ? "" : "fn"}" data-k="${k}" aria-label="${{ del: "Delete", clr: "Clear", ".": "Point" }[k] || k}">${k === "del" ? I.del : k === "clr" ? "Clear" : k}</button>`; }).join("")}</div>`;
+  const field = (f, l, v) => `<button class="field${ui.f === f || S.phase === "truth" ? " on" : ""}" data-a="field" data-v="${f}"><span>${l}</span><b class="${sizeCls(show(v))}">${show(v)}</b></button>`;
+  if (S.phase === "truth") return `<div class="fields one">${field("t", "The right answer", ui.truth)}</div>${pad}`;
+  const r = R(), left = S.players.filter(p => !r.ans[p.id]), ready = draft();
+  const say = ready ? `Who said ${ready.lo === ready.hi ? "exactly " + fmt(ready.lo) : rng(ready)}?` : !left.length ? "That's everyone. Tap a name to change it." : S.opt.hide ? "Type your guess, then tap your name" : "Type a guess, then tap who said it";
+  return `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>${pad}<p class="say" aria-live="polite">${say}</p>
+    <div class="names${ready ? " ready" : ""}" style="--c:${S.players.length > 4 ? 3 : 2}">${S.players.map(p => { const a = r.ans[p.id]; return `<button class="${a ? "in" : ""}" data-a="assign" data-v="${p.id}"><span>${esc(p.name)}</span>${a ? `<small>${S.opt.hide ? "Guess is in" : rng(a) + (a.d ? " x2" : "")}</small>` : ""}</button>`; }).join("")}</div>`;
+}
+function draft() {
+  const n = s => s === "" || s === "." ? null : Number(s); let lo = n(ui.lo), hi = n(ui.hi);
+  if (lo === null && hi === null) return null; if (lo === null) lo = hi; if (hi === null) hi = lo;
+  return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
+}
+const clearDraft = () => { ui.lo = ui.hi = ""; ui.f = "lo"; ui.dbl = false; };
+const paint = () => { const e = document.getElementById("entry"); if (e) e.innerHTML = entryHTML(); };
+
+const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</button>`;
+const SH = {
+  menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div><button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button>${counted().length ? `<button class="menu" data-a="finish">Finish the game now</button>` : ""}<button class="menu" data-a="home">Save and leave</button><button class="menu red" data-a="sheet" data-v="new">New game</button>`,
+  history: () => `<div class="sheet-head"><h2>Past questions</h2>${close}</div>${counted().length ? `<p class="hint">Tap one to fix a guess. The scores update by themselves.</p>` + S.rounds.map((r, i) => r.done ? `<button class="menu" data-a="open" data-v="${i}"><span>${i + 1}. ${esc(r.q.t || "Your question")}</span><b>${fmt(r.q.a)}</b></button>` : "").join("") : `<p>None yet.</p>`}`,
+  players: () => `<div class="sheet-head"><h2>Players</h2>${close}</div><p class="hint" style="margin-bottom:10px">New players start on 0.</p>${playersPanel().replace(/class="panel"/g, 'style="margin-bottom:16px"')}<div class="row">${B("saveplayers", "Done")}</div>`,
+  how: () => `<div class="sheet-head"><h2>How to play</h2>${close}</div><p>Every answer is a number. Nobody has to know it. You guess a lowest and a highest number that you think it falls between.</p>
+    <h3>Each question</h3><ul><li>Read the question out.</li><li>Everyone writes down their range on paper or their own phone, then shows it at the same time.</li><li>Type a range, then tap whoever said it. Any order is fine.</li><li>For one exact number, just fill in one box.</li></ul>
+    <h3>Points</h3><ul><li>3 points for the smallest range that has the answer in it.</li><li>1 point for everyone else who was right.</li><li>If everyone is right, the biggest range gets 0.</li><li>With two players, only the smallest right range scores.</li></ul>
+    <h3>Doubles</h3><p>Each player gets one. Press Double before you tap their name, and that guess scores twice as much.</p>
+    <h3>Put it on your home screen</h3><p>On iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the browser menu and tap Install app.</p>
+    <p class="hint" style="margin-top:14px">Inspired by the board game Confident? This is a home-made version and isn't connected to it.</p>`,
+  new: () => `<div class="sheet-head"><h2>Start a new game?</h2>${close}</div><p>This game's scores will be cleared. The players stay.</p><div class="row"><button class="btn sec" data-a="close">Keep playing</button><button class="btn pri" data-a="setup">New game</button></div>`
+};
+let lastFocus = null;
+function openSheet(k) { if (!ui.sheet) lastFocus = document.activeElement; ui.sheet = k; layer.innerHTML = `<div class="overlay" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${k}">${SH[k]()}</div></div>`; app.inert = true; layer.querySelector("button")?.focus({ preventScroll: true }); }
+function closeSheet() { ui.sheet = null; layer.innerHTML = ""; app.inert = false; if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true }); }
+let tt; function toast(html, ms = 3200) { toastEl.innerHTML = `<div class="toast">${html}</div>`; clearTimeout(tt); tt = setTimeout(() => toastEl.innerHTML = "", ms); }
+function render() { app.className = ui.enter ? "enter" : ""; ui.enter = false; app.innerHTML = V[S.phase](); paint(); }
+function go(phase) { S.phase = phase; ui.warned = false; toastEl.innerHTML = ""; save(); render(); }
+function newPlayer(name) { S.players.push({ id: S.nid++, name }); }
+function rePlayers(end) { save(); const box = () => ui.sheet ? layer.querySelector(".sheet") : app.querySelector(".body"), y = box()?.scrollTop || 0; if (ui.sheet) openSheet("players"); else render(); if (end) (ui.sheet ? layer : app).querySelector(".add")?.scrollIntoView({ block: "nearest" }); else box().scrollTop = y; }
+function nextDefault() { let i = 1; while (S.players.some(p => p.name.toLowerCase() === "player " + i)) i++; return "Player " + i; }
+let undo = null;
+
+const A = {
+  home() { closeSheet(); if (S.phase !== "intro" && S.rounds.length) S.at = S.phase; go("intro"); },
+  resume() { go(S.at && S.at !== "intro" ? S.at : "ask"); },
+  setup() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
+  toplayers() { go("players"); },
+  toopts() { const d = dupName(); if (d) return toast("Two players have the same name. Change one so you can tell them apart."); tidyNames(); go("options"); },
+  add() { newPlayer(nextDefault()); rePlayers(true); },
+  rm(v) { S.players = S.players.filter(p => p.id !== +v); rePlayers(); },
+  known(v) { const p = S.players.find(p => isDefault(p.name)); if (p && !ui.sheet) p.name = v; else if (S.players.length < 10) newPlayer(v); else return toast("Ten players is the most."); rePlayers(); },
+  saveplayers() { if (dupName()) return toast("Two players have the same name. Change one so you can tell them apart."); tidyNames(); closeSheet(); if (R() && R().done && R().who) R().who = R().who.filter(id => S.players.some(p => p.id === id)); save(); render(); },
+  opt(v, el) { const k = el.dataset.k; S.opt[k] = k === "hide" ? v === "true" : v; save(); keep(render); },
+  tog(v) { S.opt[v] = !S.opt[v]; save(); keep(render); },
+  start() { remember(); S.rounds = []; clearDraft(); addRound(); },
+  skip() { const r = R(); r.q = newQ(); r.ans = {}; go("ask"); },
+  toask() { go("ask"); },
+  toans() { clearDraft(); go("answers"); },
+  field(v) { ui.f = v; paint(); },
+  swap() { ui.f = ui.f === "lo" ? "hi" : "lo"; paint(); },
+  dbl() { ui.dbl = !ui.dbl; paint(); },
+  assign(v) {
+    const id = +v, r = R(), p = S.players.find(p => p.id === id), d = draft(), old = r.ans[id];
+    if (!d) {
+      if (!old) return toast(`Type ${esc(p.name)}'s guess first, then tap the name.`);
+      delete r.ans[id]; if (S.opt.hide) { clearDraft(); save(); paint(); return toast(`${esc(p.name)}, type your new guess.`); }
+      ui.lo = String(old.lo); ui.hi = String(old.hi); ui.dbl = !!old.d; ui.f = "lo"; ui.fresh = true; save(); paint(); return toast(`Change it, then tap ${esc(p.name)} again.`);
+    }
+    if (ui.dbl && usedDouble(id)) return toast(`${esc(p.name)} has already used their double.`);
+    r.ans[id] = { ...d, ...(ui.dbl ? { d: 1 } : {}) }; ui.warned = false; ui.fresh = false; clearDraft(); save(); paint();
+    if (old) { undo = () => { r.ans[id] = old; save(); paint(); toastEl.innerHTML = ""; }; toast(`Changed ${esc(p.name)}'s guess. <button data-a="undo">Undo</button>`, 6000); } else toastEl.innerHTML = "";
+  },
+  undo() { undo && undo(); undo = null; },
+  reveal() {
+    const r = R(), ids = S.players.filter(p => !r.ans[p.id]);
+    if (draft()) return toast("Tap a name to say whose guess that is.");
+    if (ids.length === S.players.length) return toast("Add at least one guess first.");
+    if (ids.length && !ui.warned) { ui.warned = true; return toast(`Still waiting on ${ids.map(p => esc(p.name)).join(", ")}. Press again to go without.`, 5000); }
+    if (r.q.own) { ui.truth = r.q.a == null ? "" : String(r.q.a); return go("truth"); }
+    A.lock();
+  },
+  settruth() { if (ui.truth === "" || ui.truth === ".") return toast("Type the right answer first."); R().q.a = Number(ui.truth); A.lock(); },
+  lock() { const r = R(); r.who = r.done && r.who ? [...new Set([...r.who, ...Object.keys(r.ans).map(Number)])] : S.players.map(p => p.id); r.done = true; ui.enter = true; go("reveal"); },
+  next() { addRound(); },
+  latest() { S.cur = S.rounds.length - 1; go(R().done ? "reveal" : S.was && S.was !== "reveal" ? S.was : "ask"); },
+  open(v) { if (!(S.cur < S.rounds.length - 1)) S.was = S.phase === "truth" ? "answers" : S.phase; S.cur = +v; clearDraft(); closeSheet(); go("reveal"); },
+  finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; go("done"); },
+  backreveal() { S.cur = S.rounds.length - 1; go("reveal"); },
+  again() { S.rounds = []; go("players"); },
+  menu() { openSheet("menu"); }, sheet(v) { openSheet(v); }, close() { if (ui.sheet === "players") return A.saveplayers(); closeSheet(); }
+};
+function keep(fn) { const b = app.querySelector(".body"), y = b ? b.scrollTop : 0; fn(); const n = app.querySelector(".body"); if (n) n.scrollTop = y; }
+function key(k) {
+  const t = S.phase === "truth", f = t ? "truth" : ui.f; let v = ui[f];
+  if (ui.fresh && !t && /\d/.test(k)) v = ""; ui.fresh = false;
+  if (k === "del") v = v.slice(0, -1); else if (k === "clr") v = ""; else if (k === ".") { if (!v.includes(".")) v = (v || "0") + "."; }
+  else if (/^0+$/.test(k) && (v === "" || v === "0")) v = "0"; else v = (v === "0" ? "" : v) + k;
+  if (v.replace(".", "").length > 12) return; ui[f] = v; paint();
+}
+document.addEventListener("click", e => {
+  const k = e.target.closest("[data-k]:not([data-a])"); if (k) return key(k.dataset.k);
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  if (b.dataset.a === "scrim") { if (e.target === b) A.close(); return; }
+  A[b.dataset.a](b.dataset.v, b);
+});
+document.addEventListener("focusin", e => { if (e.target.dataset.p) e.target.select(); });
+document.addEventListener("input", e => {
+  if (e.target.dataset.p) { S.players.find(p => p.id === +e.target.dataset.p).name = e.target.value; save(); }
+  if (e.target.id === "qt") { R().q.t = e.target.value.trim(); save(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.dataset?.p) return e.target.blur();
+  if (e.key === "Escape" && ui.sheet) return A.close();
+  if (ui.sheet || !["answers", "truth"].includes(S.phase) || e.ctrlKey || e.metaKey) return;
+  if (/^[\d.]$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("del"); else if (e.key === "Tab" && S.phase === "answers" && ui.f === "lo") { e.preventDefault(); A.swap(); }
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+render();
+</script>
+</body>
+</html>
