@@ -247,6 +247,36 @@
   @media (min-height: 691px) { .who { font-size: 20px; } .picks[style*="--c:2"] span { font-size: 21px; } .picks[style*="--c:2"] small { font-size: 16px; } }
   body:has(.entry) .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); }
   .field .strip b.m { font-size: 15px; } .field .strip b.l { font-size: 12px; } .strip small.m { font-size: 12px; } .strip small.l { font-size: 12px; }
+  /* review fixes */
+  [tabindex="-1"]:focus { outline: none; }
+  .count { text-align: right; line-height: 1.15; } .count small { display: block; font-size: 13px; font-weight: 600; } .turn .count small { display: inline; margin-left: 6px; }
+  .stand p { font-size: 15px; font-weight: 700; margin-bottom: 6px; } .stand ol { list-style: none; margin: 0 -20px 0 0; padding: 0 20px 5px 0; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+  .stand li { flex: 1 0 auto; min-width: 84px; max-width: 170px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surf); border-radius: 12px; padding: 7px 12px; box-shadow: var(--b3); font-weight: 700; font-size: 15px; }
+  .stand li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .stand li b { font-family: "Dela Gothic One", sans-serif; font-weight: 400; font-size: 18px; } .stand li.lead { background: var(--pop); color: var(--pop-ink); }
+  .cols { justify-content: space-between; } .res { margin-top: -3px; }
+  .many { gap: 8px; } .many .r:not(.first) { padding: 5px 12px 7px; border-radius: 13px; box-shadow: var(--b3); } .many .r:not(.first) .who2 { display: flex; align-items: baseline; gap: 8px; } .many .r:not(.first) .who2 b { font-size: 16px; } .many .r:not(.first) .gap { margin-top: 2px; } .many .r:not(.first) .track { height: 9px; } .many .r:not(.first) .pts { padding: 2px 4px; } .many .r:not(.first) .who2 span { white-space: nowrap; }
+  .many .r.first { padding: 10px 14px 12px; } .many .first .cup svg { width: 46px; height: 46px; } .many .first .gap { margin-top: 6px; }
+  .turnrow { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; } .turnrow .say { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .turnrow .say:last-child { flex: 1; text-align: center; }
+  .dbtn { flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--surf); font-weight: 750; font-size: 15px; display: flex; align-items: center; gap: 5px; box-shadow: var(--b3); position: relative; margin-right: 3px; transition: transform .08s, box-shadow .08s; } .dbtn::after { content: ""; position: absolute; inset: -4px 0; } .dbtn svg { width: 17px; height: 17px; } .dbtn[aria-pressed=true] { background: var(--pop); } .dbtn:active { transform: translate(3px, 3px); box-shadow: none; } .dused { flex: none; font-size: 14px; font-weight: 650; }
+  .picks button.long span { font-size: 15px !important; } .picks[style*="--c:3"] button.long span { font-size: 13px !important; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+  .opts .check { min-height: 44px; }
+  @media (max-width: 350px) { .foot { gap: 10px; padding-left: 12px; } .foot .btn { font-size: 15px; gap: 3px; } .foot .btn svg { width: 16px; } .word .logo { width: 112px; } .first .cup { width: 48px; } .first .cup svg { width: 46px; height: 46px; } }
+  @media (max-height: 610px) and (orientation: portrait) { .foot { padding-top: 7px; padding-bottom: max(13px, env(safe-area-inset-bottom, 0px)); } .foot .btn { min-height: 48px; } .entry { gap: 5px; padding-top: 4px; padding-bottom: 8px; } .entry .field { height: 78px; padding-top: 4px; } .pad { gap: 7px; min-height: 197px; } .band { padding-bottom: 9px; } .band .qbig { font-size: 18px; margin-top: 0; } .turnrow { min-height: 40px; } }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #app { max-width: 920px; } .band { padding: 2px 18px 7px; border-radius: 0 0 18px 18px; } .band h1 { font-size: 22px; margin-top: 0; } .band .qbig { font-size: 18px; margin: 0; } .foot { padding: 6px 20px 11px 16px; } .foot .btn { min-height: 44px; } .body { padding-top: 10px; }
+    .hub { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 8px 18px; align-content: stretch; } .hub .ask { grid-row: 1 / 3; min-height: 0; } .hub .who { font-size: 17px; } .hub .picks { align-content: start; } .picks button { min-height: 50px; } .picks[style*="--c:2"] span { font-size: 16px; } .picks[style*="--c:2"] small { font-size: 14px; }
+    .entry { display: grid; grid-template: auto auto 1fr / 1fr 1fr; gap: 5px 20px; padding-top: 7px; } .entry .pad { grid-area: 1 / 2 / 4 / 3; min-height: 0; max-height: none; gap: 6px; } .entry .pad button { font-size: 18px; } .entry .pad .fn { font-size: 15px; } .entry .field { height: 96px; } .entry .names, .entry .tip { align-self: start; }
+    .band:has(.ans) { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; } .band:has(.ans) .bar { grid-column: 1 / -1; } .band .ans { font-size: 30px; margin: 0; }
+    .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; align-items: start; } .res .cols { grid-column: 1 / -1; } .res .r.first { grid-column: 1; grid-row: span 3; }
+    .turn .num { min-height: 0; } .turn .mid { gap: 2px; } .turn .mid .tq { margin-top: 0; } .cd { font-size: 110px; } .big .num { min-height: 130px; }
+    .intro { display: grid; grid-template: auto auto auto 1fr / 1fr 1fr; column-gap: 32px; padding-top: 14px; } .intro .art { grid-area: 1 / 2 / 5 / 3; margin: 0; } .intro .stack { align-self: end; } .intro .stack .btn { min-height: 48px; } .stack { gap: 12px; }
+  }
+  .key { font-size: 14px; font-weight: 600; text-align: center; } .stand ol { gap: 8px; } .stand li { padding: 7px 10px; gap: 8px; min-width: 78px; } .res { margin-top: 0; }
+  .opts { gap: 8px; padding-top: 8px; padding-bottom: 8px; } .opts .seg button { min-height: 44px; padding: 3px 6px; } .opts .panel { padding: 8px 14px; } .opts .panel:last-child { padding-bottom: 2px; }
+  .turnrow .say { flex: 1 1 0; } .dbtn { min-height: 44px; }
+  @media (max-width: 350px) { .turnrow .say { font-size: 14px; } .dbtn { padding: 0 10px; font-size: 14px; } }
+  @media (max-height: 610px) { .cols { display: none !important; } .body { gap: 11px; padding-top: 10px; } .stand p { margin-bottom: 4px; } .fact { font-size: 15px; } }
+  @media (orientation: landscape) and (max-height: 500px) { .stand p { display: none; } .stand + .res { margin-top: 0; } .body:has(.res) { gap: 8px; } .body .fact { display: none; } .res .first .cup svg { width: 40px; height: 40px; } .res .r.first { padding: 8px 14px 11px; } .res .first .gap { margin-top: 5px; } }
 </style>
 </head>
 <body>
@@ -361,7 +391,12 @@ const head = (inner, count) => `<header class="band"><div class="bar"><span clas
 const foot = (l, r) => `<div class="foot">${l || ""}${r || ""}</div>`;
 const B = (a, t, c = "pri", dis) => `<button class="btn ${c}" data-a="${a}"${dis ? " disabled" : ""}>${c === "sec" && t === "Back" ? I.back : ""}${t}${c === "pri" ? I.next : ""}</button>`;
 const prevBtn = () => S.cur > 0 && S.phase !== "done" ? `<button class="ib" data-a="prev" aria-label="Go back to question ${S.cur}">${I.back}</button>` : "";
-const qn = () => `Question ${S.cur + 1}${S.opt.goal[0] === "q" ? " of " + goalN() : ""}`;
+const qn = () => `Question ${S.cur + 1}<small>${S.opt.goal[0] === "q" ? "of " + goalN() : "First to " + goalN()}</small>`;
+// Overall scores, highest first, with the leader picked out.
+function standings(t) {
+  const l = [...S.players].sort((a, b) => t[b.id] - t[a.id]), top = t[l[0].id];
+  return `<section class="stand" aria-label="Total scores"><p>${S.opt.goal[0] === "q" ? `Scores after ${counted().length} of ${goalN()}` : `Total scores, first to ${goalN()}`}</p><ol tabindex="0">${l.map(p => `<li${top > 0 && t[p.id] === top ? ' class="lead"' : ""}><span>${esc(p.name)}</span><b>${t[p.id]}</b></li>`).join("")}</ol></section>`;
+}
 function playersPanel() {
   const k = S.opt.teams ? [] : known();
   return `${S.phase === "players" && !ui.sheet ? `<div class="seg pt"><button data-a="teams" data-v="" aria-pressed="${!S.opt.teams}">Players</button><button data-a="teams" data-v="1" aria-pressed="${S.opt.teams}">Teams</button></div>` : ""}<section class="panel"><h2>Who's playing?</h2>${S.players.map((p, i) => `<div class="prow"><input data-p="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="${Word()} ${i + 1} name" autocomplete="off" autocapitalize="words" enterkeyhint="done">${S.players.length > 2 ? `<button class="ib" data-a="rm" data-v="${p.id}" aria-label="Remove ${esc(p.name)}">${I.x}</button>` : ""}</div>`).join("")}
@@ -388,7 +423,7 @@ const V = {
     <section class="panel"><h2>Play to</h2><div class="seg" style="--c:4">${segB("goal", "p10", "10", "points")}${segB("goal", "p15", "15", "points")}${segB("goal", "p20", "20", "points")}${segB("goal", "q10", "10", "questions")}</div></section>
     <section class="panel"><h2>Rules</h2>${sw("hide", "Pass the phone", "Take turns, guesses stay hidden")}${sw("dbl", "One double each", "Use it once to double your points")}${sw("exact", "Spot on scores 5", "For guessing one exact number")}${closest() ? "" : sw("minus", "Wrong loses a point", "Makes people play safer")}</section></div>` + foot(B("toplayers", "Back", "sec"), B("start", "Start")),
   ask: () => { const r = R(), t = totals();
-    return head(`<h1>${r.q.own ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q">${esc(r.q.t)}</p><p class="hint">${closest() ? "Everyone think of one number." : "Everyone write down a lowest and highest number."}</p>`}</section>
+    return head(`<h1>${r.q.own ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p><p class="hint">${closest() ? "Everyone think of one number." : "Everyone write down a lowest and highest number."}</p>`}</section>
     <div class="scores">${S.players.map(p => `<div><span>${esc(p.name)}</span><b>${t[p.id]}</b></div>`).join("")}</div></div>` + foot(r.q.own ? "" : B("skip", "Skip", "sec"), B("toans", "Add guesses")); },
   show: () => showView(),
   answers: () => passing() ? passView() : head(`<p class="${closest() ? "qbig" : "qsmall"}">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(R().done ? B("seeanswer", "Back", "sec") : closest() && !R().q.own ? B("skip", "Skip", "sec") : B("toask", "Back", "sec"), B("reveal", R().q.own ? "Add answer" : "Show answer")),
@@ -405,23 +440,23 @@ const V = {
     const row = (p, i) => { const x = s[p.id], l = x.a ? pc(x.a.lo) : 0, w = x.a ? Math.max(x.ok || closest() ? 7 : 2.5, pc(x.a.hi) - l) : 0;
       const left = closest() ? Math.max(0, Math.min(93, l - 3.5)) : Math.min(x.a && x.size === 0 && x.ok ? 46.5 : l, 97.5), pos = 1 + list.filter(q => val(q) < val(p)).length;
       return `<div class="r${x.ok ? " ok" : ""}${x.best ? " first" : ""}" style="--i:${i}"><div class="top">${x.best ? `<span class="cup"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14H8c0 12 5 17 13 18M46 14h10c0 12-5 17-13 18" fill="none" stroke="#FFC61A" stroke-width="5"/><path d="M16 8h32v16c0 11-7 18-16 18s-16-7-16-18zM28 40h8v10h-8zM19 50h26v7H19z" fill="#FFC61A"/></svg><em>1st</em></span>` : `<em>${x.none || !closest() && !x.ok ? "Miss" : nth(pos)}</em>`}
-        <div class="who2"><b${p.name.length > 9 ? ' class="long"' : ""}>${esc(p.name)}</b><span>${x.a ? (x.size || closest() ? rng(x.a) : fmt(x.a.lo)) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><span class="pts${x.pts < 0 ? " neg" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span><span class="tot">${t[p.id]}</span></div>
+        <div class="who2"><b${p.name.length > 9 ? ' class="long"' : ""}>${esc(p.name)}</b><span>${x.a ? (x.size || closest() ? rng(x.a) : fmt(x.a.lo)) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><span class="pts${x.pts < 0 ? " neg" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span></div>
         ${x.a ? `<div class="gap"><div class="track"><i style="left:${left}%;width:${w}%"></i><u></u></div><b>${gap(x)}</b></div>` : ""}</div>`; };
-    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : right || closest() ? "" : `<p class="fact">Nobody got it. That was a tough one.</p>`}
-      <section class="res" style="--gw:${gw}em"><div class="cols"><span>The line is the answer</span><span class="c1">Points</span><span class="c2">Total</span></div>${list.map(row).join("")}</section></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
+    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}" role="heading" aria-level="1">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : right || closest() ? "" : `<p class="fact">Nobody got it. That was a tough one.</p>`}
+      ${standings(t)}<section class="res${list.length > 4 ? " many" : ""}" style="--gw:${gw}em">${list.map(row).join("")}</section><p class="key">The black line shows the answer.</p></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
   done: () => { const { list, split } = placings(), w = list.filter(x => x.pos === 1), rs = counted().map(score);
     return head(`<h1>${w.length > 1 ? "It's a draw" : esc(w[0].p.name) + (w[0].p.name.length > 9 ? " wins" : " wins!")}</h1><p class="sub">${w.length > 1 ? w.map(x => esc(x.p.name)).join(" and ") + " share it." : split ? `More than one got there. ${closest() ? "Closest" : "Smallest range"} on the last question wins.` : `After ${rs.length} question${rs.length === 1 ? "" : "s"}.`}</p>`) + `<div class="body"><section class="panel rows">${list.map(x => {
       const mine = rs.map(s => s[x.p.id]).filter(Boolean), ok = mine.filter(m => m.ok).length, best = mine.filter(m => m.best).length;
-      return `<div class="place"><span class="rank ${["g", "s", "b"][x.pos - 1] || ""}" aria-label="Place ${x.pos}">${x.pos}</span><div><b>${esc(x.p.name)}</b><span>${closest() ? best === 0 ? "Never closest" : `Closest ${best === 1 ? "once" : best === 2 ? "twice" : best + " times"}` : `${ok} of ${mine.length} right, ${best} smallest`}</span></div><span class="tot">${x.t}</span></div>`; }).join("")}</section></div>` + foot(B("backreveal", "Back", "sec"), B("again", "Play again")); }
+      return `<div class="place"><span class="rank ${["g", "s", "b"][x.pos - 1] || ""}" aria-label="Place ${x.pos}">${x.pos}</span><div><b>${esc(x.p.name)}</b><span>${closest() ? best === 0 ? "Never closest" : `Closest ${best === 1 ? "once" : best === 2 ? "twice" : best + " times"}` : `${ok} of ${mine.length} right, ${best} smallest`}</span></div><span class="tot">${x.t}</span></div>`; }).join("")}</section></div>` + foot(B("backreveal", "Back", "sec"), `<button class="btn pri" data-a="sheet" data-v="again">Play again${I.next}</button>`); }
 };
 // Pass the phone: tap a name, add a guess, and it comes back here with that guess hidden.
 const nameSize = n => n.length > 10 ? "l" : n.length > 6 ? "m" : "";
 function passView() {
   const r = R(), t = totals(), inn = S.players.filter(p => r.ans[p.id]).length, all = inn === S.players.length;
   if (ui.go) return head(`<p class="qbig">${esc(r.q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("unpick", "Back", "sec"), B("submit", "Submit"));
-  return head("", qn()) + `<div class="body hub"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="3" maxlength="160" aria-label="Your question" placeholder="Type your question, or leave it blank and read it out">${esc(r.q.t)}</textarea>` : `<p class="q">${esc(r.q.t)}</p>`}</section>
+  return head("", qn()) + `<div class="body hub"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="3" maxlength="160" aria-label="Your question" placeholder="Type your question, or leave it blank and read it out">${esc(r.q.t)}</textarea>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p>`}</section>
     <p class="who" aria-live="polite">${all ? "Everyone's in. Hold the phone up!" : inn ? "Who's next?" : "Who's guessing first?"}</p>
-    <div class="picks" style="--c:${S.players.length > 6 ? 3 : 2}">${S.players.map(p => { const d = !!r.ans[p.id]; return `<button class="${d ? "in" : ""}" data-a="pick" data-v="${p.id}"><span>${esc(p.name)}</span><small>${d ? I.tick + "In" : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div></div>` + foot(inn || r.q.own ? "" : B("skip", "Skip", "sec"), B("reveal", r.q.own ? "Add answer" : "Show answer", "pri", !inn));
+    <div class="picks" style="--c:${S.players.length > 6 ? 3 : 2}">${S.players.map(p => { const d = !!r.ans[p.id]; return `<button class="${d ? "in" : ""}${p.name.length > 8 ? " long" : ""}" data-a="pick" data-v="${p.id}"><span>${esc(p.name)}</span><small>${d ? I.tick + "In" : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div></div>` + foot(inn || r.q.own ? "" : B("skip", "Skip", "sec"), B("reveal", r.q.own ? "Add answer" : "Show answer", "pri", !inn));
 }
 // Counts 3, 2, 1, spins the digits, then lands on the answer. A tap skips straight to it.
 let beat = 0;
@@ -441,16 +476,17 @@ function land() { clearInterval(beat); ui.step = "in"; render(); navigator.vibra
 // The big reveal: the answer fills the screen, then who won the question, then everyone's guesses.
 function showView() {
   const r = R(), as = fmt(r.q.a);
-  const z = t => { const n = t.replace(/[,.]/g, "").length + .4 * t.replace(/\d/g, "").length; return `font-size:min(${Math.min(190, Math.round(500 / n))}px, ${Math.min(42, (100 / n).toFixed(1))}vw)`; }, inn = ui.step === "in";
+  const z = t => { const n = t.replace(/[,.]/g, "").length + .4 * t.replace(/\d/g, "").length; return `font-size:min(${Math.min(190, Math.round(500 / n))}px, ${Math.min(42, (100 / n).toFixed(1))}vw, 38vh)`; }, inn = ui.step === "in";
     return `<section class="turn dark big${inn ? " land" : ""}" data-a="showwin"><div class="mid"><p class="tq">${esc(r.q.t || "Your question")}</p><p>${inn ? "The answer is" : "Ready?"}</p>
       <div class="num"><h1 style="${z(as)}">${inn ? as : ""}</h1><b class="cd" aria-hidden="true"></b></div>${inn ? `<div class="bits" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 6.283, d = 34 + (i * 37) % 30; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.35)}vmin;--r:${i * 67}deg;background:${["#FFD84D", "#fff", "#FF9A4D"][i % 3]}"></i>`; }).join("")}</div>` : ""}</div>
       <div class="row"${inn ? "" : ' style="visibility:hidden"'}>${B("showwin", "Who won?")}</div></section>`;
 }
 function passEntry(field, pad, c) {
-  return `<p class="say big">${esc(c.name)}'s guess</p>${closest() ? `<div class="fields one">${field("lo", "Your number", ui.lo)}</div>` : `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>`}<p class="tip" aria-live="polite">${closest() ? "Type a number, then drag it up or down" : tip()}</p>${pad}`;
+  const used = S.opt.dbl && usedDouble(c.id);
+  return `<div class="turnrow"><p class="say big" role="heading" aria-level="1">${esc(c.name)}'s guess</p>${!S.opt.dbl ? "" : used ? `<span class="dused">Double used</span>` : `<button class="dbtn" data-a="dbl" aria-pressed="${ui.dbl}">${ui.dbl ? I.tick + "Double on" : "Use double"}</button>`}</div>${closest() ? `<div class="fields one">${field("lo", "Your number", ui.lo)}</div>` : `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>`}<p class="tip" aria-live="polite">${ui.dbl ? "Scores twice the points. You only get one." : closest() ? "Type a number, then drag it up or down" : tip()}</p>${pad}`;
 }
 function entryHTML() {
-  const pad = `<div class="pad">${["1", "2", "3", "del", "4", "5", "6", "000", "7", "8", "9", S.phase === "answers" && S.opt.dbl && !(passing() && usedDouble(current()?.id)) ? "dbl" : "clr", ".", "0", "to"].map(k => {
+  const pad = `<div class="pad">${["1", "2", "3", "del", "4", "5", "6", "000", "7", "8", "9", S.phase === "answers" && S.opt.dbl && !passing() ? "dbl" : "clr", ".", "0", "to"].map(k => {
     if (k === "to") return S.phase === "answers" && closest() && !passing() ? `<button class="go" style="grid-column:span 2" data-a="nextguess"${draft() && current() ? "" : " disabled"}>${S.players.filter(p => !R().ans[p.id]).length > 1 ? "Next" : "Done"}</button>` : S.phase === "answers" && !closest() ? `<button class="fn" style="grid-column:span 2" data-a="swap">${ui.f === "lo" ? "Go to highest" : "Go to lowest"}</button>` : `<button class="fn" style="grid-column:span 2" data-k="00">00</button>`;
     if (k === "dbl") return `<button class="fn" data-a="dbl" aria-pressed="${ui.dbl}">Double</button>`;
     return `<button class="${/\d$/.test(k) && k !== "000" || k === "." ? "" : "fn"}" data-k="${k}" aria-label="${{ del: "Delete", clr: "Clear", ".": "Point" }[k] || k}">${k === "del" ? I.del : k === "clr" ? "Clear" : k}</button>`; }).join("")}</div>`;
@@ -519,7 +555,7 @@ function draft() {
   return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
 const clearDraft = () => { ui.lo = ui.hi = ""; ui.f = "lo"; ui.dbl = false; ui.who = null; ui.fresh = false; ui.go = false; ui.spun = false; ui.nudged = false; };
-const paint = () => { const e = document.getElementById("entry"); if (e) e.innerHTML = entryHTML(); };
+const paint = () => { const e = document.getElementById("entry"); if (e) { const q = mark2(); e.innerHTML = entryHTML(); refocus(q); } };
 
 const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</button>`;
 const SH = {
@@ -534,13 +570,22 @@ const SH = {
     <h3>Doubles</h3><p>Turn these on in the game options. Each player gets one. Press Double with your guess and it scores twice as much.</p>
     <h3>Put it on your home screen</h3><p>On iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the browser menu and tap Install app.</p>
     <p class="hint" style="margin-top:14px">Inspired by the board game Confident? This is a home-made version and isn't connected to it.</p>`,
+  again: () => `<div class="sheet-head"><h2>Play again?</h2>${close}</div><p>These scores will be cleared. The ${word()}s stay the same.</p><div class="row"><button class="btn sec" data-a="close">Keep scores</button><button class="btn pri" data-a="again">Play again</button></div>`,
   new: () => `<div class="sheet-head"><h2>Start a new game?</h2>${close}</div><p>This game's scores will be cleared. The players stay.</p><div class="row"><button class="btn sec" data-a="close">Keep playing</button><button class="btn pri" data-a="setup">New game</button></div>`
 };
 let lastFocus = null;
 function openSheet(k) { if (!ui.sheet) lastFocus = document.activeElement; ui.sheet = k; layer.innerHTML = `<div class="overlay" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${k}">${SH[k]()}</div></div>`; app.inert = true; layer.querySelector("button")?.focus({ preventScroll: true }); }
 function closeSheet() { ui.sheet = null; layer.innerHTML = ""; app.inert = false; if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true }); }
 let tt; function toast(html, ms = 3200) { toastEl.innerHTML = `<div class="toast">${html}</div>`; clearTimeout(tt); tt = setTimeout(() => toastEl.innerHTML = "", ms); }
-function render() { app.className = ui.enter ? "enter" : ""; ui.enter = false; app.innerHTML = V[S.phase](); paint(); fitQ(); }
+let shown = "";
+const mark2 = () => { const e = document.activeElement; return e && app.contains(e) && e.dataset ? ["a", "v", "k"].filter(k => e.dataset[k] !== undefined).map(k => `[data-${k}="${CSS.escape(e.dataset[k])}"]`).join("") : ""; };
+const refocus = q => { if (q) app.querySelector(q)?.focus({ preventScroll: true }); };
+function render() {
+  const now = [S.phase, S.cur, ui.go, ui.step].join(), was = mark2(); app.className = ui.enter ? "enter" : ""; ui.enter = false; app.innerHTML = V[S.phase](); paint(); fitQ();
+  // A new screen starts at its heading, so screen readers and keyboards don't lose their place.
+  if (now !== shown && shown) { const h = app.querySelector("h1, [role=heading]"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } else refocus(was);
+  shown = now; syncBack(); awake();
+}
 // Makes the question as big as its card allows.
 function fitQ() {
   const q = app.querySelector(".ask .q"); if (!q) return; const card = q.parentElement; q.style.fontSize = "20px";
@@ -548,6 +593,26 @@ function fitQ() {
   let lo = 20, hi = 55; while (hi - lo > 1) { const m = (lo + hi) >> 1; q.style.fontSize = m + "px"; if (q.scrollHeight <= room && q.scrollWidth <= q.clientWidth) lo = m; else hi = m; } q.style.fontSize = lo + "px";
 }
 addEventListener("resize", fitQ); document.fonts?.ready.then(fitQ);
+// The phone's own Back button or swipe goes back a screen. Only the start screen lets you leave.
+const depth = () => history.state?.n || 0; let draining = false;
+function syncBack() {
+  try { if (S.phase === "intro") { if (depth() && !draining) { draining = true; history.go(-depth()); } } else while (depth() < 4 && !draining) history.pushState({ n: depth() + 1 }, ""); } catch (e) {}
+}
+addEventListener("popstate", () => {
+  if (draining) { draining = false; if (S.phase !== "intro") syncBack(); return; }
+  if (ui.sheet) A.close(); else if (S.phase === "intro") return syncBack(); else if (S.phase === "show") A.showwin(); else {
+    const b = app.querySelector(".foot .btn.sec"), old = S.phase === "reveal" && S.cur < S.rounds.length - 1;
+    if (old) A.latest(); else if (b && b.dataset.a !== "skip") A[b.dataset.a](); else A.home();
+  }
+  syncBack();
+});
+// Keeps the screen on during a game.
+let lock = null;
+async function awake() {
+  const want = S.rounds.length > 0 && !["intro", "players", "options"].includes(S.phase) && document.visibilityState === "visible";
+  try { if (want && !lock && navigator.wakeLock) { lock = "wait"; lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } else if (!want && lock?.release) { const l = lock; lock = null; await l.release(); } } catch (e) { lock = null; }
+}
+document.addEventListener("visibilitychange", () => awake());
 function go(phase) { S.phase = phase; ui.warned = false; toastEl.innerHTML = ""; save(); render(); }
 function newPlayer(name) { S.players.push({ id: S.nid++, name }); }
 function rePlayers(end) { save(); const box = () => ui.sheet ? layer.querySelector(".sheet") : app.querySelector(".body"), y = box()?.scrollTop || 0; if (ui.sheet) openSheet("players"); else render(); if (end) (ui.sheet ? layer : app).querySelector(".add")?.scrollIntoView({ block: "nearest" }); else box().scrollTop = y; }
@@ -625,7 +690,7 @@ const A = {
   open(v) { if (!(S.cur < S.rounds.length - 1)) S.was = S.phase === "truth" ? "answers" : S.phase; S.cur = +v; clearDraft(); closeSheet(); go("reveal"); },
   finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; go("done"); },
   backreveal() { S.cur = S.rounds.length - 1; go("reveal"); },
-  again() { S.rounds = []; go("players"); },
+  again() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
   menu() { openSheet("menu"); }, sheet(v) { openSheet(v); }, close() { if (ui.sheet === "players") return A.saveplayers(); closeSheet(); }
 };
 function keep(fn) { const b = app.querySelector(".body"), y = b ? b.scrollTop : 0; fn(); const n = app.querySelector(".body"); if (n) n.scrollTop = y; }
@@ -653,9 +718,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.dataset?.p) return e.target.blur();
   if (e.key === "Escape" && ui.sheet) return A.close();
   if (ui.sheet || !["answers", "truth"].includes(S.phase) || e.ctrlKey || e.metaKey || pass && !ui.go) return;
+  const onBtn = e.target.closest?.("button:not(.field)"); if (e.key === "Enter" && onBtn) return;
   if (pass && e.key === "Enter") { e.preventDefault(); return A.submit(); }
   if (e.key === "ArrowUp" || e.key === "ArrowDown") { const f = S.phase === "truth" ? "truth" : ui.f; if (ui[f] !== "" && ui[f] !== ".") { e.preventDefault(); ui[f] = nudge(ui[f], e.key === "ArrowUp" ? 1 : -1, stepFor(ui[f]), f); ui.spun = true; paint(); } return; }
-  if (/^[\d.]$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("del"); else if (e.key === "Enter" && closest() && S.phase === "answers") { e.preventDefault(); A.nextguess(); } else if (e.key === "Tab" && !closest() && S.phase === "answers" && ui.f === "lo") { e.preventDefault(); A.swap(); }
+  if (/^[\d.]$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("del"); else if (e.key === "Enter" && closest() && S.phase === "answers") { e.preventDefault(); A.nextguess(); } else if (e.key === "Tab" && !closest() && S.phase === "answers" && ui.f === "lo" && !onBtn && !e.shiftKey) { e.preventDefault(); A.swap(); }
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (S.phase === "show" && S.stage === "win") S.phase = "reveal"; if (S.at === "show" && S.stage === "win") S.at = "reveal"; delete S.stage;
