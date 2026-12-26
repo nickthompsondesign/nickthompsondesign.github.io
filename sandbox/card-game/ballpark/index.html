@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Ballpark | Nick Thompson Design</title>
 <link rel="icon" type="image/png" href="icon-192.png" />
-<meta name="description" content="A family quiz where every answer is a number and you guess the range it falls in." />
+<meta name="description" content="A family quiz where every answer is a number and the closest guess wins." />
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
 <style>
   @font-face { font-family: "Bricolage"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -46,6 +46,8 @@
   .band h1 { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-top: 8px; }
   .band .sub { font-size: 15px; margin-top: 6px; }
   .band .qsmall { font-size: 18px; font-weight: 600; line-height: 1.25; margin-top: 2px; text-wrap: pretty; }
+
+  .band .qbig { font-size: clamp(22px, 6.6vw, 27px); font-weight: 750; letter-spacing: -.03em; line-height: 1.12; margin-top: 4px; text-wrap: balance; }
 
   .body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
   .body > * { flex-shrink: 0; }
@@ -117,13 +119,14 @@
   .pad button svg { width: 26px; height: 26px; }
   .pad .fn { background: var(--band); font-size: 17px; }
   .pad .fn[aria-pressed=true] { background: var(--pop); color: var(--pop-ink); }
+  .pad .go { background: var(--pop); color: var(--pop-ink); font-size: 20px; } .pad .go:disabled { background: var(--band); color: #cdb3c0; cursor: default; }
   .say { flex: none; color: #fff; font-size: 16px; font-weight: 650; text-align: center; min-height: 22px; }
   .names { flex: none; display: grid; grid-template-columns: repeat(var(--c,2), minmax(0,1fr)); gap: 6px; }
   .names button { min-height: 52px; border-radius: 12px; background: var(--surf); padding: 4px 8px; line-height: 1.15; font-weight: 700; font-size: 17px; border: 2px solid transparent; }
   .names button span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .names button small { display: block; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .names button.in { background: var(--accent); color: #fff; border-color: rgba(255,255,255,.75); }
-  .names.ready button:not(.in) { background: var(--pop); color: var(--pop-ink); }
+  .names button.now, .names.ready button:not(.in) { background: var(--pop); color: var(--pop-ink); }
   @media (max-height: 690px) { .field { height: 60px; } .names button { min-height: 46px; } .pad { min-height: 148px; } .band .qsmall { font-size: 16px; } }
 
   /* reveal */
@@ -190,9 +193,11 @@ const I = { back: svg("M15 5l-7 7 7 7"), next: svg("M9 5l7 7-7 7"), x: svg("M6 6
 const mark = `<svg viewBox="0 0 38 24" aria-hidden="true"><rect x="1" y="9" width="36" height="8" rx="4" fill="#fff"/><rect x="9" y="7" width="20" height="12" rx="6" fill="#2E9E68"/><rect x="18" y="1" width="4" height="22" rx="2" fill="#FFD84D"/></svg>`;
 
 const defaults = () => ({ phase: "intro", players: [{ id: 1, name: "Player 1" }, { id: 2, name: "Player 2" }], nid: 3, rounds: [], cur: 0,
-  opt: { goal: "p15", src: "app", hide: false, dbl: true, exact: false, minus: false } });
+  opt: { style: "close", goal: "p15", src: "app", hide: false, dbl: false, exact: true, minus: false } });
 let S = Object.assign(defaults(), read(KEY, {}));
-const ui = { lo: "", hi: "", f: "lo", dbl: false, truth: "", sheet: null, warned: false, enter: false };
+if (!S.opt.style) { if (S.rounds.length) S.opt.style = "range"; else S.opt = defaults().opt; }
+const closest = () => S.opt.style === "close";
+const ui = { lo: "", hi: "", f: "lo", dbl: false, truth: "", who: null, sheet: null, warned: false, enter: false };
 const save = () => write(KEY, S);
 
 /* ---- numbers ---- */
@@ -200,7 +205,7 @@ const tidy = v => Math.round(v * 1e6) / 1e6;
 const fmt = v => Math.abs(v) < 10000 ? String(tidy(v)) : tidy(v).toLocaleString("en-GB", { maximumFractionDigits: 6 });
 const show = s => { if (s === "") return ""; const [a, b] = s.split("."); return (a.length > 4 ? Number(a).toLocaleString("en-GB") : a) + (b !== undefined ? "." + b : ""); };
 const sizeCls = s => s.length > 11 ? "l" : s.length > 7 ? "m" : "";
-const rng = a => a.lo === a.hi ? "Exactly " + fmt(a.lo) : `${fmt(a.lo)} to ${fmt(a.hi)}`;
+const rng = a => closest() ? fmt(a.lo) : a.lo === a.hi ? "Exactly " + fmt(a.lo) : `${fmt(a.lo)} to ${fmt(a.hi)}`;
 
 /* ---- scoring ---- */
 const R = () => S.rounds[S.cur];
@@ -208,6 +213,13 @@ function score(r) {
   const out = {}; if (!r || r.q.a == null) return out;
   const who = (r.who || S.players.map(p => p.id)).filter(id => S.players.some(p => p.id === id));
   who.forEach(id => { const a = r.ans[id]; out[id] = a ? { ok: a.lo <= r.q.a && r.q.a <= a.hi, size: tidy(a.hi - a.lo), pts: 0, a } : { none: true, ok: false, pts: 0 }; });
+  if (closest()) { // closest gets 3, then 2, then 1. Last place gets nothing, and level guesses share.
+    const inn = who.filter(id => !out[id].none);
+    inn.forEach(id => { const x = out[id]; x.size = tidy(Math.abs(x.a.lo - r.q.a)); });
+    inn.forEach(id => { const x = out[id], pos = inn.filter(o => out[o].size < x.size).length, last = who.length > 1 && pos > 0 && !inn.some(o => out[o].size > x.size);
+      x.best = pos === 0; x.pts = last && who.length < 4 ? 0 : [3, 2, 1][pos] || 0; if (S.opt.exact && x.size === 0) x.pts = 5; if (x.a.d) x.pts *= 2; x.ok = x.pts > 0; });
+    return out;
+  }
   const right = who.filter(id => out[id].ok), min = Math.min(...right.map(id => out[id].size)), max = Math.max(...right.map(id => out[id].size));
   const all = right.length === who.length && who.length > 2;
   who.forEach(id => {
@@ -246,7 +258,12 @@ function pickQuestion() {
   return { t: q[0], a: q[1], f: q[2] || "" };
 }
 const newQ = () => S.opt.src === "app" ? pickQuestion() : { t: "", a: null, own: true };
-function addRound() { S.rounds.push({ q: newQ(), ans: {}, done: false }); S.cur = S.rounds.length - 1; go("ask"); }
+const firstPhase = () => closest() && !R().q.own ? "answers" : "ask"; // the quick quiz shows the question and the guesses on one screen
+function addRound() { S.rounds.push({ q: newQ(), ans: {}, done: false }); S.cur = S.rounds.length - 1; clearDraft(); go(firstPhase()); }
+// Someone different goes first each question, so nobody always gets to hear the others.
+const turn = () => S.players.map((_, i) => S.players[(i + S.cur) % S.players.length]);
+const upNext = () => turn().find(p => !R().ans[p.id]);
+const current = () => S.players.find(p => p.id === ui.who) || upNext();
 
 /* ---- names, shared with Trumps on this phone ---- */
 const isDefault = s => /^player \d+$/i.test(s.trim());
@@ -288,14 +305,15 @@ const V = {
     <div class="stack">${S.rounds.length ? `<button class="btn sec" data-a="resume">Carry on game</button><button class="btn dark" data-a="sheet" data-v="new">New game</button>` : `<button class="btn sec" data-a="setup">Start game</button>`}<button class="btn dark" data-a="sheet" data-v="how">How to play</button></div></div>`,
   players: () => head(`<h1>Players</h1><p class="sub">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
   options: () => head(`<h1>Game options</h1><p class="sub">Step 2 of 2</p>`) + `<div class="body opts">
+    <section class="panel"><h2>How to guess</h2><div class="seg">${segB("style", "close", "One number", "Closest wins")}${segB("style", "range", "A range", "Lowest and highest")}</div></section>
     <section class="panel"><h2>Questions</h2><div class="seg">${segB("src", "app", "From the app", QUESTIONS.length + " ready to go")}${segB("src", "own", "Your own", "Or a box of cards")}</div></section>
-    <section class="panel"><h2>Giving answers</h2><div class="seg">${segB("hide", "false", "Read them out", "One person types")}${segB("hide", "true", "Pass the phone", "Guesses stay hidden")}</div></section>
+    ${closest() ? "" : `<section class="panel"><h2>Giving answers</h2><div class="seg">${segB("hide", "false", "Read them out", "One person types")}${segB("hide", "true", "Pass the phone", "Guesses stay hidden")}</div></section>`}
     <section class="panel"><h2>Play to</h2><div class="seg" style="--c:4">${segB("goal", "p10", "10", "points")}${segB("goal", "p15", "15", "points")}${segB("goal", "p20", "20", "points")}${segB("goal", "q10", "10", "questions")}</div></section>
-    <section class="panel"><h2>Extra rules</h2>${sw("dbl", "One double each", "Use it once to double your points")}${sw("exact", "Spot on scores 5", "For guessing one exact number")}${sw("minus", "Wrong loses a point", "Makes people play safer")}</section></div>` + foot(B("toplayers", "Back", "sec"), B("start", "Start")),
+    <section class="panel"><h2>Extra rules</h2>${sw("dbl", "One double each", "Use it once to double your points")}${sw("exact", "Spot on scores 5", "For guessing one exact number")}${closest() ? "" : sw("minus", "Wrong loses a point", "Makes people play safer")}</section></div>` + foot(B("toplayers", "Back", "sec"), B("start", "Start")),
   ask: () => { const r = R(), t = totals();
-    return head(`<h1>${r.q.own ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q">${esc(r.q.t)}</p><p class="hint">${S.opt.hide ? "Think of a lowest and highest number." : "Everyone write down a lowest and highest number."}</p>`}</section>
+    return head(`<h1>${r.q.own ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q">${esc(r.q.t)}</p><p class="hint">${closest() ? "Everyone think of one number." : S.opt.hide ? "Think of a lowest and highest number." : "Everyone write down a lowest and highest number."}</p>`}</section>
     <div class="scores">${S.players.map(p => `<div><span>${esc(p.name)}</span><b>${t[p.id]}</b></div>`).join("")}</div></div>` + foot(r.q.own ? "" : B("skip", "Skip", "sec"), B("toans", "Add guesses")); },
-  answers: () => head(`<p class="qsmall">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("toask", "Back", "sec"), B("reveal", R().q.own ? "Add answer" : "Show answer")),
+  answers: () => head(`<p class="${closest() ? "qbig" : "qsmall"}">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(R().done ? B("seeanswer", "Back", "sec") : closest() && !R().q.own ? B("skip", "Skip", "sec") : B("toask", "Back", "sec"), B("reveal", R().q.own ? "Add answer" : "Show answer")),
   truth: () => head(`<p class="qsmall">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("toans", "Back", "sec"), B("settruth", "Show answer")),
   reveal: () => {
     const r = R(), s = score(r), t = totals(), a = r.q.a, as = fmt(a);
@@ -303,22 +321,28 @@ const V = {
     const half = ds.length ? Math.min(ds.at(-1), ds[ds.length >> 1] * 4) * 1.08 : 1, pc = v => Math.max(0, Math.min(100, 50 + (v - a) / half * 50));
     const list = S.players.filter(p => s[p.id]).sort((x, y) => s[y.id].pts - s[x.id].pts || s[y.id].ok - s[x.id].ok || (s[x.id].size ?? 1e99) - (s[y.id].size ?? 1e99));
     const right = list.filter(p => s[p.id].ok).length, edit = S.cur < S.rounds.length - 1;
-    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : right ? "" : `<p class="fact">Nobody got it. That was a tough one.</p>`}
+    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : right || closest() ? "" : `<p class="fact">Nobody got it. That was a tough one.</p>`}
       <section class="panel rows"><div class="cols"><span>Black line is the answer</span><span style="width:46px;text-align:center">Points</span><span style="width:38px;text-align:right">Total</span></div>${list.map((p, i) => { const x = s[p.id];
-        const l = x.a ? pc(x.a.lo) : 0, w = x.a ? Math.max(x.ok ? 7 : 2.5, pc(x.a.hi) - l) : 0, left = Math.min(x.a && x.size === 0 && x.ok ? 46.5 : l, 97.5);
-        return `<div class="r${x.ok ? " ok" : ""}" style="--i:${i}"><div><div class="n"><b>${esc(p.name)}</b><span>${x.a ? rng(x.a) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><div class="track">${x.a ? `<i style="left:${left}%;width:${w}%"></i>` : ""}<u></u></div></div><span class="pts${x.pts < 0 ? " neg" : x.best && x.pts ? " top" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span><span class="tot">${t[p.id]}</span></div>`; }).join("")}</section></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
+        const l = x.a ? pc(x.a.lo) : 0, w = x.a ? Math.max(x.ok || closest() ? 7 : 2.5, pc(x.a.hi) - l) : 0, left = closest() ? Math.max(0, Math.min(93, l - 3.5)) : Math.min(x.a && x.size === 0 && x.ok ? 46.5 : l, 97.5);
+        return `<div class="r${x.ok ? " ok" : ""}" style="--i:${i}"><div><div class="n"><b>${esc(p.name)}</b><span>${x.a ? rng(x.a) + (closest() ? x.size ? `, ${fmt(x.size)} away` : ", spot on" : "") + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><div class="track">${x.a ? `<i style="left:${left}%;width:${w}%"></i>` : ""}<u></u></div></div><span class="pts${x.pts < 0 ? " neg" : x.best && x.pts ? " top" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span><span class="tot">${t[p.id]}</span></div>`; }).join("")}</section></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
   done: () => { const { list, split } = placings(), w = list.filter(x => x.pos === 1), rs = counted().map(score);
-    return head(`<h1>${w.length > 1 ? "It's a draw" : esc(w[0].p.name) + (w[0].p.name.length > 9 ? " wins" : " wins!")}</h1><p class="sub">${w.length > 1 ? w.map(x => esc(x.p.name)).join(" and ") + " share it." : split ? "More than one got there. Smallest range on the last question wins." : `After ${rs.length} question${rs.length === 1 ? "" : "s"}.`}</p>`) + `<div class="body"><section class="panel rows">${list.map(x => {
+    return head(`<h1>${w.length > 1 ? "It's a draw" : esc(w[0].p.name) + (w[0].p.name.length > 9 ? " wins" : " wins!")}</h1><p class="sub">${w.length > 1 ? w.map(x => esc(x.p.name)).join(" and ") + " share it." : split ? `More than one got there. ${closest() ? "Closest" : "Smallest range"} on the last question wins.` : `After ${rs.length} question${rs.length === 1 ? "" : "s"}.`}</p>`) + `<div class="body"><section class="panel rows">${list.map(x => {
       const mine = rs.map(s => s[x.p.id]).filter(Boolean), ok = mine.filter(m => m.ok).length, best = mine.filter(m => m.best).length;
-      return `<div class="place"><span class="rank ${["g", "s", "b"][x.pos - 1] || ""}" aria-label="Place ${x.pos}">${x.pos}</span><div><b>${esc(x.p.name)}</b><span>${ok} of ${mine.length} right, ${best} smallest</span></div><span class="tot">${x.t}</span></div>`; }).join("")}</section></div>` + foot(B("backreveal", "Back", "sec"), B("again", "Play again")); }
+      return `<div class="place"><span class="rank ${["g", "s", "b"][x.pos - 1] || ""}" aria-label="Place ${x.pos}">${x.pos}</span><div><b>${esc(x.p.name)}</b><span>${closest() ? best === 0 ? "Never closest" : `Closest ${best === 1 ? "once" : best === 2 ? "twice" : best + " times"}` : `${ok} of ${mine.length} right, ${best} smallest`}</span></div><span class="tot">${x.t}</span></div>`; }).join("")}</section></div>` + foot(B("backreveal", "Back", "sec"), B("again", "Play again")); }
 };
 function entryHTML() {
   const pad = `<div class="pad">${["1", "2", "3", "del", "4", "5", "6", "000", "7", "8", "9", S.phase === "answers" && S.opt.dbl ? "dbl" : "clr", ".", "0", "to"].map(k => {
-    if (k === "to") return S.phase === "answers" ? `<button class="fn" style="grid-column:span 2" data-a="swap">${ui.f === "lo" ? "Go to highest" : "Go to lowest"}</button>` : `<button class="fn" style="grid-column:span 2" data-k="00">00</button>`;
+    if (k === "to") return S.phase === "answers" && closest() ? `<button class="go" style="grid-column:span 2" data-a="nextguess"${draft() && current() ? "" : " disabled"}>${S.players.filter(p => !R().ans[p.id]).length > 1 ? "Next" : "Done"}</button>` : S.phase === "answers" ? `<button class="fn" style="grid-column:span 2" data-a="swap">${ui.f === "lo" ? "Go to highest" : "Go to lowest"}</button>` : `<button class="fn" style="grid-column:span 2" data-k="00">00</button>`;
     if (k === "dbl") return `<button class="fn" data-a="dbl" aria-pressed="${ui.dbl}">Double</button>`;
     return `<button class="${/\d$/.test(k) && k !== "000" || k === "." ? "" : "fn"}" data-k="${k}" aria-label="${{ del: "Delete", clr: "Clear", ".": "Point" }[k] || k}">${k === "del" ? I.del : k === "clr" ? "Clear" : k}</button>`; }).join("")}</div>`;
   const field = (f, l, v) => `<button class="field${ui.f === f || S.phase === "truth" ? " on" : ""}" data-a="field" data-v="${f}"><span>${l}</span><b class="${sizeCls(show(v))}">${show(v)}</b></button>`;
   if (S.phase === "truth") return `<div class="fields one">${field("t", "The right answer", ui.truth)}</div>${pad}`;
+  if (closest()) {
+    const r = R(), c = current(), t = totals(), d = draft(), edit = c && ui.who === c.id;
+    const say = !c ? "That's everyone. Tap a name to change it." : d ? "Said by someone else? Tap their name." : Object.keys(r.ans).length || edit ? "Call them out in any order" : `${esc(c.name)} goes first this time`;
+    return `<div class="fields one">${field("lo", c ? esc(c.name) + "'s guess" : "All in", ui.lo)}</div>${pad}<p class="say" aria-live="polite">${say}</p>
+      <div class="names" style="--c:${S.players.length > 4 ? 3 : 2}">${S.players.map(p => { const a = r.ans[p.id], now = c && c.id === p.id; return `<button class="${now ? "now" : a ? "in" : ""}" data-a="who" data-v="${p.id}"><span>${esc(p.name)}</span><small>${a ? fmt(a.lo) + (a.d ? " x2" : "") : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div>`;
+  }
   const r = R(), left = S.players.filter(p => !r.ans[p.id]), ready = draft();
   const say = ready ? `Who said ${ready.lo === ready.hi ? "exactly " + fmt(ready.lo) : rng(ready)}?` : !left.length ? "That's everyone. Tap a name to change it." : S.opt.hide ? "Type your guess, then tap your name" : "Type a guess, then tap who said it";
   return `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>${pad}<p class="say" aria-live="polite">${say}</p>
@@ -329,7 +353,7 @@ function draft() {
   if (lo === null && hi === null) return null; if (lo === null) lo = hi; if (hi === null) hi = lo;
   return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
-const clearDraft = () => { ui.lo = ui.hi = ""; ui.f = "lo"; ui.dbl = false; };
+const clearDraft = () => { ui.lo = ui.hi = ""; ui.f = "lo"; ui.dbl = false; ui.who = null; ui.fresh = false; };
 const paint = () => { const e = document.getElementById("entry"); if (e) e.innerHTML = entryHTML(); };
 
 const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</button>`;
@@ -337,10 +361,10 @@ const SH = {
   menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div><button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button>${counted().length ? `<button class="menu" data-a="finish">Finish the game now</button>` : ""}<button class="menu" data-a="home">Save and leave</button><button class="menu red" data-a="sheet" data-v="new">New game</button>`,
   history: () => `<div class="sheet-head"><h2>Past questions</h2>${close}</div>${counted().length ? `<p class="hint">Tap one to fix a guess. The scores update by themselves.</p>` + S.rounds.map((r, i) => r.done ? `<button class="menu" data-a="open" data-v="${i}"><span>${i + 1}. ${esc(r.q.t || "Your question")}</span><b>${fmt(r.q.a)}</b></button>` : "").join("") : `<p>None yet.</p>`}`,
   players: () => `<div class="sheet-head"><h2>Players</h2>${close}</div><p class="hint" style="margin-bottom:10px">New players start on 0.</p>${playersPanel().replace(/class="panel"/g, 'style="margin-bottom:16px"')}<div class="row">${B("saveplayers", "Done")}</div>`,
-  how: () => `<div class="sheet-head"><h2>How to play</h2>${close}</div><p>Every answer is a number. Nobody has to know it. You guess a lowest and a highest number that you think it falls between.</p>
-    <h3>Each question</h3><ul><li>Read the question out.</li><li>Everyone writes down their range on paper or their own phone, then shows it at the same time.</li><li>Type a range, then tap whoever said it. Any order is fine.</li><li>For one exact number, just fill in one box.</li></ul>
-    <h3>Points</h3><ul><li>3 points for the smallest range that has the answer in it.</li><li>1 point for everyone else who was right.</li><li>If everyone is right, the biggest range gets 0.</li><li>With two players, only the smallest right range scores.</li></ul>
-    <h3>Doubles</h3><p>Each player gets one. Press Double before you tap their name, and that guess scores twice as much.</p>
+  how: () => `<div class="sheet-head"><h2>How to play</h2>${close}</div><p>Every answer is a number. Nobody has to know it, you just have to be close.</p>
+    <h3>One number</h3><ul><li>One person keeps the phone and reads the question out.</li><li>Everyone calls out a number. Someone different goes first each time.</li><li>Type each number and press Next. If someone jumps in, type theirs and tap their name.</li><li>Closest gets 3 points, then 2, then 1. Last place gets nothing when two or three are playing.</li><li>Spot on gets 5.</li></ul>
+    <h3>A range</h3><ul><li>Everyone gives a lowest and highest number. Type both, then tap who said it.</li><li>The smallest range with the answer in it gets 3 points, and everyone else who was right gets 1.</li><li>If everyone is right, the biggest range gets 0. With two players, only the smallest right range scores.</li></ul>
+    <h3>Doubles</h3><p>Turn these on in the game options. Each player gets one. Press Double with your guess and it scores twice as much.</p>
     <h3>Put it on your home screen</h3><p>On iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the browser menu and tap Install app.</p>
     <p class="hint" style="margin-top:14px">Inspired by the board game Confident? This is a home-made version and isn't connected to it.</p>`,
   new: () => `<div class="sheet-head"><h2>Start a new game?</h2>${close}</div><p>This game's scores will be cleared. The players stay.</p><div class="row"><button class="btn sec" data-a="close">Keep playing</button><button class="btn pri" data-a="setup">New game</button></div>`
@@ -358,7 +382,7 @@ let undo = null;
 
 const A = {
   home() { closeSheet(); if (S.phase !== "intro" && S.rounds.length) S.at = S.phase; go("intro"); },
-  resume() { go(S.at && S.at !== "intro" ? S.at : "ask"); },
+  resume() { go(S.at && S.at !== "intro" ? S.at : firstPhase()); },
   setup() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
   toplayers() { go("players"); },
   toopts() { const d = dupName(); if (d) return toast("Two players have the same name. Change one so you can tell them apart."); tidyNames(); go("options"); },
@@ -366,10 +390,10 @@ const A = {
   rm(v) { S.players = S.players.filter(p => p.id !== +v); rePlayers(); },
   known(v) { const p = S.players.find(p => isDefault(p.name)); if (p && !ui.sheet) p.name = v; else if (S.players.length < 10) newPlayer(v); else return toast("Ten players is the most."); rePlayers(); },
   saveplayers() { if (dupName()) return toast("Two players have the same name. Change one so you can tell them apart."); tidyNames(); closeSheet(); if (R() && R().done && R().who) R().who = R().who.filter(id => S.players.some(p => p.id === id)); save(); render(); },
-  opt(v, el) { const k = el.dataset.k; S.opt[k] = k === "hide" ? v === "true" : v; save(); keep(render); },
+  opt(v, el) { const k = el.dataset.k; S.opt[k] = k === "hide" ? v === "true" : v; if (k === "style") { S.opt.dbl = v === "range"; S.opt.exact = v === "close"; } save(); keep(render); },
   tog(v) { S.opt[v] = !S.opt[v]; save(); keep(render); },
   start() { remember(); S.rounds = []; clearDraft(); addRound(); },
-  skip() { const r = R(); r.q = newQ(); r.ans = {}; go("ask"); },
+  skip() { const r = R(); r.q = newQ(); r.ans = {}; clearDraft(); go(firstPhase()); },
   toask() { go("ask"); },
   toans() { clearDraft(); go("answers"); },
   field(v) { ui.f = v; paint(); },
@@ -386,10 +410,24 @@ const A = {
     r.ans[id] = { ...d, ...(ui.dbl ? { d: 1 } : {}) }; ui.warned = false; ui.fresh = false; clearDraft(); save(); paint();
     if (old) { undo = () => { r.ans[id] = old; save(); paint(); toastEl.innerHTML = ""; }; toast(`Changed ${esc(p.name)}'s guess. <button data-a="undo">Undo</button>`, 6000); } else toastEl.innerHTML = "";
   },
+  seeanswer() { clearDraft(); go("reveal"); },
+  nextguess() { const c = current(); if (c && draft()) A.give(c); },
+  who(v) {
+    const p = S.players.find(p => p.id === +v), old = R().ans[p.id];
+    if (draft() && !ui.fresh) return A.give(p);
+    clearDraft(); ui.who = p.id; if (old) { ui.lo = String(old.lo); ui.dbl = !!old.d; ui.fresh = true; } paint();
+  },
+  give(p) {
+    const r = R(), old = r.ans[p.id], d = draft();
+    if (ui.dbl && usedDouble(p.id)) return toast(`${esc(p.name)} has already used their double.`);
+    r.ans[p.id] = { ...d, ...(ui.dbl ? { d: 1 } : {}) }; ui.warned = false; clearDraft(); save(); paint(); toastEl.innerHTML = "";
+    if (old && old.lo !== d.lo) { undo = () => { r.ans[p.id] = old; save(); paint(); toastEl.innerHTML = ""; }; toast(`Changed ${esc(p.name)}'s guess. <button data-a="undo">Undo</button>`, 6000); }
+  },
   undo() { undo && undo(); undo = null; },
   reveal() {
-    const r = R(), ids = S.players.filter(p => !r.ans[p.id]);
-    if (draft()) return toast("Tap a name to say whose guess that is.");
+    const r = R();
+    if (draft()) { if (!closest()) return toast("Tap a name to say whose guess that is."); if (ui.fresh) clearDraft(); else if (current()) { const c = current(); A.give(c); if (!r.ans[c.id]) return; return A.reveal(); } }
+    const ids = S.players.filter(p => !r.ans[p.id]);
     if (ids.length === S.players.length) return toast("Add at least one guess first.");
     if (ids.length && !ui.warned) { ui.warned = true; return toast(`Still waiting on ${ids.map(p => esc(p.name)).join(", ")}. Press again to go without.`, 5000); }
     if (r.q.own) { ui.truth = r.q.a == null ? "" : String(r.q.a); return go("truth"); }
@@ -398,7 +436,7 @@ const A = {
   settruth() { if (ui.truth === "" || ui.truth === ".") return toast("Type the right answer first."); R().q.a = Number(ui.truth); A.lock(); },
   lock() { const r = R(); r.who = r.done && r.who ? [...new Set([...r.who, ...Object.keys(r.ans).map(Number)])] : S.players.map(p => p.id); r.done = true; ui.enter = true; go("reveal"); },
   next() { addRound(); },
-  latest() { S.cur = S.rounds.length - 1; go(R().done ? "reveal" : S.was && S.was !== "reveal" ? S.was : "ask"); },
+  latest() { S.cur = S.rounds.length - 1; go(R().done ? "reveal" : S.was && S.was !== "reveal" ? S.was : firstPhase()); },
   open(v) { if (!(S.cur < S.rounds.length - 1)) S.was = S.phase === "truth" ? "answers" : S.phase; S.cur = +v; clearDraft(); closeSheet(); go("reveal"); },
   finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; go("done"); },
   backreveal() { S.cur = S.rounds.length - 1; go("reveal"); },
@@ -428,7 +466,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.dataset?.p) return e.target.blur();
   if (e.key === "Escape" && ui.sheet) return A.close();
   if (ui.sheet || !["answers", "truth"].includes(S.phase) || e.ctrlKey || e.metaKey) return;
-  if (/^[\d.]$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("del"); else if (e.key === "Tab" && S.phase === "answers" && ui.f === "lo") { e.preventDefault(); A.swap(); }
+  if (/^[\d.]$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("del"); else if (e.key === "Enter" && closest() && S.phase === "answers") { e.preventDefault(); A.nextguess(); } else if (e.key === "Tab" && !closest() && S.phase === "answers" && ui.f === "lo") { e.preventDefault(); A.swap(); }
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 render();
