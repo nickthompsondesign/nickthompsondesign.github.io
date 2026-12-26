@@ -336,6 +336,13 @@
   .suggest button.on { background: var(--surf2); }
   .name-row span.seat-name { flex: 1; font-size: 17px; font-weight: 600; padding: 8px 0; }
   .name-row input.seat-name { flex: 1; }
+  .people { list-style: none; margin: 0; padding: 0; }
+  .person { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .person .pname { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .person .pname small { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+  .person input.seat-name { flex: 1 1 140px; min-width: 0; }
+  .person .hint { flex-basis: 100%; margin: 0; }
+  .btn.sm { min-height: 44px; padding: 0 14px; font-size: 15px; flex: 0 0 auto; width: auto; }
   .gbtn { flex: 0 0 auto; min-width: 64px; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1.5px dashed var(--line); background: transparent; color: var(--mut); font-size: 15px; font-weight: 600; }
   .gbtn.set { border-style: solid; border-color: var(--accent); background: var(--surf2); color: var(--ink); }
   /* Round in play: A pill in the header */
@@ -755,6 +762,7 @@ const ICON = {
   dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
 };
 
@@ -1190,7 +1198,8 @@ function viewIntro() {
         <button class="btn btn-outline" data-a="sheet" data-v="rules">How to play</button></div>`
       : `<button class="btn btn-outline" data-a="sheet" data-v="rules">How to play</button>`}
       ${installed() ? "" : `<button class="btn btn-install" data-a="install">${ICON.install}Install the app</button>`}<div class="links">
-        ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}</div>
+        ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}
+        ${peopleList().length ? `<button class="link-btn" data-a="sheet" data-v="people">Players</button>` : ""}</div>
     </div>
   </section>`;
 }
@@ -1204,10 +1213,13 @@ const NKEY = "trumps-names-v1";
 let SHARED_NAMES = {};
 const isDefaultName = s => /^player \d+$/i.test(String(s).trim());
 function localNames() { try { return JSON.parse(localStorage.getItem(NKEY) || "{}") || {}; } catch (e) { return {}; } }
+const HKEY = "trumps-names-hidden-v1";
+function hiddenNames() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]") || []; } catch (e) { return []; } }
+function setHidden(list) { try { localStorage.setItem(HKEY, JSON.stringify([...new Set(list)])); } catch (e) {} }
 function nameCounts() {
-  const out = {};
+  const out = {}, hidden = new Set(hiddenNames());
   const add = (name, c) => {
-    name = String(name || "").trim(); if (!name || isDefaultName(name)) return;
+    name = String(name || "").trim(); if (!name || isDefaultName(name) || hidden.has(name.toLowerCase())) return;
     const k = name.toLowerCase(), cur = out[k];
     out[k] = { name: cur ? cur.name : name, c: Math.max(cur ? cur.c : 0, +c || 0) };
   };
@@ -1227,6 +1239,31 @@ function setGender(p, g) {
   p.g = g; const name = String(p.name || "").trim().toLowerCase(); if (!name || isDefaultName(name)) return;
   const l = localGenders(); if (g) l[name] = g; else l[name] = ""; try { localStorage.setItem(GKEY, JSON.stringify(l)); } catch (e) {}
 }
+// The Players page: every name the app knows, to rename, set he/she, or remove.
+function renamePlayer(oldName, newName) {
+  const ok = oldName.toLowerCase(), nk = newName.toLowerCase(), local = localNames(), counts = nameCounts();
+  const c = (counts[ok] ? counts[ok].c : 0) + (counts[nk] && nk !== ok ? counts[nk].c : 0);
+  Object.keys(local).forEach(x => { if ([ok, nk].includes(x.toLowerCase())) delete local[x]; });
+  local[newName] = Math.max(c, 1); try { localStorage.setItem(NKEY, JSON.stringify(local)); } catch (e) {}
+  const g = genders()[ok], gl = localGenders(); if (g && !gl[nk]) gl[nk] = g; if (ok !== nk) gl[ok] = ""; try { localStorage.setItem(GKEY, JSON.stringify(gl)); } catch (e) {}
+  setHidden([...hiddenNames().filter(h => h !== nk), ...(ok !== nk ? [ok] : [])]);
+  // tournaments keep the same people under the new name
+  const fix = n => String(n).trim().toLowerCase() === ok ? newName : n;
+  const has = t => t.players.some(x => x.name.trim().toLowerCase() === ok);
+  const local2 = localTours(), ids = new Set(local2.map(t => t.id));
+  const changed = [...local2, ...loadTours().filter(t => t.shared && !ids.has(t.id) && has(t)).map(({ shared, ...t }) => JSON.parse(JSON.stringify(t)))]
+    .map(t => has(t) ? { ...t, players: t.players.map(x => ({ ...x, name: fix(x.name) })), games: (t.games || []).map(gm => ({ ...gm, results: (gm.results || []).map(r => ({ ...r, name: fix(r.name) })) })) } : t);
+  saveTours(changed);
+  S.players.forEach(x => { if (x.name.trim().toLowerCase() === ok) x.name = newName; });
+  save();
+}
+function removePlayer(name) {
+  const k = name.toLowerCase(), local = localNames();
+  Object.keys(local).forEach(x => { if (x.toLowerCase() === k) delete local[x]; });
+  try { localStorage.setItem(NKEY, JSON.stringify(local)); } catch (e) {}
+  setHidden([...hiddenNames(), k]);
+}
+function peopleList() { return Object.values(nameCounts()).sort((a, b) => b.c - a.c || a.name.localeCompare(b.name)); }
 function recordNames(players) {
   const counts = nameCounts(), local = localNames();
   players.forEach(p => {
@@ -1234,6 +1271,7 @@ function recordNames(players) {
     const k = name.toLowerCase();
     Object.keys(local).forEach(x => { if (x.toLowerCase() === k) delete local[x]; });
     local[name] = (counts[k] ? counts[k].c : 0) + 1;
+    setHidden(hiddenNames().filter(h => h !== k));
   });
   try { localStorage.setItem(NKEY, JSON.stringify(local)); } catch (e) {}
 }
@@ -2000,11 +2038,30 @@ function viewSheet() {
     body = `<div class="sheet-head"><h2>Game stats</h2>${close}</div>${statTabs("gstats")}
       ${chart || facts.length ? `${chart}${facts.length ? `<section class="panel fun-fact game-facts sheet-facts" aria-label="Game facts"><h2>Game facts</h2><ul>${facts.map(t => `<li>${t}</li>`).join("")}</ul></section>` : ""}`
         : `<p class="hint">Stats show up after a few rounds. Check back after round 3.</p>`}`;
+  } else if (ui.sheet === "people") {
+    const list = peopleList(), back = ui.peopleBack ? `<button class="btn btn-ghost back-link" data-a="sheet" data-v="${ui.peopleBack}">Back</button>` : "";
+    body = `<div class="sheet-head"><h2>Players <span class="count">(${list.length})</span></h2>${close}</div>
+      <p class="hint">Everyone who's played on this phone or in your tournaments. Rename someone, set he or she for the fun facts, or remove a name you don't need.</p>
+      ${list.length ? `<ul class="people">${list.map(v => {
+        const k = v.name.toLowerCase(), g = gOf({ name: v.name }), ed = ui.pEdit === k, del = ui.pDel === k;
+        return `<li class="person${ed || del ? " open" : ""}">
+          ${ed ? `<input class="seat-name" data-a="pedittext" value="${esc(ui.pText ?? v.name)}" aria-label="New name for ${esc(v.name)}" autocomplete="off" enterkeyhint="done" />
+              <button class="btn btn-primary sm" data-a="psave" data-k="${esc(k)}">Save</button><button class="btn btn-ghost sm" data-a="pcancel">Cancel</button>
+              ${ui.pErr ? `<p class="hint err" role="alert">${esc(ui.pErr)}</p>` : ""}`
+          : del ? `<span class="pname">Remove ${esc(v.name)}?</span><button class="btn btn-danger sm" data-a="pdelyes" data-k="${esc(k)}">Remove</button><button class="btn btn-ghost sm" data-a="pcancel">Cancel</button>
+              <p class="hint">${esc(v.name)} won't be suggested any more. Past tournament scores stay as they are.</p>`
+          : `<span class="pname">${esc(v.name)}<small>${v.c} ${v.c === 1 ? "game" : "games"}</small></span>
+              <button class="gbtn${g ? " set" : ""}" data-a="pgender" data-k="${esc(k)}" aria-label="${esc(v.name)}: ${g === "m" ? "he" : g === "f" ? "she" : "he or she not set"}. Tap to change">${g === "m" ? "He" : g === "f" ? "She" : "He/She"}</button>
+              <button class="sq" data-a="pedit" data-k="${esc(k)}" aria-label="Rename ${esc(v.name)}">${ICON.edit}</button>
+              <button class="sq x" data-a="pdel" data-k="${esc(k)}" aria-label="Remove ${esc(v.name)}">${ICON.close}</button>`}
+        </li>`; }).join("")}</ul>` : `<p class="hint">No players yet. Names you type in a game will show up here.</p>`}
+      ${back}`;
   } else if (ui.sheet === "menu") {
     body = `<div class="sheet-head"><h2>Settings</h2>${close}</div>
       <div class="sec menu-list">
         <button class="btn btn-ghost" data-a="sheet" data-v="seats">Player order</button>
         <button class="btn btn-ghost" data-a="editsetup">Add or remove players</button>
+        <button class="btn btn-ghost" data-a="sheet" data-v="people" data-back="menu">All players</button>
         <button class="btn btn-ghost" data-a="editsetup">Edit game setup</button>
         ${fsSupported() ? `<button class="btn btn-ghost" data-a="fullscreen">${isFull() ? "Exit full screen" : "Full screen"}</button>` : ""}
         ${S.tournamentId ? `<button class="btn btn-ghost" data-a="sheet" data-v="tours" data-id="${S.tournamentId}">Tournament table</button>` : ""}
@@ -2802,7 +2859,7 @@ const A = {
   },
   skipcel() { document.querySelector(".celebrate")?.skip?.(); },
   again() { newGameKeeping(S, 1); render(); },
-  sheet(el) { ui.more = false; ui.enter = !ui.sheet; ui.sheet = el.dataset.v; ui.tourId = el.dataset.id || (el.dataset.v === "tours" ? null : ui.tourId); ui.confirm = false; render(); },
+  sheet(el) { ui.more = false; ui.enter = !ui.sheet; if (el.dataset.v === "people") { ui.peopleBack = el.dataset.back || null; ui.pEdit = ui.pDel = null; } ui.sheet = el.dataset.v; ui.tourId = el.dataset.id || (el.dataset.v === "tours" ? null : ui.tourId); ui.confirm = false; render(); },
   async install() {
     if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); return; }
     ui.enter = !ui.sheet; ui.sheet = "install"; render();
@@ -2822,6 +2879,20 @@ const A = {
     if (!loadTours().length) ui.sheet = null; render();
   },
   gender(el) { const p = S.players.find(x => x.id === el.dataset.id); if (!p) return; const g = gOf(p); setGender(p, g === "m" ? "f" : g === "f" ? "" : "m"); save(); render(); },
+  pgender(el) { const k = el.dataset.k, g = gOf({ name: k }), nx = g === "m" ? "f" : g === "f" ? "" : "m", l = localGenders(); l[k] = nx; try { localStorage.setItem(GKEY, JSON.stringify(l)); } catch (e) {}
+    S.players.forEach(x => { if (x.name.trim().toLowerCase() === k) x.g = nx; }); save(); render(); },
+  pedit(el) { ui.pEdit = el.dataset.k; ui.pDel = null; ui.pText = null; ui.pErr = ""; render(); const i = app.querySelector('[data-a="pedittext"]'); if (i) { i.focus(); i.select(); } },
+  pedittext(el) { ui.pText = el.value; },
+  psave(el) {
+    const k = el.dataset.k, old = (nameCounts()[k] || { name: k }).name, nn = String(ui.pText ?? old).trim().replace(/\s+/g, " ");
+    if (!nn) { ui.pErr = "Type a name."; render(); return; }
+    if (isDefaultName(nn)) { ui.pErr = "Pick a real name, not Player 1."; render(); return; }
+    if (nn !== old) renamePlayer(old, nn);
+    ui.pEdit = null; ui.pText = null; ui.pErr = ""; render();
+  },
+  pcancel() { ui.pEdit = null; ui.pDel = null; ui.pText = null; ui.pErr = ""; render(); },
+  pdel(el) { ui.pDel = el.dataset.k; ui.pEdit = null; render(); },
+  pdelyes(el) { const v = nameCounts()[el.dataset.k]; if (v) removePlayer(v.name); ui.pDel = null; render(); },
   moremenu() { ui.more = !ui.more; ui.confirmDel = null; render(); },
   async publishtours() {
     ui.more = false;
@@ -2895,6 +2966,7 @@ app.addEventListener("pointerdown", e => {
 });
 app.addEventListener("input", e => {
   if (e.target.dataset.a === "name") { A.name(e.target); showSuggest(e.target); }
+  if (e.target.dataset.a === "pedittext") A.pedittext(e.target);
   if (e.target.dataset.a === "tourname") {
     S.tour = { mode: "new", name: e.target.value }; save();
     document.querySelectorAll(".tour-row.sel").forEach(r => { r.classList.remove("sel"); r.setAttribute("aria-pressed", "false"); });
@@ -2912,6 +2984,7 @@ app.addEventListener("focusin", e => {
 });
 app.addEventListener("focusout", e => { if (e.target.dataset.a === "name") { closeSuggest(); e.target.setAttribute("aria-expanded", "false"); } });
 app.addEventListener("keydown", e => {
+  if (e.target.dataset.a === "pedittext") { if (e.key === "Enter") { e.preventDefault(); A.psave(app.querySelector('[data-a="psave"]')); } else if (e.key === "Escape") A.pcancel(); return; }
   if (e.target.dataset.a !== "name") return;
   const ul = e.target.closest(".name-row")?.querySelector(".suggest"), opts = ul ? [...ul.querySelectorAll("button")] : [];
   const cur = opts.findIndex(b => b.classList.contains("on"));
