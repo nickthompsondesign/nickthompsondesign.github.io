@@ -223,6 +223,30 @@
   .toast { position: fixed; left: 16px; right: 16px; bottom: calc(86px + var(--gap-b)); max-width: 488px; margin: 0 auto; z-index: 40; background: var(--pop); color: var(--pop-ink); border-radius: 14px; padding: 12px 16px; font-weight: 650; text-align: center; box-shadow: var(--shadow); }
   .toast button { text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 8px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* The logo's solid block shadow, used across the game. Pressing a button pushes it into its shadow. */
+  :root { --b3: 1px 1px 0 #7C2D12, 2px 2px 0 #7C2D12, 3px 3px 0 #7C2D12; --b5: 1px 1px 0 #7C2D12, 2px 2px 0 #7C2D12, 3px 3px 0 #7C2D12, 4px 4px 0 #7C2D12, 5px 5px 0 #7C2D12; --d3: 1px 1px 0 #4A1707, 2px 2px 0 #4A1707, 3px 3px 0 #4A1707; --d5: 1px 1px 0 #4A1707, 2px 2px 0 #4A1707, 3px 3px 0 #4A1707, 4px 4px 0 #4A1707, 5px 5px 0 #4A1707; }
+  .btn, .picks button, .names button, .pad button, .chip, .add, .field, .menu { transition: transform .08s, box-shadow .08s; }
+  .btn.pri { background: var(--pop); color: var(--pop-ink); border: 0; font-weight: 800; box-shadow: var(--b5); }
+  .btn.sec { font-weight: 750; box-shadow: var(--b5); } .btn.dark { border: 0; box-shadow: var(--d5); } .intro .stack .btn:first-child { background: var(--pop); color: var(--pop-ink); font-weight: 800; }
+  .btn:disabled { background: #E9C9B2; color: #6B3A22; box-shadow: none; }
+  .foot { gap: 14px; padding-right: 20px; } .turn .row { gap: 14px; padding-right: 4px; } .stack { gap: 16px; padding-right: 4px; }
+  .panel, .scores, .res .r { box-shadow: var(--b5); } .res { gap: 11px; } .res .r.first { box-shadow: var(--d5); }
+  .body { padding-right: 20px; } .body { gap: 15px; } .opts { gap: 11px; } .res .r { margin-right: 0; }
+  .picks { gap: 12px; } .picks button { box-shadow: var(--b5); } .picks button.in { box-shadow: var(--d5); }
+  .names { gap: 9px; } .names button { box-shadow: var(--b3); } .names button.in { box-shadow: var(--d3); border-color: transparent; }
+  .entry { padding-right: 19px; } .pad { gap: 9px; } .pad button { box-shadow: var(--b3); } .pad .fn { box-shadow: var(--d3); } .pad .go { box-shadow: var(--b3); } .pad .fn[aria-pressed=true] { box-shadow: var(--b3); } .pad .go:disabled { box-shadow: none; }
+  .field, .field.on { box-shadow: var(--b5); } .field.on { border-color: var(--pop); outline: 3px solid var(--accent); outline-offset: -1px; }
+  .chip { box-shadow: 0 0 0 1.5px var(--accent), var(--b3); background: var(--surf); } .panel .seg button[aria-pressed=true] { box-shadow: var(--d3); }
+  .toast { box-shadow: var(--b5); } .prow input { border: 2px solid var(--accent); box-shadow: var(--b3); } .prow { gap: 12px; margin-bottom: 12px; }
+  .first .pts.p { box-shadow: var(--d3); }
+  .ans { text-shadow: var(--b5); } .land .num h1 { text-shadow: 1px 1px 0 #7C2D12, 2px 2px 0 #7C2D12, 3px 3px 0 #7C2D12, 4px 4px 0 #7C2D12, 5px 5px 0 #7C2D12, 6px 6px 0 #7C2D12, 7px 7px 0 #7C2D12, 8px 8px 0 #7C2D12, 9px 9px 0 #7C2D12; } .big:not(.land) .num h1, .cd { text-shadow: 1px 1px 0 #4A1707, 2px 2px 0 #4A1707, 3px 3px 0 #4A1707, 4px 4px 0 #4A1707, 5px 5px 0 #4A1707, 6px 6px 0 #4A1707, 7px 7px 0 #4A1707, 8px 8px 0 #4A1707; } .band h1 { text-shadow: var(--b3); }
+  .btn:active:not(:disabled), .picks button:active { transform: translate(5px, 5px); box-shadow: none; } .pad button:active:not(:disabled), .names button:active, .chip:active { transform: translate(3px, 3px); box-shadow: none; }
+  .band { position: relative; } .band .step { position: absolute; right: 18px; top: calc(19px + env(safe-area-inset-top, 0px)); margin: 0; font-weight: 600; }
+  .opts { gap: 10px; } .opts .check { min-height: 41px; line-height: 1.2; } .foot .btn { padding: 8px 6px; font-size: 17px; }
+  .ask .q { line-height: 1.12 !important; width: 100%; } .hub .ask { padding: 18px 16px; }
+  @media (min-height: 691px) { .who { font-size: 20px; } .picks[style*="--c:2"] span { font-size: 21px; } .picks[style*="--c:2"] small { font-size: 16px; } }
+  body:has(.entry) .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .field .strip b.m { font-size: 15px; } .field .strip b.l { font-size: 12px; } .strip small.m { font-size: 12px; } .strip small.l { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -357,8 +381,8 @@ const V = {
       <rect x="244" y="196" width="118" height="42" rx="21" fill="#FFB27A"/>
       <rect x="218" y="44" width="6" height="232" rx="3" fill="#FFD84D"/><rect x="176" y="6" width="90" height="48" rx="16" fill="#FFD84D"/><text x="221" y="40" font-size="30" font-weight="800" text-anchor="middle" fill="#2E2200">193</text></svg></div>
     <div class="stack">${S.rounds.length ? `<button class="btn sec" data-a="resume">Carry on game</button><button class="btn dark" data-a="sheet" data-v="new">New game</button>` : `<button class="btn sec" data-a="setup">Start game</button>`}<button class="btn dark" data-a="sheet" data-v="how">How to play</button></div></div>`,
-  players: () => head(`<h1>${S.opt.teams ? "Teams" : "Players"}</h1><p class="sub">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
-  options: () => head(`<h1>Game options</h1><p class="sub">Step 2 of 2</p>`) + `<div class="body opts">
+  players: () => head(`<h1>${S.opt.teams ? "Teams" : "Players"}</h1><p class="sub step">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
+  options: () => head(`<h1>Game options</h1><p class="sub step">Step 2 of 2</p>`) + `<div class="body opts">
     <section class="panel"><h2>How to guess</h2><div class="seg">${segB("style", "range", "A range", "Lowest and highest")}${segB("style", "close", "One number", "Closest wins")}</div></section>
     <section class="panel"><h2>Questions</h2><div class="seg">${segB("src", "app", "From the app", QUESTIONS.length + " ready to go")}${segB("src", "own", "Your own", "Or a box of cards")}</div></section>
     <section class="panel"><h2>Play to</h2><div class="seg" style="--c:4">${segB("goal", "p10", "10", "points")}${segB("goal", "p15", "15", "points")}${segB("goal", "p20", "20", "points")}${segB("goal", "q10", "10", "questions")}</div></section>
@@ -423,14 +447,14 @@ function showView() {
       <div class="row"${inn ? "" : ' style="visibility:hidden"'}>${B("showwin", "Who won?")}</div></section>`;
 }
 function passEntry(field, pad, c) {
-  return `<p class="say big">${esc(c.name)}'s guess</p>${closest() ? `<div class="fields one">${field("lo", "Your number", ui.lo)}</div>` : `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>`}<p class="tip">Type a number, then drag it up or down</p>${pad}`;
+  return `<p class="say big">${esc(c.name)}'s guess</p>${closest() ? `<div class="fields one">${field("lo", "Your number", ui.lo)}</div>` : `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>`}<p class="tip" aria-live="polite">${closest() ? "Type a number, then drag it up or down" : tip()}</p>${pad}`;
 }
 function entryHTML() {
   const pad = `<div class="pad">${["1", "2", "3", "del", "4", "5", "6", "000", "7", "8", "9", S.phase === "answers" && S.opt.dbl && !(passing() && usedDouble(current()?.id)) ? "dbl" : "clr", ".", "0", "to"].map(k => {
     if (k === "to") return S.phase === "answers" && closest() && !passing() ? `<button class="go" style="grid-column:span 2" data-a="nextguess"${draft() && current() ? "" : " disabled"}>${S.players.filter(p => !R().ans[p.id]).length > 1 ? "Next" : "Done"}</button>` : S.phase === "answers" && !closest() ? `<button class="fn" style="grid-column:span 2" data-a="swap">${ui.f === "lo" ? "Go to highest" : "Go to lowest"}</button>` : `<button class="fn" style="grid-column:span 2" data-k="00">00</button>`;
     if (k === "dbl") return `<button class="fn" data-a="dbl" aria-pressed="${ui.dbl}">Double</button>`;
     return `<button class="${/\d$/.test(k) && k !== "000" || k === "." ? "" : "fn"}" data-k="${k}" aria-label="${{ del: "Delete", clr: "Clear", ".": "Point" }[k] || k}">${k === "del" ? I.del : k === "clr" ? "Clear" : k}</button>`; }).join("")}</div>`;
-  const field = (f, l, v) => `<button class="field${ui.f === f || S.phase === "truth" ? " on" : ""}" data-a="field" data-v="${f}"><span>${l}</span>${reel(v)}</button>`;
+  const field = (f, l, v) => `<button class="field${ui.f === f || S.phase === "truth" ? " on" : ""}" data-a="field" data-v="${f}"><span>${l}</span>${reel(v, f)}</button>`;
   if (S.phase === "truth") return `<div class="fields one">${field("t", "The right answer", ui.truth)}</div>${pad}`;
   if (passing()) return passEntry(field, pad, current());
   if (closest()) {
@@ -446,20 +470,25 @@ function entryHTML() {
 }
 // Type a number first, then drag it up or down to spin, like a phone's alarm clock.
 const stepFor = v => { const n = Math.abs(Number(v)); return String(v).includes(".") ? .1 : n < 10000 ? 1 : 10 ** (Math.floor(Math.log10(n)) - 2); };
-const nudge = (v, k, st) => { const n = Math.max(0, tidy(Number(v) + k * st)); return String(n); };
-function reel(v) {
+const num = v => v === "" || v === "." ? null : Number(v);
+const limits = f => { const on = S.phase === "answers" && !closest(), lo = num(ui.lo), hi = num(ui.hi); return [on && f === "hi" && lo !== null ? lo : 0, on && f === "lo" && hi !== null ? hi : Infinity]; };
+const nudge = (v, k, st, f) => { const [a, b] = limits(f); return String(Math.min(b, Math.max(a, tidy(Number(v) + k * st)))); };
+const wrongWay = () => !closest() && num(ui.lo) !== null && num(ui.hi) !== null && num(ui.lo) > num(ui.hi);
+function sayWrongWay() { ui.spun = true; if (ui.f === "lo") toast(`The lowest can't be more than ${show(ui.hi)}. Change one of them.`, 4500); else toast(`The highest can't be less than ${show(ui.lo)}. Change one of them.`, 4500); }
+const tip = () => { const f = ui.f, [a, b] = limits(f); return f === "hi" && num(ui.lo) !== null ? `Has to be ${show(ui.lo)} or more` : f === "lo" && b !== Infinity ? `Has to be ${show(ui.hi)} or less` : "Type a number, then drag it up or down"; };
+function reel(v, f) {
   if (v === "" || v === ".") return `<div class="reel"><b></b></div>`;
-  const st = stepFor(v), n = Number(v), side = k => n + k * st < 0 ? "" : show(nudge(v, k, st)), c = sizeCls(show(v));
+  const st = stepFor(v), n = Number(v), [a, b] = limits(f), side = k => { const x = tidy(n + k * st); return x < a || x > b ? "" : show(String(x)); }, c = sizeCls(show(v));
   return `<div class="reel spun"><div class="strip">${[-2, -1, 0, 1, 2].map(k => k ? `<small class="${c}">${side(k)}</small>` : `<b class="${c}">${show(v)}</b>`).join("")}</div></div>`;
 }
 let drag = null, glide = 0;
 const slot = f => f === "t" ? "truth" : f;
 function spin(px) { // px moved since the last step; up means higher
   const d = drag; d.off += px; const k = -Math.trunc(d.off / 30); if (k) {
-    const next = nudge(ui[d.f], k, d.st); if (next === ui[d.f]) d.v = 0; else navigator.vibrate?.(4);
-    ui[d.f] = next; ui.spun = true; ui.fresh = false; d.off += k * 30; const box = d.el.querySelector(".reel"); if (box) box.outerHTML = reel(next);
+    const next = nudge(ui[d.f], k, d.st, d.f), stuck = next === ui[d.f]; if (stuck) { d.v = 0; d.off = 0; } else navigator.vibrate?.(4);
+    ui[d.f] = next; ui.spun = true; ui.fresh = false; if (!stuck) d.off += k * 30; const box = d.el.querySelector(".reel"); if (box) box.outerHTML = reel(next, d.f);
   }
-  if (Number(ui[d.f]) === 0 && d.off > 0) d.off = 0;
+  const [a, b] = limits(d.f), now = Number(ui[d.f]); if (now <= a && d.off > 0 || now >= b && d.off < 0) { d.off = 0; d.v = 0; }
   const s = d.el.querySelector(".strip"); if (s) s.style.transform = `translateY(${d.off}px)`;
 }
 function stopSpin() { cancelAnimationFrame(glide); if (drag) { drag = null; paint(); } }
@@ -511,7 +540,14 @@ let lastFocus = null;
 function openSheet(k) { if (!ui.sheet) lastFocus = document.activeElement; ui.sheet = k; layer.innerHTML = `<div class="overlay" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${k}">${SH[k]()}</div></div>`; app.inert = true; layer.querySelector("button")?.focus({ preventScroll: true }); }
 function closeSheet() { ui.sheet = null; layer.innerHTML = ""; app.inert = false; if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true }); }
 let tt; function toast(html, ms = 3200) { toastEl.innerHTML = `<div class="toast">${html}</div>`; clearTimeout(tt); tt = setTimeout(() => toastEl.innerHTML = "", ms); }
-function render() { app.className = ui.enter ? "enter" : ""; ui.enter = false; app.innerHTML = V[S.phase](); paint(); }
+function render() { app.className = ui.enter ? "enter" : ""; ui.enter = false; app.innerHTML = V[S.phase](); paint(); fitQ(); }
+// Makes the question as big as its card allows.
+function fitQ() {
+  const q = app.querySelector(".ask .q"); if (!q) return; const card = q.parentElement; q.style.fontSize = "20px";
+  const cs = getComputedStyle(card), room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - [...card.children].reduce((n, c) => c === q ? n : n + c.offsetHeight + 16, 0);
+  let lo = 20, hi = 55; while (hi - lo > 1) { const m = (lo + hi) >> 1; q.style.fontSize = m + "px"; if (q.scrollHeight <= room && q.scrollWidth <= q.clientWidth) lo = m; else hi = m; } q.style.fontSize = lo + "px";
+}
+addEventListener("resize", fitQ); document.fonts?.ready.then(fitQ);
 function go(phase) { S.phase = phase; ui.warned = false; toastEl.innerHTML = ""; save(); render(); }
 function newPlayer(name) { S.players.push({ id: S.nid++, name }); }
 function rePlayers(end) { save(); const box = () => ui.sheet ? layer.querySelector(".sheet") : app.querySelector(".body"), y = box()?.scrollTop || 0; if (ui.sheet) openSheet("players"); else render(); if (end) (ui.sheet ? layer : app).querySelector(".add")?.scrollIntoView({ block: "nearest" }); else box().scrollTop = y; }
@@ -545,6 +581,7 @@ const A = {
       delete r.ans[id];
       ui.lo = String(old.lo); ui.hi = String(old.hi); ui.dbl = !!old.d; ui.f = "lo"; ui.fresh = true; save(); paint(); return toast(`Change it, then tap ${esc(p.name)} again.`);
     }
+    if (wrongWay()) return sayWrongWay();
     if (ui.dbl && usedDouble(id)) return toast(`${esc(p.name)} has already used their double.`);
     r.ans[id] = { ...d, ...(ui.dbl ? { d: 1 } : {}) }; ui.warned = false; ui.fresh = false; clearDraft(); save(); paint();
     if (old) { undo = () => { r.ans[id] = old; save(); paint(); toastEl.innerHTML = ""; }; toast(`Changed ${esc(p.name)}'s guess. <button data-a="undo">Undo</button>`, 6000); } else toastEl.innerHTML = "";
@@ -553,7 +590,7 @@ const A = {
   pick(v) { const had = R().ans[+v]; clearDraft(); ui.who = +v; ui.go = true; toastEl.innerHTML = ""; render(); if (had) toast("Type a new guess, or press Back to keep the old one."); },
   unpick() { clearDraft(); toastEl.innerHTML = ""; render(); },
   submit() {
-    const c = current(), d = draft(); if (!d) return toast("Type your guess first.");
+    const c = current(), d = draft(); if (!d) return toast("Type your guess first."); if (wrongWay()) return sayWrongWay();
     if (!closest() && (ui.lo === "" || ui.hi === "") && !ui.nudged) { ui.nudged = true; ui.f = ui.lo === "" ? "lo" : "hi"; paint(); return toast(`Now add the ${ui.f === "lo" ? "lowest" : "highest"}. If you mean one exact number, press Submit again.`, 5000); }
     R().ans[c.id] = { ...d, ...(ui.dbl ? { d: 1 } : {}) }; clearDraft(); toastEl.innerHTML = ""; save(); render();
   },
@@ -617,7 +654,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && ui.sheet) return A.close();
   if (ui.sheet || !["answers", "truth"].includes(S.phase) || e.ctrlKey || e.metaKey || pass && !ui.go) return;
   if (pass && e.key === "Enter") { e.preventDefault(); return A.submit(); }
-  if (e.key === "ArrowUp" || e.key === "ArrowDown") { const f = S.phase === "truth" ? "truth" : ui.f; if (ui[f] !== "" && ui[f] !== ".") { e.preventDefault(); ui[f] = nudge(ui[f], e.key === "ArrowUp" ? 1 : -1, stepFor(ui[f])); ui.spun = true; paint(); } return; }
+  if (e.key === "ArrowUp" || e.key === "ArrowDown") { const f = S.phase === "truth" ? "truth" : ui.f; if (ui[f] !== "" && ui[f] !== ".") { e.preventDefault(); ui[f] = nudge(ui[f], e.key === "ArrowUp" ? 1 : -1, stepFor(ui[f]), f); ui.spun = true; paint(); } return; }
   if (/^[\d.]$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("del"); else if (e.key === "Enter" && closest() && S.phase === "answers") { e.preventDefault(); A.nextguess(); } else if (e.key === "Tab" && !closest() && S.phase === "answers" && ui.f === "lo") { e.preventDefault(); A.swap(); }
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
