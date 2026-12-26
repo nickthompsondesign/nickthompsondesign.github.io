@@ -1,6 +1,6 @@
 {
-  "name": "Ballpark",
-  "short_name": "Ballpark",
+  "name": "Confidence",
+  "short_name": "Confidence",
   "description": "The guess-the-range family quiz.",
   "start_url": "./",
   "scope": "./",
