@@ -157,7 +157,12 @@
   .turn .mid { position: relative; } .num { position: relative; display: grid; place-items: center; min-height: clamp(180px, 34vh, 280px); }
   .turn .num h1 { line-height: 1; overflow-wrap: normal; white-space: nowrap; color: var(--on); }
   .cd { position: absolute; inset: 0; display: grid; place-items: center; font-size: 220px; font-weight: 800; line-height: 1; color: var(--pop); } .cd span { animation: tick .7s var(--ease) both; } @keyframes tick { from { transform: scale(1.7); opacity: 0; } }
-  .land .num h1 { animation: slam .6s var(--ease) both; } @keyframes slam { from { transform: scale(2.4); opacity: 0; } 55% { transform: scale(.92); opacity: 1; } }
+  .land .num h1 { transform-origin: 50% 100%; animation: slam .6s var(--ease) both; } @keyframes slam { from { transform: scale(2.4); opacity: 0; } 50% { transform: scale(.94); opacity: 1; } 68% { transform: none; animation-timing-function: ease-out; } 78% { transform: scale(1.06, .86); } }
+  /* The pin hunts from side to side while the number rolls, then stabs down on the answer */
+  .big .num { align-content: center; } .hit { display: block; height: min(100px, 12.5vh); width: auto; margin-bottom: calc(var(--z) * -.15); overflow: visible; visibility: hidden; position: relative; z-index: 1; transform-origin: 50% 100%; }
+  .hunt .hit, .land .hit { visibility: visible; } .hunt .hit { animation: hunt .6s ease-in-out infinite alternate, story .15s; } @keyframes hunt { from { transform: translate(-88px, -14px) rotate(-14deg); } to { transform: translate(88px, -14px) rotate(14deg); } }
+  .land .hit { animation: stab .75s both; } @keyframes stab { from { transform: translateY(-14px); animation-timing-function: ease-out; } 30% { transform: translateY(-84px) scale(.94, 1.08); animation-timing-function: cubic-bezier(.7,0,1,.6); } 55% { transform: none; animation-timing-function: ease-out; } 66% { transform: translateY(5px) scale(1.18, .78); } 82% { transform: translateY(-3px) scale(.95, 1.06); } }
+  .land .bits i { animation-delay: .4s; animation-fill-mode: forwards; }
   .bits i { position: absolute; left: 50%; top: 50%; width: 12px; height: 20px; border-radius: 3px; opacity: 0; animation: burst 1.3s var(--ease) both; pointer-events: none; } @keyframes burst { 0% { transform: none; opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
   .turn :focus-visible { outline-color: var(--ink); }
   @keyframes flash { from { clip-path: circle(0 at 50% 55%); } to { clip-path: circle(120% at 50% 55%); } }
@@ -587,17 +592,21 @@ function runReveal() {
     if (S.phase !== "show") return clearInterval(beat);
     const t = Date.now() - t0, cd = app.querySelector(".cd"), h = app.querySelector(".num h1"); if (!cd) return;
     if (t < 2100) { const k = String(3 - Math.floor(t / 700)); if (k !== last) { last = k; cd.innerHTML = `<span>${k}</span>`; } }
-    else if (t < 3300) { cd.innerHTML = ""; h.setAttribute("aria-hidden", "true"); h.textContent = as.replace(/\d/g, () => Math.floor(Math.random() * 10)); }
+    else if (t < 3300) { cd.innerHTML = ""; h.parentNode.classList.add("hunt"); h.setAttribute("aria-hidden", "true"); h.textContent = as.replace(/\d/g, () => Math.floor(Math.random() * 10)); }
     else land();
   }, 60);
 }
-function land() { clearInterval(beat); ui.step = "in"; render(); navigator.vibrate?.(80); }
+function land() { clearInterval(beat); ui.step = "in"; render(); navigator.vibrate?.([40, 360, 90]); }
+const HIT = (() => {
+  const shape = `<path d="M0 0C-10 -34 -58 -58 -58 -108A58 58 0 0 1 58 -108C58 -58 10 -34 0 0Z" stroke-width="10" stroke-linejoin="round"/>`;
+  return `<svg class="hit" viewBox="-66 -174 132 180" aria-hidden="true"><g fill="#7C2D12" stroke="#7C2D12">${Array.from({ length: 10 }, (_, k) => `<g transform="translate(${k + 1} ${k + 1})">${shape}</g>`).join("")}</g><g fill="#FFD84D" stroke="#FFD84D">${shape}</g><circle cy="-108" r="38" fill="#FFFDF8"/><circle cy="-108" r="17" fill="#C2410C"/></svg>`;
+})();
 // The big reveal: the answer fills the screen, then who won the question, then everyone's guesses.
 function showView() {
   const r = R(), as = fmt(r.q.a);
-  const z = t => { const n = t.replace(/[,.]/g, "").length + .4 * t.replace(/\d/g, "").length; return `font-size:min(${Math.min(190, Math.round(500 / n))}px, ${Math.min(42, (100 / n).toFixed(1))}vw, 38vh)`; }, inn = ui.step === "in";
+  const z = t => { const n = t.replace(/[,.]/g, "").length + .4 * t.replace(/\d/g, "").length; return `--z:min(${Math.min(180, Math.round(500 / n))}px, ${Math.min(42, (100 / n).toFixed(1))}vw, 38vh)`; }, inn = ui.step === "in";
     return `<section class="turn dark big${inn ? " land" : ""}" data-a="showwin">${inn ? RANGES : ""}<div class="mid"><p class="tq">${esc(r.q.t || "Your question")}</p><p>${inn ? "The answer is" : "Ready?"}</p>
-      <div class="num"><h1 style="${z(as)}">${inn ? as : ""}</h1><b class="cd" aria-hidden="true"></b></div>${inn ? `<div class="bits" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 6.283, d = 34 + (i * 37) % 30; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.35)}vmin;--r:${i * 67}deg;background:${["#FFD84D", "#fff", "#FF9A4D"][i % 3]}"></i>`; }).join("")}</div>` : ""}${inn && r.q.f ? `<p class="story">${esc(r.q.f)}</p>` : ""}</div>
+      <div class="num" style="${z(as)}">${HIT}<h1 style="font-size:var(--z)">${inn ? as : ""}</h1><b class="cd" aria-hidden="true"></b></div>${inn ? `<div class="bits" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 6.283, d = 34 + (i * 37) % 30; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.35)}vmin;--r:${i * 67}deg;background:${["#FFD84D", "#fff", "#FF9A4D"][i % 3]}"></i>`; }).join("")}</div>` : ""}${inn && r.q.f ? `<p class="story">${esc(r.q.f)}</p>` : ""}</div>
       <div class="row"${inn ? "" : ' style="visibility:hidden"'}>${B("showwin", "Who won?")}</div></section>`;
 }
 function passEntry(field, pad, c) {
