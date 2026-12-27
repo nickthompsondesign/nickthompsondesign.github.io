@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Pinpoint" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Pinpoint: small range, big points | Nick Thompson Design</title>
+<title>Pinpoint: how close can you get? | Nick Thompson Design</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=4" />
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png?v=4" />
 <meta name="description" content="A family quiz where every answer is a number and the smallest range with the answer in it wins." />
@@ -78,10 +78,8 @@
   .intro .by { text-align: center; font-size: 14px; margin-top: 2px; }
   .intro a { color: inherit; font-weight: 700; }
   .intro .art { flex: 1; min-height: 0; margin: 8px -24px; }
-  html { overflow-x: clip; } .intro .art { position: relative; } .intro .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; } .intro .art text { font: 400 19px var(--disp); fill: #2A1508; }
-  .intro .p1, .intro .p2 { animation: stick .5s .1s cubic-bezier(.3,1.5,.5,1) both; } .intro .p2 { animation-delay: .22s; } .small .p1 { animation-delay: .6s; } .small .p2 { animation-delay: .72s; } @keyframes stick { from { transform: translateY(-150px); opacity: 0; } }
-  .intro .eye { transform-origin: 195px 302px; } .intro .eye, .intro .tagb { animation: popin .4s 1.25s cubic-bezier(.3,1.6,.5,1) both; } .wide .tagb { animation-delay: .65s; } .small .tagb { animation-delay: 1.4s; } @keyframes popin { from { transform: scale(.3); opacity: 0; } }
-  .intro .thread, .intro .span { animation: fadein .3s 1.05s both; } .wide .thread { animation-delay: .5s; } @keyframes fadein { from { opacity: 0; } }
+  html { overflow-x: clip; } .intro .art { position: relative; } .intro .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; } .intro .art text { font: 400 40px var(--disp); fill: #7C2D12; }
+  .intro .pin { animation: stick .55s cubic-bezier(.3,1.5,.5,1) both; } .intro .sh { transform-box: fill-box; transform-origin: center; animation: spread .4s both; } .intro .n1 { animation-delay: .15s; } .intro .n2 { animation-delay: .35s; } .intro .n3 { animation-delay: .6s; } @keyframes stick { from { transform: translateY(-170px); opacity: 0; } } @keyframes spread { from { transform: scale(.2); opacity: 0; } }
   .stack { display: flex; flex-direction: column; gap: 10px; }
   .stack .btn { flex: none; width: 100%; }
   .btn.dark { background: var(--accent); color: var(--on); border: 1.5px solid var(--hair); }
@@ -494,20 +492,13 @@ function tidyNames() { S.players.forEach((p, i) => { p.name = p.name.trim() || W
 const dupName = () => { const s = S.players.map((p, i) => (p.name.trim() || Word() + " " + (i + 1)).toLowerCase()); return s.find((x, i) => s.indexOf(x) !== i); };
 
 /* ---- views ---- */
-// The start screen picture: two guesses pinned on a ruler. The small range beats the big one, and the answer sits under both.
+// The start screen picture: three guesses as map pins, like the logo mark. They drop in one after another.
 const PINS = (() => {
-  const deep = (d, n) => Array.from({ length: n }, (_, i) => `<g transform="translate(${i + 1} ${i + 1})">${d}</g>`).join("");
-  const pair = (x1, x2, z, lean, rise, col, badge, cls) => {
-    const len = 152 * z, a = lean * Math.PI / 180, h1 = [x1 - Math.sin(a) * len, 262 - Math.cos(a) * len], h2 = [x2 + Math.sin(a) * len, h1[1]], mx = (x1 + x2) / 2, top = h1[1] - rise / 2, t = `M${h1}Q${mx} ${h1[1] - rise} ${h2}`;
-    const pin = (x, r, c) => { const n = `<path d="M-20 -128L20 -128L8 -7Q0 7 -8 -7Z" stroke-linejoin="round" stroke-width="6"/>`;
-      return `<g transform="translate(${x} 262) scale(${z})"><g class="${c}"><g transform="rotate(${r})"><g fill="#7C2D12" stroke="#7C2D12">${deep(n + `<circle cy="-152" r="34"/>`, 8)}</g><g fill="#FFFDF8" stroke="#FFFDF8">${n}</g><circle cy="-152" r="36" fill="#7C2D12"/><circle cy="-152" r="28" fill="${col}"/></g></g></g>`; };
-    return `<g class="${cls}"><g class="thread" fill="none"><path d="${t}" stroke="#7C2D12" stroke-width="12" transform="translate(4 7)"/><path d="${t}" stroke="${col}" stroke-width="12"/></g>${pin(x1, -lean, "p1")}${pin(x2, lean, "p2")}
-      <g class="tagb" style="transform-origin:${mx}px ${top}px"><rect x="${mx - 27}" y="${top - 19}" width="54" height="38" rx="19" fill="#7C2D12"/><text x="${mx}" y="${top + 8}" text-anchor="middle" style="fill:${col};font-size:24px">${badge}</text></g></g>`; };
-  const x = v => 195 + (v - 200) * 1.6;
-  const ticks = Array.from({ length: 161 }, (_, i) => { const v = i * 10 - 600, big = v % 50 === 0; return `<path d="M${x(v)} 262v${big ? 22 : 12}" stroke="#7C2D12" stroke-width="${big ? 4 : 2.500}" stroke-linecap="round"/>${big && v > 0 && v !== 200 ? `<text x="${x(v)}" y="312" text-anchor="middle">${v}</text>` : ""}`; }).join("");
-  return `<svg viewBox="0 0 390 336" preserveAspectRatio="xMidYMid meet"><path d="M-1000 267h2400v68h-2400z" fill="#7C2D12"/><path d="M-1000 258h2400v68h-2400z" fill="#FF7A1A"/><path class="span" d="M141 258H249V326H141z" fill="#FFD84D"/>${ticks}
-    ${pair(66, 324, 1.1, 5, 116, "#FF9A4D", "+1", "wide")}${pair(141, 249, .7, -3, 104, "#FFD84D", "+3", "small")}
-    <g class="eye"><circle cx="195" cy="302" r="22" fill="#7C2D12"/><circle cx="195" cy="302" r="17" fill="#FFFDF8"/><circle cx="195" cy="302" r="8" fill="#7C2D12"/></g></svg>`;
+  const shape = `<path d="M0 0C-10 -34 -58 -58 -58 -108A58 58 0 0 1 58 -108C58 -58 10 -34 0 0Z" stroke-width="10" stroke-linejoin="round"/>`;
+  const depth = Array.from({ length: 10 }, (_, k) => `<g transform="translate(${k + 1} ${k + 1})">${shape}</g>`).join("");
+  const shade = (x, y, w, n) => `<ellipse class="sh n${n}" cx="${x}" cy="${y}" rx="${w}" ry="${w * .24}" fill="#A9360A"/>`;
+  const pin = (x, y, size, tilt, colour, num, n) => `<g class="pin n${n}"><g transform="translate(${x} ${y}) rotate(${tilt}) scale(${size})"><g fill="#7C2D12" stroke="#7C2D12">${depth}</g><g fill="${colour}" stroke="${colour}">${shape}</g><circle cy="-108" r="41" fill="#FFFDF8"/><text y="-94" text-anchor="middle">${num}</text></g></g>`;
+  return `<svg viewBox="0 74 390 268">${shade(86, 268, 48, 1)}${shade(314, 268, 48, 2)}${shade(200, 318, 78, 3)}${pin(78, 264, .88, -10, "#FF7A1A", 40, 1)}${pin(307, 264, .88, 10, "#FF9A4D", 95, 2)}${pin(190, 314, 1.34, 0, "#FFD84D", 70, 3)}</svg>`;
 })();
 const head = (inner, count) => `<header class="band"><div class="bar"><span class="word">${mark}</span>${count ? `${prevBtn()}<span class="count">${count}</span><button class="ib" data-a="menu" aria-label="Menu">${I.menu}</button>` : ""}</div>${inner}</header>`;
 const foot = (l, r) => `<div class="foot">${l || ""}${r || ""}</div>`;
@@ -529,7 +520,7 @@ const sw = (k, t, d) => `<button class="check" role="switch" aria-checked="${!!S
 const segB = (k, v, t, d) => `<button data-a="opt" data-k="${k}" data-v="${v}" aria-pressed="${String(S.opt[k]) === String(v)}">${t}${d ? `<small>${d}</small>` : ""}</button>`;
 
 const V = {
-  intro: () => `<div class="intro"><h1>${mark}</h1><p class="tag">Small range, big points</p><p class="by">by <a href="https://nickthompsondesign.co.uk">Nick Thompson</a></p>
+  intro: () => `<div class="intro"><h1>${mark}</h1><p class="tag">How close can you get?</p><p class="by">by <a href="https://nickthompsondesign.co.uk">Nick Thompson</a></p>
     <div class="art" aria-hidden="true">${PINS}</div>
     <div class="stack">${S.rounds.length ? `<button class="btn sec" data-a="resume">Carry on game</button><button class="btn dark" data-a="sheet" data-v="new">New game</button>` : `<button class="btn sec" data-a="setup">Start game</button>`}<button class="btn dark" data-a="sheet" data-v="how">How to play</button></div></div>`,
   players: () => head(`<h1>${S.opt.teams ? "Teams" : "Players"}</h1><p class="sub step">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
