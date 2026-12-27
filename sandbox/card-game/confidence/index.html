@@ -245,7 +245,7 @@
   .btn:active:not(:disabled), .picks button:active { transform: translate(5px, 5px); box-shadow: none; } .pad button:active:not(:disabled), .names button:active, .chip:active { transform: translate(3px, 3px); box-shadow: none; }
   .band { position: relative; } .band .step { position: absolute; right: 18px; top: calc(19px + env(safe-area-inset-top, 0px)); margin: 0; font-weight: 600; }
   .opts { gap: 10px; } .opts .check { min-height: 41px; line-height: 1.2; } .foot .btn { padding: 8px 6px; font-size: 17px; }
-  .ask .q { line-height: 1.12 !important; width: 100%; } .hub .ask { padding: 18px 16px; }
+  .ask .q { font-family: var(--text); font-weight: 700; line-height: 1.3 !important; letter-spacing: -.01em !important; width: 100%; } .hub .ask { padding: 18px 16px; }
   @media (min-height: 691px) { .who { font-size: 20px; } .picks[style*="--c:2"] span { font-size: 21px; } .picks[style*="--c:2"] small { font-size: 16px; } }
   body:has(.entry) .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top, 0px)); }
   .field .strip b.m { font-size: 15px; } .field .strip b.l { font-size: 12px; } .strip small.m { font-size: 12px; } .strip small.l { font-size: 12px; }
@@ -303,7 +303,8 @@
 <main id="app"></main>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="questions.js"></script>
+<script src="questions.js?v=3"></script>
+<script src="questions-more.js?v=3"></script>
 <script>
 "use strict";
 const KEY = "ballpark-v1", USED = "ballpark-used-v1", NAMES = "trumps-names-v1", HIDDEN = "trumps-names-hidden-v1";
@@ -377,11 +378,21 @@ function placings() {
 }
 
 /* ---- questions ---- */
+// The big list is mostly films, distances and sums, so each group gets a set share. Otherwise they'd crowd out the hand-picked ones.
+const SHARE = { picked: 44, people: 7, history: 6, books: 4, music: 4, tv: 5, "games and tech": 2, sport: 6, "film lengths": 3, films: 5, countries: 5, distances: 7, science: 2, scrabble: 3, sums: 6 };
+const GROUPS = { picked: QUESTIONS, ...(window.MORE || {}) };
+const isYear = t => /^What year/.test(t);
 function pickQuestion() {
-  let used = new Set(read(USED, [])), pool = QUESTIONS.filter(q => !used.has(q[0]));
-  if (!pool.length) { used = new Set(); pool = QUESTIONS; }
-  const q = pool[Math.floor(Math.random() * pool.length)]; used.add(q[0]); write(USED, [...used]);
-  return { t: q[0], a: q[1], f: q[2] || "" };
+  let used = new Set(read(USED, [])); const last = S.rounds.at(-1);
+  const left = ok => Object.entries(GROUPS).map(([g, qs]) => [g, qs.filter(q => !used.has(q[0]) && ok(q[0]))]).filter(([, qs]) => qs.length);
+  // Never two "What year" questions in a row, and never the same group twice running, unless that's all that's left.
+  const lastG = last && last.q.g; let from = left(t => !(last && isYear(last.q.t) && isYear(t))).filter(([g]) => g === "picked" || g !== lastG);
+  if (!from.length) from = left(() => true);
+  if (!from.length) { used = new Set(); from = left(() => true); }
+  let n = Math.random() * from.reduce((t, [g]) => t + (SHARE[g] || 1), 0), pick = from[0];
+  for (const f of from) { n -= SHARE[f[0]] || 1; if (n <= 0) { pick = f; break; } }
+  const q = pick[1][Math.floor(Math.random() * pick[1].length)]; used.add(q[0]); write(USED, [...used]);
+  return { t: q[0], a: q[1], f: q[2] || "", g: pick[0] };
 }
 const newQ = () => S.opt.src === "app" ? pickQuestion() : { t: "", a: null, own: true };
 const firstPhase = () => S.opt.hide || closest() && !R().q.own ? "answers" : "ask"; // the quick quiz shows the question and the guesses on one screen
@@ -439,7 +450,7 @@ const V = {
   players: () => head(`<h1>${S.opt.teams ? "Teams" : "Players"}</h1><p class="sub step">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
   options: () => head(`<h1>Game options</h1><p class="sub step">Step 2 of 2</p>`) + `<div class="body opts">
     <section class="panel"><h2>How to guess</h2><div class="seg">${segB("style", "range", "A range", "Lowest and highest")}${segB("style", "close", "One number", "Closest wins")}</div></section>
-    <section class="panel"><h2>Questions</h2><div class="seg">${segB("src", "app", "From the app", QUESTIONS.length + " ready to go")}${segB("src", "own", "Your own", "Or a box of cards")}</div></section>
+    <section class="panel"><h2>Questions</h2><div class="seg">${segB("src", "app", "From the app", Object.values(GROUPS).flat().length.toLocaleString("en-GB") + " ready to go")}${segB("src", "own", "Your own", "Or a box of cards")}</div></section>
     <section class="panel"><h2>Play to</h2><div class="seg" style="--c:4">${segB("goal", "p10", "10", "points")}${segB("goal", "p15", "15", "points")}${segB("goal", "p20", "20", "points")}${segB("goal", "q10", "10", "questions")}</div></section>
     <section class="panel"><h2>Rules</h2>${sw("hide", "Pass the phone", "Take turns, guesses stay hidden")}${sw("dbl", "One double each", "Use it once to double your points")}${sw("exact", "Spot on scores 5", "For guessing the exact answer")}${closest() ? "" : sw("minus", "Wrong loses a point", "A guess that misses scores -1")}</section></div>` + foot(B("toplayers", "Back", "sec"), B("start", "Start")),
   ask: () => { const r = R(), t = totals();
@@ -621,7 +632,7 @@ function render() {
 function fitQ() {
   const q = app.querySelector(".ask .q"); if (!q) return; const card = q.parentElement; q.style.fontSize = "20px";
   const cs = getComputedStyle(card), room = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - [...card.children].reduce((n, c) => c === q ? n : n + c.offsetHeight + 16, 0);
-  let lo = 20, hi = 55; while (hi - lo > 1) { const m = (lo + hi) >> 1; q.style.fontSize = m + "px"; if (q.scrollHeight <= room && q.scrollWidth <= q.clientWidth) lo = m; else hi = m; } q.style.fontSize = lo + "px";
+  let lo = 20, hi = 29; while (hi - lo > 1) { const m = (lo + hi) >> 1; q.style.fontSize = m + "px"; if (q.scrollHeight <= room && q.scrollWidth <= q.clientWidth) lo = m; else hi = m; } q.style.fontSize = lo + "px";
 }
 addEventListener("resize", fitQ); document.fonts?.ready.then(fitQ);
 // The phone's own Back button or swipe goes back a screen. Only the start screen lets you leave.
