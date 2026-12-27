@@ -189,6 +189,8 @@
   .track u { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--ink); }
   .pts { justify-self: end; min-width: 44px; text-align: center; font-size: 17px; font-weight: 800; border-radius: 10px; padding: 5px 4px; color: var(--mut); background: var(--surf2); }
   .pts.p { background: var(--good); color: var(--on); } .pts.top { background: var(--pop); color: var(--pop-ink); } .pts.neg { color: var(--bad); }
+  .turn .mid .story { font-size: 18px; line-height: 1.4; font-weight: 600; color: var(--surf); max-width: 32ch; margin: 14px auto 0; text-wrap: pretty; animation: story .4s .9s var(--ease) both; } @keyframes story { from { opacity: 0; transform: translateY(8px); } }
+  .fun { background: var(--pop); color: var(--ink); border-radius: 16px; padding: 11px 14px; font-size: 16px; line-height: 1.35; font-weight: 600; text-align: center; text-wrap: balance; box-shadow: var(--b3); } .fun b { font-weight: 800; overflow-wrap: anywhere; }
   .fact { color: var(--ink); font-weight: 600; text-align: center; font-size: 16px; text-wrap: balance; }
   .enter .track i { animation: grow .5s var(--ease) both; } @keyframes grow { from { transform: scaleX(0); } }
   .enter .ans { animation: drop .5s var(--ease) both; } @keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
@@ -263,6 +265,8 @@
   .opts .check { min-height: 44px; }
   @media (max-width: 350px) { .foot { gap: 10px; padding-left: 12px; } .foot .btn { font-size: 15px; gap: 3px; } .foot .btn svg { width: 16px; } .word .logo { width: 112px; } .first .cup { width: 48px; } .first .cup svg { width: 46px; height: 46px; } }
   @media (max-height: 610px) and (orientation: portrait) { .foot { padding-top: 7px; padding-bottom: max(13px, env(safe-area-inset-bottom, 0px)); } .foot .btn { min-height: 48px; } .entry { gap: 5px; padding-top: 4px; padding-bottom: 8px; } .entry .field { height: 78px; padding-top: 4px; } .pad { gap: 7px; min-height: 197px; } .band { padding-bottom: 9px; } .band .qbig { font-size: 18px; margin-top: 0; } .turnrow { min-height: 40px; } }
+  @media (max-height: 610px) { .turn .mid .story { font-size: 16px; margin-top: 4px; line-height: 1.35; } }
+  @media (max-height: 500px) { .turn .mid .story { max-width: 70ch; margin-top: 0; } .big .mid .num { min-height: 104px !important; } }
   @media (orientation: landscape) and (max-height: 500px) {
     #app { max-width: 920px; } .band { padding: 2px 18px 7px; border-radius: 0 0 18px 18px; } .band h1 { font-size: 22px; margin-top: 0; } .band .qbig { font-size: 18px; margin: 0; } .foot { padding: 6px 20px 11px 16px; } .foot .btn { min-height: 44px; } .body { padding-top: 10px; }
     .hub { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 8px 18px; align-content: stretch; } .hub .ask { grid-row: 1 / 3; min-height: 0; } .hub .who { font-size: 17px; } .hub .picks { align-content: start; } .picks button { min-height: 50px; } .picks[style*="--c:2"] span { font-size: 16px; } .picks[style*="--c:2"] small { font-size: 14px; }
@@ -303,8 +307,8 @@
 <main id="app"></main>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="questions.js?v=3"></script>
-<script src="questions-more.js?v=3"></script>
+<script src="questions.js?v=4"></script>
+<script src="questions-more.js?v=4"></script>
 <script>
 "use strict";
 const KEY = "ballpark-v1", USED = "ballpark-used-v1", NAMES = "trumps-names-v1", HIDDEN = "trumps-names-hidden-v1";
@@ -361,6 +365,72 @@ function score(r) {
   return out;
 }
 const counted = () => S.rounds.filter(r => r.done);
+
+/* ---- fun facts ---- */
+// One line about a player after each question, worked out from the guesses so far. First match in the list wins, and the same
+// joke waits three questions before it can come back. N is the name, X is a number.
+const JOKES = {
+  cocky: ["N is very confident. N is also very wrong. That's X misses in a row.", "All of the confidence, none of the answers. X misses in a row for N.", "N keeps going small and keeps missing. X in a row now."],
+  exact: ["N got it spot on. Nobody likes a show-off.", "Spot on from N. Somebody check that phone for a search history."],
+  streak: ["That's X wins in a row for N. Everyone else, wake up.", "N has won X in a row and will be unbearable all evening."],
+  wasted: ["N used the double on that. Bold. Wrong, but bold.", "N doubled nothing, which is still nothing."],
+  paid: ["N saved the double for the right moment. Annoying, isn't it?", "Double points for N, who will be mentioning this later."],
+  back: ["N finally got one, after X misses. Round of applause.", "N is off the mark after X misses. It does happen."],
+  close: ["N missed by X. That one's going to hurt.", "Only X out. N was so close."],
+  drought: ["X misses in a row for N. There's always the washing up.", "N has now missed X in a row. Consistent, at least."],
+  safe: ["N's range was X wide. The answer had nowhere to hide.", "A range of X from N. Why not just say \"a number\"?"],
+  widemiss: ["N had the biggest range and still missed. That takes some doing."],
+  bold: ["N had the smallest range and it was wrong. Lovely confidence, though.", "Very sure of that one, weren't you, N?"],
+  miles: ["N was X out. Only X.", "N was X out. Same planet, at least."],
+  last: ["Last again. That's X in a row for N.", "N was furthest away X times in a row. It's almost a skill."],
+  won: ["N is pretending that wasn't a guess.", "N knew that one. Or says so, anyway."]
+};
+function funFacts() { // the line for every finished question up to the one on screen
+  const out = [], runs = {}, seen = {};
+  S.rounds.forEach((r, k) => {
+    if (!r.done || k > S.cur) return;
+    const s = score(r), a = r.q.a, inn = S.players.filter(p => s[p.id] && s[p.id].a), sizes = inn.map(p => tidy(s[p.id].a.hi - s[p.id].a.lo)), lo = Math.min(...sizes), hi = Math.max(...sizes), c = [];
+    const add = (kind, p, x) => c.push({ kind, p, x });
+    inn.forEach((p, i) => {
+      const x = s[p.id], w = sizes[i], u = runs[p.id] = runs[p.id] || { miss: 0, small: 0, win: 0, last: 0 }, had = u.miss, small = !closest() && lo < hi && w === lo;
+      const off = tidy(x.a.lo > a ? x.a.lo - a : x.a.hi < a ? a - x.a.hi : 0), far = closest() && !x.best && x.size === Math.max(...inn.map(q => s[q.id].size));
+      const wrong = closest() ? false : !x.ok;
+      u.miss = wrong ? u.miss + 1 : 0; u.small = wrong ? u.small + small : 0; u.win = x.best && x.ok ? u.win + 1 : 0; u.last = far ? u.last + 1 : 0;
+      if (u.miss >= 3 && u.small >= 2) add("cocky", p, u.miss);
+      if (x.ok && x.size === 0) add("exact", p);
+      if (u.win >= 3 && inn.length > 1) add("streak", p, u.win);
+      if (x.a.d) add(x.pts > 0 ? "paid" : "wasted", p);
+      if (!wrong && had >= 3) add("back", p, had);
+      if (off > 0 && off <= Math.max(1, Math.abs(a) * .005) && !x.ok) add("close", p, off);
+      if (u.miss >= 3) add("drought", p, u.miss);
+      if (u.last >= 3) add("last", p, u.last);
+      if (x.ok && !closest() && inn.length > 1 && w === hi && w >= 10 * Math.max(lo, 1) && w >= 50) add("safe", p, w);
+      if (wrong && inn.length > 2 && w === hi && lo < hi) add("widemiss", p);
+      if (off > Math.max(Math.abs(a), 100)) add("miles", p, off);
+      if (wrong && small) add("bold", p);
+      if (x.best && x.ok) add("won", p);
+    });
+    const order = Object.keys(JOKES), fresh = c.filter(x => !(k - seen[x.kind] < 3)).sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind) || (y.x || 0) - (x.x || 0)), f = fresh[0];
+    if (!f) return;
+    const n = f.kind + "#"; runs[n] = (runs[n] ?? (S.rounds[0].q.t.length + S.players.length)) + 1; seen[f.kind] = k;
+    out[k] = JOKES[f.kind][runs[n] % JOKES[f.kind].length].replace(/\bN\b|\bX\b/g, m => m === "N" ? `<b>${esc(f.p.name)}</b>` : fmt(f.x));
+  });
+  return out;
+}
+function awards(rs) { // two for the final screen, never both to the same player
+  if (closest() || rs.length < 3 || S.players.length < 2) return [];
+  const done = counted(), st = S.players.map(p => { const v = { p, small: 0, hit: 0, big: 0, miss: 0, near: 0 };
+    rs.forEach((s, k) => { const x = s[p.id]; if (!x || !x.a) return; const sz = S.players.map(q => s[q.id]).filter(y => y && y.a).map(y => y.size), a = done[k].q.a, lo = Math.min(...sz), hi = Math.max(...sz);
+      if (lo < hi && x.size === lo) { v.small++; v.hit += x.ok; } if (lo < hi && x.size === hi) v.big++; if (!x.ok) v.miss++; const off = x.a.lo > a ? x.a.lo - a : a - x.a.hi; if (!x.ok && off <= Math.max(1, Math.abs(a) * .005)) v.near++; });
+    return v; });
+  const top = (key, min, ok = () => true) => { const m = st.filter(ok).sort((a, b) => b[key] - a[key]); return m[0] && m[0][key] >= min && (!m[1] || m[1][key] < m[0][key]) ? m[0] : null; }, times = n => n === 1 ? "once" : n === 2 ? "twice" : n + " times", out = [];
+  const give = (v, title, text) => { if (v && out.length < 2 && !out.some(o => o.id === v.p.id)) out.push({ id: v.p.id, title, text: `<b>${esc(v.p.name)}</b> ${text(v)}` }); };
+  give(top("small", 2, v => v.hit * 2 < v.small), "All confidence, no answers", v => `had the smallest range ${times(v.small)} and was right ${v.hit ? times(v.hit) : "none of those times"}.`);
+  give(top("near", 2), "So close", v => `just missed the answer ${times(v.near)}.`);
+  give(top("big", 2), "Playing it safe", v => `had the biggest range ${times(v.big)}.`);
+  give(top("small", 2, v => v.hit * 2 >= v.small), "Rightly confident", v => `had the smallest range ${times(v.small)} and was right ${times(v.hit)}.`);
+  return out;
+}
 const totals = () => { const t = {}; S.players.forEach(p => t[p.id] = 0); counted().forEach(r => { const s = score(r); for (const id in s) t[id] += s[id].pts; }); return t; };
 const usedDouble = id => S.rounds.some((r, i) => i !== S.cur && r.ans[id] && r.ans[id].d);
 const goalN = () => +S.opt.goal.slice(1);
@@ -467,14 +537,15 @@ const V = {
     const val = p => { const x = s[p.id]; return x.none ? 2e15 : closest() || x.ok ? x.size : 1e15; }, list = S.players.filter(p => s[p.id]).sort((x, y) => val(x) - val(y));
     const right = list.filter(p => s[p.id].ok).length, edit = S.cur < S.rounds.length - 1;
     const gap = x => x.none ? "" : closest() ? x.size ? fmt(x.size) + " away" : "Spot on" : x.size ? "Range " + fmt(x.size) : "Exact", gw = Math.max(...list.map(p => gap(s[p.id]).length)) * .58 + .6;
+    const joke = funFacts()[S.cur], fun = joke ? `<p class="fun">${joke}</p>` : "";
     const nth = n => n + (["th", "st", "nd", "rd"][n > 3 ? 0 : n]);
     const row = (p, i) => { const x = s[p.id], l = x.a ? pc(x.a.lo) : 0, w = x.a ? Math.max(x.ok || closest() ? 7 : 2.5, pc(x.a.hi) - l) : 0;
       const left = closest() ? Math.max(0, Math.min(93, l - 3.5)) : Math.min(x.a && x.size === 0 && x.ok ? 46.5 : l, 97.5), pos = 1 + list.filter(q => val(q) < val(p)).length;
       return `<div class="r${x.ok ? " ok" : ""}${x.best ? " first" : ""}" style="--i:${i}"><div class="top">${x.best ? `<span class="cup">${CUP}<em>1st</em></span>` : `<em>${x.none || !closest() && !x.ok ? "Miss" : nth(pos)}</em>`}
         <div class="who2"><b${p.name.length > 9 ? ' class="long"' : ""}>${esc(p.name)}</b><span>${x.a ? (x.size || closest() ? rng(x.a) : fmt(x.a.lo)) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><span class="pts${x.pts < 0 ? " neg" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span></div>
         ${x.a ? `<div class="gap"><div class="track"><i style="left:${left}%;width:${w}%"></i><u></u></div><b>${gap(x)}</b></div>` : ""}</div>`; };
-    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}" role="heading" aria-level="1">${as}</p>`, qn()) + `<div class="body">${r.q.f ? `<p class="fact">${esc(r.q.f)}</p>` : closest() ? "" : !right ? `<p class="fact">Nobody's range had the answer in it.</p>` : list.length > 2 && right === list.length && list.some(p => !s[p.id].pts) ? `<p class="fact">Everyone was right, so the biggest range gets 0.</p>` : list.length === 2 && right === 2 && list.some(p => !s[p.id].pts) ? `<p class="fact">Both right, so only the smallest range scores.</p>` : ""}
-      ${standings(t)}<section class="res${list.length > 4 ? " many" : ""}" style="--gw:${gw}em">${list.map(row).join("")}</section><p class="key">The black line shows the answer.</p></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
+    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}" role="heading" aria-level="1">${as}</p>`, qn()) + `<div class="body">${closest() ? "" : !right ? `<p class="fact">Nobody's range had the answer in it.</p>` : list.length > 2 && right === list.length && list.some(p => !s[p.id].pts) ? `<p class="fact">Everyone was right, so the biggest range gets 0.</p>` : list.length === 2 && right === 2 && list.some(p => !s[p.id].pts) ? `<p class="fact">Both right, so only the smallest range scores.</p>` : ""}
+      ${standings(t)}${fun}<section class="res${list.length > 4 ? " many" : ""}" style="--gw:${gw}em">${list.map(row).join("")}</section><p class="key">The black line shows the answer.</p></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
   done: () => {
     const { list, split } = placings(), w = list.filter(x => x.pos === 1), rest = list.filter(x => x.pos > 1), rs = counted().map(score), n = rs.length;
     const stat = p => { const m = rs.map(s => s[p.id]).filter(Boolean), won = m.filter(x => x.best).length, ok = m.filter(x => x.ok).length; return closest() ? `Closest on ${won} of ${m.length}` : `${ok} of ${m.length} right, won ${won}`; };
@@ -483,7 +554,7 @@ const V = {
     return `<section class="turn final"><div class="fin">
       <div class="champ">${CUP}<p>${w.length > 1 ? "It's a draw" : "The winner is"}</p><h1 class="${w.length > 1 ? "l" : nameSize(w[0].p.name)}">${w.map(x => esc(x.p.name)).join(" and ")}</h1><p class="score">${w[0].t} point${w[0].t === 1 ? "" : "s"}${w.length > 1 ? " each" : ""}</p><p class="why">${split ? `More than one got there. ${closest() ? "Closest" : "Smallest range"} on the last question wins.` : w.length === 1 ? `Won ${rs.filter(s => s[w[0].p.id]?.best).length} of ${n} question${n === 1 ? "" : "s"}` : `After ${n} question${n === 1 ? "" : "s"}`}</p></div>
       ${rest.length ? `<ol class="rest">${rest.map(x => `<li><em class="rank ${["", "s", "b"][x.pos - 1] || ""}">${x.pos}</em><span><b>${esc(x.p.name)}</b><small>${stat(x.p)}</small></span><strong>${x.t}</strong></li>`).join("")}</ol>` : ""}
-      ${star ? `<div class="star"><h2>Guess of the game</h2><p><b>${esc(star.p.name)}</b> said ${rng(star.x.a).replace("Exactly", "exactly")}. The answer was ${fmt(star.q.a)}.</p>${star.q.t ? `<small>${esc(star.q.t)}</small>` : ""}</div>` : ""}</div>
+      ${star ? `<div class="star"><h2>Guess of the game</h2><p><b>${esc(star.p.name)}</b> said ${rng(star.x.a).replace("Exactly", "exactly")}. The answer was ${fmt(star.q.a)}.</p>${star.q.t ? `<small>${esc(star.q.t)}</small>` : ""}</div>` : ""}${awards(rs).map(o => `<div class="star"><h2>${o.title}</h2><p>${o.text}</p></div>`).join("")}</div>
       ${ui.party ? `<div class="bits" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => { const t = i / 40 * 6.283, d = 40 + (i * 37) % 40; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.4)}vmin;--r:${i * 67}deg;background:${["#7C2D12", "#fff", "#FF7A1A"][i % 3]}"></i>`; }).join("")}</div>` : ""}
       <div class="row">${B("backreveal", "Back", "sec")}<button class="btn pri dark" data-a="sheet" data-v="again">Play again${I.next}</button></div></section>`;
   }
@@ -520,7 +591,7 @@ function showView() {
   const r = R(), as = fmt(r.q.a);
   const z = t => { const n = t.replace(/[,.]/g, "").length + .4 * t.replace(/\d/g, "").length; return `font-size:min(${Math.min(190, Math.round(500 / n))}px, ${Math.min(42, (100 / n).toFixed(1))}vw, 38vh)`; }, inn = ui.step === "in";
     return `<section class="turn dark big${inn ? " land" : ""}" data-a="showwin">${inn ? RANGES : ""}<div class="mid"><p class="tq">${esc(r.q.t || "Your question")}</p><p>${inn ? "The answer is" : "Ready?"}</p>
-      <div class="num"><h1 style="${z(as)}">${inn ? as : ""}</h1><b class="cd" aria-hidden="true"></b></div>${inn ? `<div class="bits" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 6.283, d = 34 + (i * 37) % 30; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.35)}vmin;--r:${i * 67}deg;background:${["#FFD84D", "#fff", "#FF9A4D"][i % 3]}"></i>`; }).join("")}</div>` : ""}</div>
+      <div class="num"><h1 style="${z(as)}">${inn ? as : ""}</h1><b class="cd" aria-hidden="true"></b></div>${inn ? `<div class="bits" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 6.283, d = 34 + (i * 37) % 30; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.35)}vmin;--r:${i * 67}deg;background:${["#FFD84D", "#fff", "#FF9A4D"][i % 3]}"></i>`; }).join("")}</div>` : ""}${inn && r.q.f ? `<p class="story">${esc(r.q.f)}</p>` : ""}</div>
       <div class="row"${inn ? "" : ' style="visibility:hidden"'}>${B("showwin", "Who won?")}</div></section>`;
 }
 function passEntry(field, pad, c) {
