@@ -1,0 +1,27 @@
+# Tells the Pinpoint and Trumps Android apps when the live games change, by refreshing each app.txt.
+name: Card game app versions
+on:
+  push:
+    branches: [main]
+    paths: ["card-game/pinpoint/**", "card-game/trumps/**", ".github/workflows/card-game-apps.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency: card-game-apps
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          for game in pinpoint trumps; do python3 sandbox/card-game/pinpoint-android/stamp.py card-game/$game; done
+          git add card-game/pinpoint/app.txt card-game/trumps/app.txt
+          git diff --cached --quiet && exit 0
+          git -c user.name="Card game apps" -c user.email="noreply@nickthompsondesign.co.uk" commit -m "Refresh app versions"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
