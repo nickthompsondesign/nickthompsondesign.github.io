@@ -486,6 +486,8 @@
     box-shadow: inset 0 1px 0 var(--glass-edge);
     width: 100%; max-width: 520px; max-height: 90dvh; max-height: calc(var(--app-h, 100dvh) * .9); overflow-y: auto; border-radius: 24px 24px 0 0; padding: 16px 16px calc(12px + var(--bottom-gap)); }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .move { box-shadow: none; } .move h3 { margin: 0 0 4px; font-size: 18px; } .move .hint:last-child { margin: 10px 0 0; } .move .hint.done { color: var(--ink); font-weight: 600; }
+  .move textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.4; padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; border: 1.5px solid var(--edge-strong); background: var(--paper); color: var(--ink); resize: none; word-break: break-all; }
   .sheet-head h2 { margin: 0; font-size: 24px; }
   .sheet-head .ib { background: var(--surf2); color: var(--ink); }
   .sheet-head { position: relative; gap: 12px; } .head-btns { display: flex; gap: 8px; flex: 0 0 auto; }
@@ -1197,7 +1199,8 @@ function viewIntro() {
       : `<button class="btn btn-outline" data-a="sheet" data-v="rules">How to play</button>`}
       ${installed() ? "" : `<button class="btn btn-install" data-a="install">${ICON.install}Install the app</button>`}<div class="links">
         ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}
-        ${peopleList().length ? `<button class="link-btn" data-a="sheet" data-v="people">Players</button>` : ""}</div>
+        ${peopleList().length ? `<button class="link-btn" data-a="sheet" data-v="people">Players</button>` : ""}
+        <button class="link-btn" data-a="sheet" data-v="move">Move my data</button></div>
     </div>
   </section>`;
 }
@@ -1324,6 +1327,49 @@ fetch("names.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(
 }).catch(() => {});
 const PUBLISH_URL = "https://github.com/nickthompsondesign/nickthompsondesign.github.io/upload/main/card-game/trumps";
 const tourById = id => loadTours().find(t => t.id === id);
+/* ---------- Moving data to another phone, browser or the app ---------- */
+// Everything saved here is packed into one line of text to copy, then pasted in at the other end.
+// Bringing it in only ever adds: the same tournament keeps whichever copy has more games, and nothing is wiped.
+const squash = async (text, mode) => new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new (mode === "in" ? DecompressionStream : CompressionStream)("deflate-raw"))).arrayBuffer());
+const toB64 = u => { let o = ""; for (let i = 0; i < u.length; i += 8192) o += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(o); };
+const fromB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+function gatherData() {
+  const saved = savedGames(), key = S.players.map(p => p.name.trim().toLowerCase()).join("-").replace(/[^a-z0-9-]/g, "").slice(0, 60);
+  if (inGame()) saved.unshift({ id: "gm-" + key + (S.tournamentId ? "-" + S.tournamentId : ""), savedAt: Date.now(), game: JSON.parse(JSON.stringify(S)) });
+  return { v: 1, tours: localTours(), names: Object.fromEntries(Object.values(nameCounts()).map(v => [v.name, v.c])), genders: genders(), hidden: hiddenNames(), saved };
+}
+async function packData() {
+  const text = JSON.stringify(gatherData());
+  if (window.CompressionStream) try { return "TRUMPS1." + toB64(await squash(text)) + "."; } catch (e) {}
+  return "TRUMPS0." + toB64(new TextEncoder().encode(text)) + ".";
+}
+// Names and ids end up on the page, so anything that could act as HTML is taken out of the pasted text first.
+const cleanData = x => typeof x === "string" ? x.replace(/[<>"]/g, "") : Array.isArray(x) ? x.map(cleanData) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [cleanData(k), cleanData(v)])) : x;
+async function unpackData(pasted) {
+  const m = String(pasted).replace(/\s+/g, "").match(/TRUMPS([01])\.([A-Za-z0-9+/=]+)\./); if (!m) throw 0;
+  const bytes = fromB64(m[2]), d = JSON.parse(new TextDecoder().decode(m[1] === "1" ? await squash(bytes, "in") : bytes));
+  if (!d || d.v !== 1) throw 0; return cleanData(d);
+}
+function addData(d) {
+  const list = x => Array.isArray(x) ? x : [], obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {}, put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const before = Object.keys(nameCounts()), names = localNames(), have = nameCounts(); let nt = 0, ns = 0;
+  const tours = localTours();
+  list(d.tours).filter(t => t && t.id && t.name && Array.isArray(t.players) && Array.isArray(t.games)).forEach(t => {
+    const i = tours.findIndex(x => x.id === t.id); if (i < 0) { tours.push(t); nt++; } else if (t.games.length > tours[i].games.length) { tours[i] = t; nt++; }
+  });
+  const saved = savedGames();
+  list(d.saved).filter(g => g && g.id && g.game && Array.isArray(g.game.players) && g.game.rounds).forEach(g => {
+    const i = saved.findIndex(x => x.id === g.id); if (i < 0) { saved.push(g); ns++; } else if (g.savedAt > saved[i].savedAt) { saved[i] = g; ns++; }
+  });
+  Object.entries(obj(d.names)).forEach(([name, c]) => {
+    const k = name.trim().toLowerCase(), cur = have[k]; if (!k) return;
+    Object.keys(names).forEach(x => { if (x.toLowerCase() === k) delete names[x]; }); names[cur ? cur.name : name.trim()] = Math.max(cur ? cur.c : 0, +c || 0, 1);
+  });
+  const came = new Set(Object.keys(obj(d.names)).map(x => x.trim().toLowerCase()));
+  put(TKEY, tours.map(({ shared, ...x }) => x)); put(SKEY, saved.sort((a, b) => b.savedAt - a.savedAt)); put(NKEY, names); put(GKEY, { ...obj(d.genders), ...Object.fromEntries(Object.entries(localGenders()).filter(([, g]) => g)) });
+  put(HKEY, [...new Set([...hiddenNames().filter(h => !came.has(h)), ...list(d.hidden).map(String).filter(h => !before.includes(h) && !came.has(h))])]);
+  return { nt, ns, np: Object.keys(nameCounts()).filter(k => !before.includes(k)).length };
+}
 // Cheeky endings for the fun facts. The pick is fixed for a given round of a given game, so looking back shows the same line.
 function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 function quip(list, r, key, p) {
@@ -2099,6 +2145,18 @@ function viewSheet() {
           <b>${esc(x.name)} <span class="count">(${x.players.length})</span>${x.shared ? ' <i class="shared-tag">Shared</i>' : ""}</b><span class="who">${x.players.map(p => esc(p.name)).join(", ")}</span><span>${plural(x.games.length, "game")} played</span></button>`).join("") || `<p class="hint">No tournaments yet.</p>`}</div>
 `;
     }
+  } else if (ui.sheet === "move") {
+    body = `<div class="sheet-head"><h2>Move my data</h2>${close}</div>
+      <p class="hint">Takes your players, tournaments and saved games to the app or another phone.</p>
+      <section class="panel move"><h3>1. Copy from the old one</h3>
+        <p class="hint">Do this on the phone or browser that has your history.</p>
+        <button class="btn btn-primary" data-a="movecopy">${ui.moveCopied ? "Copied" : "Copy my data"}</button>
+        ${ui.moveCode ? `<p class="hint">Couldn't copy it for you. Press and hold the text below, choose Select all, then Copy.</p><textarea rows="3" readonly aria-label="Your data">${ui.moveCode}</textarea>` : ui.moveCopied ? `<p class="hint done" role="status">Now open Trumps where you want it, come to this page and paste it below.</p>` : ""}</section>
+      <section class="panel move"><h3>2. Paste into the new one</h3>
+        <p class="hint">This adds to what's already saved. Nothing gets wiped.</p>
+        <textarea rows="3" data-a="movetext" aria-label="Paste your data here" placeholder="Press and hold here, then Paste" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(ui.moveText || "")}</textarea>
+        <button class="btn btn-primary" data-a="moveadd">Add my data</button>
+        ${ui.moveMsg ? `<p class="hint ${ui.moveBad ? "err" : "done"}" role="${ui.moveBad ? "alert" : "status"}">${ui.moveMsg}</p>` : ""}</section>`;
   } else if (ui.sheet === "install") {
     const ios = isIOS();
     body = `<div class="sheet-head"><h2>Install the app</h2>${close}</div>
@@ -2891,6 +2949,23 @@ const A = {
   pcancel() { ui.pEdit = null; ui.pDel = null; ui.pText = null; ui.pErr = ""; render(); },
   pdel(el) { ui.pDel = el.dataset.k; ui.pEdit = null; render(); },
   pdelyes(el) { const v = nameCounts()[el.dataset.k]; if (v) removePlayer(v.name); ui.pDel = null; render(); },
+  async movecopy() {
+    const code = await packData(); let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {
+      const t = document.createElement("textarea"); t.value = code; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e) {} t.remove();
+    }
+    ui.moveCopied = ok; ui.moveCode = ok ? null : code; render();
+  },
+  movetext(el) { ui.moveText = el.value; },
+  async moveadd() {
+    ui.moveBad = true;
+    if (!(ui.moveText || "").trim()) { ui.moveMsg = "Paste your data in the box first."; render(); return; }
+    try {
+      const { nt, ns, np } = addData(await unpackData(ui.moveText)), bits = [np && plural(np, "player"), nt && plural(nt, "tournament"), ns && plural(ns, "saved game")].filter(Boolean);
+      ui.moveBad = false; ui.moveText = ""; ui.moveMsg = bits.length ? `Added ${bits.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "You already had all of that, so nothing changed.";
+    } catch (e) { ui.moveMsg = "That doesn't look right. Copy it again and make sure you paste all of it."; }
+    render();
+  },
   moremenu() { ui.more = !ui.more; ui.confirmDel = null; render(); },
   async publishtours() {
     ui.more = false;
@@ -2904,7 +2979,7 @@ const A = {
     } catch (e) {}
     ui.published = true; render();
   },
-  close() { ui.sheet = null; ui.published = false; ui.more = false; render(); },
+  close() { ui.moveCopied = false; ui.moveCode = null; ui.moveMsg = ""; ui.moveText = ""; ui.sheet = null; ui.published = false; ui.more = false; render(); },
   overlay(el, e) { if (e.target === el) { ui.sheet = null; render(); } },
   askend() { ui.confirm = true; render(); },
   savelater() {
@@ -2964,6 +3039,7 @@ app.addEventListener("pointerdown", e => {
 });
 app.addEventListener("input", e => {
   if (e.target.dataset.a === "name") { A.name(e.target); showSuggest(e.target); }
+  if (e.target.dataset.a === "movetext") A.movetext(e.target);
   if (e.target.dataset.a === "pedittext") A.pedittext(e.target);
   if (e.target.dataset.a === "tourname") {
     S.tour = { mode: "new", name: e.target.value }; save();
