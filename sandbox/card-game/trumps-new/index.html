@@ -1200,7 +1200,7 @@ function viewIntro() {
       ${installed() ? "" : `<button class="btn btn-install" data-a="install">${ICON.install}Install the app</button>`}<div class="links">
         ${loadTours().length ? `<button class="link-btn" data-a="sheet" data-v="tours">Tournament tables</button>` : ""}
         ${peopleList().length ? `<button class="link-btn" data-a="sheet" data-v="people">Players</button>` : ""}
-        <button class="link-btn" data-a="sheet" data-v="move">Move my data</button></div>
+        <button class="link-btn" data-a="sheet" data-v="move">Copy my data</button></div>
     </div>
   </section>`;
 }
@@ -1327,7 +1327,7 @@ fetch("names.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(
 }).catch(() => {});
 const PUBLISH_URL = "https://github.com/nickthompsondesign/nickthompsondesign.github.io/upload/main/card-game/trumps";
 const tourById = id => loadTours().find(t => t.id === id);
-/* ---------- Moving data to another phone, browser or the app ---------- */
+/* ---------- Copying data to another phone, browser or the app ---------- */
 // Everything saved here is packed into one line of text to copy, then pasted in at the other end.
 // Bringing it in only ever adds: the same tournament keeps whichever copy has more games, and nothing is wiped.
 const squash = async (text, mode) => new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new (mode === "in" ? DecompressionStream : CompressionStream)("deflate-raw"))).arrayBuffer());
@@ -2146,8 +2146,8 @@ function viewSheet() {
 `;
     }
   } else if (ui.sheet === "move") {
-    body = `<div class="sheet-head"><h2>Move my data</h2>${close}</div>
-      <p class="hint">Takes your players, tournaments and saved games to the app or another phone.</p>
+    body = `<div class="sheet-head"><h2>Copy my data</h2>${close}</div>
+      <p class="hint">Copies your players, tournaments and saved games to the app or another phone. They stay on this one too.</p>
       <section class="panel move"><h3>1. Copy from the old one</h3>
         <p class="hint">Do this on the phone or browser that has your history.</p>
         <button class="btn btn-primary" data-a="movecopy">${ui.moveCopied ? "Copied" : "Copy my data"}</button>
