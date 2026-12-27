@@ -47,8 +47,8 @@
   h1, h2, p { margin: 0; }
   #app { max-width: 520px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
 
-  .band { flex: none; background: var(--accent); color: var(--on); }
-  .band .bar { background: var(--band); padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 9px; border-radius: 0 0 26px 26px; box-shadow: 0 0 0 2px var(--surf); position: relative; }
+  .band { flex: none; background: var(--accent); color: var(--on); border-radius: 0 0 16px 16px; }
+  .band .bar { background: var(--band); padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 9px; border-radius: 0 0 16px 16px; box-shadow: 0 0 0 2px var(--surf); position: relative; }
   .where { padding: 12px 20px 13px; }
   .where:has(.step) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 13px; }
   .qrow { display: flex; align-items: center; gap: 10px; min-height: 28px; } .qrow .ib { margin: -8px -14px -8px -14px; background: none; } .qrow .count { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; text-align: left; font-size: 18px; font-weight: 700; } .qrow .count small { font-size: 15px; }
@@ -286,7 +286,7 @@
   @media (max-height: 610px) { .turn .mid .story { font-size: 16px; margin-top: 4px; line-height: 1.35; } }
   @media (max-height: 500px) { .turn .mid .story { max-width: 70ch; margin-top: 0; } .big .mid .num { min-height: 104px !important; } }
   @media (orientation: landscape) and (max-height: 500px) {
-    #app { max-width: 920px; } .band { display: flex; align-items: stretch; } .band .bar { padding: 2px 16px; border-radius: 0 0 22px 0; } .where { flex: 1; min-width: 0; padding: 4px 18px; display: flex; align-items: center; gap: 18px; } .where:has(.step) { align-items: center; padding: 4px 18px; } .where .qrow { flex: none; } .where .qrow .count { display: block; font-size: 16px; } .where .qrow .count small { display: block; font-size: 13px; } .qrow + p { margin-top: 0 !important; } .where .qsmall, .where .qbig { flex: 1; min-width: 0; font-size: 16px !important; margin: 0; } .where:has(.step) { justify-content: space-between; } .foot { padding: 6px 20px 11px 16px; } .foot .btn { min-height: 44px; } .body { padding-top: 10px; }
+    #app { max-width: 920px; } .band { display: flex; align-items: stretch; } .band .bar { padding: 2px 16px; border-radius: 0 0 14px 14px; } .where { flex: 1; min-width: 0; padding: 4px 18px; display: flex; align-items: center; gap: 18px; } .where:has(.step) { align-items: center; padding: 4px 18px; } .where .qrow { flex: none; } .where .qrow .count { display: block; font-size: 16px; } .where .qrow .count small { display: block; font-size: 13px; } .qrow + p { margin-top: 0 !important; } .where .qsmall, .where .qbig { flex: 1; min-width: 0; font-size: 16px !important; margin: 0; } .where:has(.step) { justify-content: space-between; } .foot { padding: 6px 20px 11px 16px; } .foot .btn { min-height: 44px; } .body { padding-top: 10px; }
     .hub { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 8px 18px; align-content: stretch; } .hub .ask { grid-row: 1 / 3; min-height: 0; } .hub .who { font-size: 17px; } .hub .picks { align-content: start; } .picks button { min-height: 50px; } .picks[style*="--c:2"] span { font-size: 16px; } .picks[style*="--c:2"] small { font-size: 14px; }
     .entry { display: grid; grid-template: auto auto 1fr / 1fr 1fr; gap: 5px 20px; padding-top: 7px; } .entry .pad { grid-area: 1 / 2 / 4 / 3; min-height: 0; max-height: none; gap: 6px; } .entry .pad button { font-size: 18px; } .entry .pad .fn { font-size: 15px; } .entry .field { height: 96px; } .entry .names, .entry .tip { align-self: start; }
     .band .ans { font-size: 30px; margin: 0; }
