@@ -1,0 +1,5 @@
+pinpoint.keystore
+keystore-password.txt
+assets/
+out/
+*.apk
