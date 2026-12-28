@@ -187,6 +187,8 @@
 
   /* reveal */
   .ans { font-weight: 800; letter-spacing: -.05em; line-height: 1; font-size: clamp(56px, 20vw, 88px); margin-top: 6px; }
+  /* The story behind the answer sits beside the number when there is room, and under it when there isn't */
+  .ansrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 9px; } .ansrow .ans { margin-top: 0; } .known { flex: 1 1 180px; font-size: 16px; line-height: 1.36; font-weight: 500; text-wrap: pretty; }
   .ans.m { font-size: clamp(40px, 13vw, 60px); } .ans.l { font-size: clamp(32px, 11vw, 48px); }
   .rows { padding: 4px 14px; }
   .res { display: flex; flex-direction: column; gap: 6px; }
@@ -283,13 +285,15 @@
   /* One person typing for everyone needs room for all the names, so the header and boxes tighten up on shorter phones */
   .entry:has(.names) { overflow-y: auto; }
   @media (max-height: 700px) and (orientation: portrait) { .band:has(+ .entry .names) .where { padding: 8px 18px 9px; } .band:has(+ .entry .names) .qrow + p { margin-top: 1px !important; font-size: 17px; line-height: 1.18; } .band:has(+ .entry .names) .bar { padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: 4px; } .entry:has(.names) .field { height: 84px; padding-top: 4px; } .entry:has(.names) .pad { min-height: 160px; } }
+  @media (max-height: 700px) { .band + .body .stand > p { display: none; } }
+  @media (max-height: 610px) and (orientation: portrait) { .known { font-size: 15px; line-height: 1.32; } }
   @media (max-height: 610px) { .turn .mid .story { font-size: 16px; margin-top: 4px; line-height: 1.35; } }
   @media (max-height: 500px) { .turn .mid .story { max-width: 70ch; margin-top: 0; } .big .mid .num { min-height: 104px !important; } }
   @media (orientation: landscape) and (max-height: 500px) {
     #app { max-width: 920px; } .band { display: flex; align-items: stretch; } .band .bar { padding: 2px 16px; border-radius: 0 0 14px 14px; } .where { flex: 1; min-width: 0; padding: 4px 18px; display: flex; align-items: center; gap: 18px; } .where:has(.step) { align-items: center; padding: 4px 18px; } .where .qrow { flex: none; } .where .qrow .count { display: block; font-size: 16px; } .where .qrow .count small { display: block; font-size: 13px; } .qrow + p { margin-top: 0 !important; } .where .qsmall, .where .qbig { flex: 1; min-width: 0; font-size: 16px !important; margin: 0; } .where:has(.step) { justify-content: space-between; } .foot { padding: 6px 20px 11px 16px; } .foot .btn { min-height: 44px; } .body { padding-top: 10px; }
     .hub { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 8px 18px; align-content: stretch; } .hub .ask { grid-row: 1 / 3; min-height: 0; } .hub .who { font-size: 17px; } .hub .picks { align-content: start; } .picks button { min-height: 50px; } .picks[style*="--c:2"] span { font-size: 16px; } .picks[style*="--c:2"] small { font-size: 14px; }
     .entry { display: grid; grid-template: auto auto 1fr / 1fr 1fr; gap: 5px 20px; padding-top: 7px; } .entry .pad { grid-area: 1 / 2 / 4 / 3; min-height: 0; max-height: none; gap: 6px; } .entry .pad button { font-size: 18px; } .entry .field { height: 96px; } .entry .names, .entry .tip { align-self: start; }
-    .band .ans { font-size: 30px; margin: 0; }
+    .band .ans { font-size: 30px; margin: 0; } .ansrow { margin: 0; flex: 1.4; min-width: 0; flex-wrap: nowrap; gap: 14px; } .known { flex: 1; font-size: 14px; line-height: 1.3; }
     .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; align-items: start; } .res .r.first { grid-column: 1; grid-row: span 3; }
     .turn .num { min-height: 0; } .turn .mid { gap: 2px; } .turn .mid .tq { margin-top: 0; } .cd { font-size: 110px; } .big .num { min-height: 130px; }
     .intro { display: grid; grid-template: auto auto auto 1fr / 1fr 1fr; column-gap: 32px; padding-top: 14px; } .intro .art { grid-area: 1 / 2 / 5 / 3; margin: 0 -24px 0 0; overflow: clip; } .intro .stack { align-self: end; } .intro .stack .btn { min-height: 48px; } .stack { gap: 12px; }
@@ -326,8 +330,8 @@
 <main id="app"></main>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="questions.js?v=6"></script>
-<script src="questions-more.js?v=6"></script>
+<script src="questions.js?v=7"></script>
+<script src="questions-more.js?v=7"></script>
 <script>
 "use strict";
 const KEY = "ballpark-v1", USED = "ballpark-used-v1", NAMES = "trumps-names-v1", HIDDEN = "trumps-names-hidden-v1";
@@ -567,7 +571,7 @@ const V = {
       return `<div class="r${x.ok ? " ok" : ""}${x.best ? " first" : ""}" style="--i:${i}"><div class="top">${x.best ? `<span class="cup">${CUP}<em>1st</em></span>` : `<em>${x.none || !closest() && !x.ok ? "Miss" : nth(pos)}</em>`}
         <div class="who2"><b${p.name.length > 9 ? ' class="long"' : ""}>${esc(p.name)}</b><span>${x.a ? (x.size || closest() ? rng(x.a) : fmt(x.a.lo)) + (x.a.d ? ", doubled" : "") : "No guess"}</span></div><span class="pts${x.pts < 0 ? " neg" : x.pts ? " p" : ""}">${x.pts > 0 ? "+" : ""}${x.pts}</span></div>
         ${x.a ? `<div class="gap"><div class="track"><i style="left:${left}%;width:${w}%"></i><u></u></div><b>${gap(x)}</b></div>` : ""}</div>`; };
-    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><p class="ans ${sizeCls(as)}" role="heading" aria-level="1">${as}</p>`, qn()) + `<div class="body">${closest() ? "" : !right ? `<p class="fact">Nobody's range had the answer in it.</p>` : list.length > 2 && right === list.length && list.some(p => !s[p.id].pts) ? `<p class="fact">Everyone was right, so the biggest range gets 0.</p>` : list.length === 2 && right === 2 && list.some(p => !s[p.id].pts) ? `<p class="fact">Both right, so only the smallest range scores.</p>` : ""}
+    return head(`<p class="qsmall">${esc(r.q.t || "The answer is")}</p><div class="ansrow"><p class="ans ${sizeCls(as)}" role="heading" aria-level="1">${as}</p>${r.q.f ? `<p class="known">${esc(r.q.f)}</p>` : ""}</div>`, qn()) + `<div class="body">${closest() ? "" : !right ? `<p class="fact">Nobody's range had the answer in it.</p>` : list.length > 2 && right === list.length && list.some(p => !s[p.id].pts) ? `<p class="fact">Everyone was right, so the biggest range gets 0.</p>` : list.length === 2 && right === 2 && list.some(p => !s[p.id].pts) ? `<p class="fact">Both right, so only the smallest range scores.</p>` : ""}
       ${standings(t)}${fun}<section class="res${list.length > 4 ? " many" : ""}" style="--gw:${gw}em">${list.map(row).join("")}</section><p class="key">The black line shows the answer.</p></div>` + foot(B("toans", "Back", "sec"), edit ? B("latest", "Back to game") : isOver() ? B("finish", "See who won") : B("next", "Next question")); },
   done: () => {
     const { list, split } = placings(), w = list.filter(x => x.pos === 1), rest = list.filter(x => x.pos > 1), rs = counted().map(score), n = rs.length;
