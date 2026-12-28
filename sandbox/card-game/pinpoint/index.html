@@ -149,12 +149,11 @@
   .field .strip b { font-size: 26px; min-height: 0; } .field .strip b.m { font-size: 18px; } .field .strip b.l { font-size: 14px; } .strip small { font-family: var(--disp); font-size: 18px; color: var(--mut); } .strip small.m { font-size: 14px; } .strip small.l { font-size: 12px; }
   .tip { flex: none; text-align: center; font-size: 15px; font-weight: 650; line-height: 1.2; }
   @media (max-height: 690px) { .entry .field { height: 106px; } }
-  .pad { flex: 1 1 220px; min-height: 164px; max-height: 300px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; }
+  .pad { flex: 1 1 220px; min-height: 164px; max-height: 300px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; }
   .pad button { background: var(--surf); color: var(--ink); border-radius: 12px; font-size: 24px; font-weight: 700; display: grid; place-items: center; }
   .pad button svg { width: 26px; height: 26px; }
-  .pad .fn { background: var(--accent); color: var(--on); font-size: 17px; }
-  .pad .fn[aria-pressed=true] { background: var(--pop); color: var(--pop-ink); }
-  .pad .go { background: var(--pop); color: var(--pop-ink); font-size: 20px; } .pad .go:disabled { background: var(--accent); color: var(--dis-dark); cursor: default; }
+  .sayrow { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; } .sayrow .say { flex: 1; margin: 0; } .sayrow .dbtn { flex: none; } .sayrow:has(.dbtn) .say { text-align: left; }
+  .dbtn.go { background: var(--pop); color: var(--pop-ink); } .dbtn.go:disabled { background: var(--accent); color: var(--dis-dark); box-shadow: none; cursor: default; }
   .say.big { font-size: 22px; font-weight: 750; letter-spacing: -.02em; order: 0; }
   .turn { overflow: hidden; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--pop); color: var(--pop-ink); padding: calc(8px + env(safe-area-inset-top,0px)) 16px var(--gap-b); text-align: center; animation: flash .45s var(--ease); }
   .turn .ib { background: var(--shade-2); } .turn .bar .count { flex: 1; text-align: left; }
@@ -225,7 +224,7 @@
   .word { font-size: 19px; } .intro h1 { font-size: clamp(40px, 13vw, 68px); line-height: 1.2; } .intro .tag { font-size: 20px; font-weight: 700; margin-top: 4px; }
   .panel h2 { font-size: 17px; } .opts .panel h2 { font-size: 15px; } .sheet h2 { font-size: 21px; }
   .ask .q { font-size: clamp(24px, 7vw, 34px); line-height: 1.2; } .hub .ask .q { font-size: clamp(22px, 6.4vw, 31px); }
-  .who, .say.big { font-size: 17px; } .picks span { font-size: 18px; } .pad button { font-size: 21px; } .pad .fn { font-family: inherit; font-weight: 750; font-size: 16px; } .pad .go { font-size: 18px; } .names button > span { font-size: 15px; }
+  .who, .say.big { font-size: 17px; } .picks span { font-size: 18px; } .pad button { font-size: 24px; } .names button > span { font-size: 15px; }
   .ans { font-size: clamp(46px, 16vw, 70px); } .ans.m { font-size: clamp(34px, 11vw, 48px); } .ans.l { font-size: clamp(22px, 7.4vw, 34px); } .pts { font-size: 15px; } .first .pts.p { font-size: 17px; } .top em { font-size: 14px; } .first .cup em { font-size: 17px; } .first .who2 b { font-size: clamp(20px, 6vw, 25px); line-height: 1.15; white-space: normal; overflow-wrap: anywhere; } .first .who2 b.long { font-size: 18px; } .cd { font-size: 170px; }
   @media (max-height: 690px) { .picks span { font-size: 15px; } }
 
@@ -253,7 +252,7 @@
   .body { padding-right: 20px; } .body { gap: 15px; } .opts { gap: 11px; } .res .r { margin-right: 0; }
   .picks { gap: 12px; } .picks button { box-shadow: var(--b5); } .picks button.in { box-shadow: var(--d5); }
   .names { gap: 9px; } .names button { box-shadow: var(--b3); } .names button.in { box-shadow: var(--d3); border-color: transparent; }
-  .entry { padding-right: 19px; } .pad { gap: 9px; } .pad button { box-shadow: var(--b3); } .pad .fn { box-shadow: var(--d3); } .pad .go { box-shadow: var(--b3); } .pad .fn[aria-pressed=true] { box-shadow: var(--b3); } .pad .go:disabled { box-shadow: none; }
+  .entry { padding-right: 19px; } .pad { gap: 9px; } .pad button { box-shadow: var(--b3); }
   .field, .field.on { box-shadow: var(--b5); } .field.on { border-color: var(--pop); outline: 3px solid var(--accent); outline-offset: -1px; }
   .chip { box-shadow: 0 0 0 1.5px var(--accent), var(--b3); background: var(--surf); } .panel .seg button[aria-pressed=true] { box-shadow: var(--d3); }
   .toast { box-shadow: var(--b5); } .prow input { border: 2px solid var(--accent); box-shadow: var(--b3); } .prow { gap: 12px; margin-bottom: 12px; }
@@ -288,7 +287,7 @@
   @media (orientation: landscape) and (max-height: 500px) {
     #app { max-width: 920px; } .band { display: flex; align-items: stretch; } .band .bar { padding: 2px 16px; border-radius: 0 0 14px 14px; } .where { flex: 1; min-width: 0; padding: 4px 18px; display: flex; align-items: center; gap: 18px; } .where:has(.step) { align-items: center; padding: 4px 18px; } .where .qrow { flex: none; } .where .qrow .count { display: block; font-size: 16px; } .where .qrow .count small { display: block; font-size: 13px; } .qrow + p { margin-top: 0 !important; } .where .qsmall, .where .qbig { flex: 1; min-width: 0; font-size: 16px !important; margin: 0; } .where:has(.step) { justify-content: space-between; } .foot { padding: 6px 20px 11px 16px; } .foot .btn { min-height: 44px; } .body { padding-top: 10px; }
     .hub { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 8px 18px; align-content: stretch; } .hub .ask { grid-row: 1 / 3; min-height: 0; } .hub .who { font-size: 17px; } .hub .picks { align-content: start; } .picks button { min-height: 50px; } .picks[style*="--c:2"] span { font-size: 16px; } .picks[style*="--c:2"] small { font-size: 14px; }
-    .entry { display: grid; grid-template: auto auto 1fr / 1fr 1fr; gap: 5px 20px; padding-top: 7px; } .entry .pad { grid-area: 1 / 2 / 4 / 3; min-height: 0; max-height: none; gap: 6px; } .entry .pad button { font-size: 18px; } .entry .pad .fn { font-size: 15px; } .entry .field { height: 96px; } .entry .names, .entry .tip { align-self: start; }
+    .entry { display: grid; grid-template: auto auto 1fr / 1fr 1fr; gap: 5px 20px; padding-top: 7px; } .entry .pad { grid-area: 1 / 2 / 4 / 3; min-height: 0; max-height: none; gap: 6px; } .entry .pad button { font-size: 18px; } .entry .field { height: 96px; } .entry .names, .entry .tip { align-self: start; }
     .band .ans { font-size: 30px; margin: 0; }
     .res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; align-items: start; } .res .r.first { grid-column: 1; grid-row: span 3; }
     .turn .num { min-height: 0; } .turn .mid { gap: 2px; } .turn .mid .tq { margin-top: 0; } .cd { font-size: 110px; } .big .num { min-height: 130px; }
@@ -626,24 +625,28 @@ function passEntry(field, pad, c) {
   return `<div class="turnrow"><p class="say big" role="heading" aria-level="1">${esc(c.name)}'s guess</p>${!S.opt.dbl ? "" : used ? `<span class="dused">Double used</span>` : `<button class="dbtn" data-a="dbl" aria-pressed="${ui.dbl}">${ui.dbl ? I.tick + "Double on" : "Use double"}</button>`}</div>${closest() ? `<div class="fields one">${field("lo", "Your number", ui.lo)}</div>` : `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>`}<p class="tip" aria-live="polite">${ui.dbl ? "Scores twice the points. You only get one." : closest() ? "Type a number, then drag it up or down" : tip()}</p>${pad}`;
 }
 function entryHTML() {
-  const pad = `<div class="pad">${["1", "2", "3", "del", "4", "5", "6", "000", "7", "8", "9", S.phase === "answers" && S.opt.dbl && !passing() ? "dbl" : "clr", ".", "0", "to"].map(k => {
-    if (k === "to") return S.phase === "answers" && closest() && !passing() ? `<button class="go" style="grid-column:span 2" data-a="nextguess"${draft() && current() ? "" : " disabled"}>${S.players.filter(p => !R().ans[p.id]).length > 1 ? "Next" : "Done"}</button>` : S.phase === "answers" && !closest() ? `<button class="fn" style="grid-column:span 2" data-a="swap">${ui.f === "lo" ? "Go to highest" : "Go to lowest"}</button>` : `<button class="fn" style="grid-column:span 2" data-k="00">00</button>`;
-    if (k === "dbl") return `<button class="fn" data-a="dbl" aria-pressed="${ui.dbl}">Double</button>`;
-    return `<button class="${/\d$/.test(k) && k !== "000" || k === "." ? "" : "fn"}" data-k="${k}" aria-label="${{ del: "Delete", clr: "Clear", ".": "Point" }[k] || k}">${k === "del" ? I.del : k === "clr" ? "Clear" : k}</button>`; }).join("")}</div>`;
+  const pad = `<div class="pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "del"].map(k => `<button data-k="${k}"${k === "del" ? ' aria-label="Delete. Hold to clear"' : k === "." ? ' aria-label="Point"' : ""}>${k === "del" ? I.del : k}</button>`).join("")}</div>`;
+  // One person typing for everyone: the double and Next sit beside the prompt, so the pad stays plain
+  const sayRow = (say, next = "") => `<div class="sayrow"><p class="say" aria-live="polite">${say}</p>${S.opt.dbl ? `<button class="dbtn" data-a="dbl" aria-pressed="${ui.dbl}">${ui.dbl ? I.tick : ""}Double</button>` : ""}${next}</div>`;
   const field = (f, l, v) => `<button class="field${ui.f === f || S.phase === "truth" ? " on" : ""}" data-a="field" data-v="${f}"><span>${{ Lowest: I.low, Highest: I.high }[l] || ""}${l}</span>${reel(v, f)}</button>`;
   if (S.phase === "truth") return `<div class="fields one">${field("t", "The right answer", ui.truth)}</div>${pad}`;
   if (passing()) return passEntry(field, pad, current());
   if (closest()) {
     const r = R(), c = current(), t = totals(), d = draft(), edit = c && ui.who === c.id;
     const say = !c ? "That's everyone. Tap a name to change it." : d ? "Said by someone else? Tap their name." : Object.keys(r.ans).length || edit ? "Call them out in any order" : `${esc(c.name)} goes first this time`;
-    return `<div class="fields one">${field("lo", c ? esc(c.name) + "'s guess" : "All in", ui.lo)}</div>${pad}<p class="say" aria-live="polite">${say}</p>
+    return `<div class="fields one">${field("lo", c ? esc(c.name) + "'s guess" : "All in", ui.lo)}</div>${pad}${sayRow(say, `<button class="dbtn go" data-a="nextguess"${d && c ? "" : " disabled"}>${S.players.filter(p => !r.ans[p.id]).length > 1 ? "Next" : "Done"}</button>`)}
       <div class="names" style="--c:${S.players.length > 4 ? 3 : 2}">${S.players.map(p => { const a = r.ans[p.id], now = c && c.id === p.id; return `<button class="${now ? "now" : a ? "in" : ""}" data-a="who" data-v="${p.id}"><span>${esc(p.name)}</span><small>${a ? fmt(a.lo) + (a.d ? " x2" : "") : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div>`;
   }
   const r = R(), left = S.players.filter(p => !r.ans[p.id]), ready = draft();
-  const say = ready ? `Who said ${ready.lo === ready.hi ? "exactly " + fmt(ready.lo) : rng(ready)}?` : !left.length ? "That's everyone. Tap a name to change it." : "Type a guess, then tap who said it";
-  return `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>${pad}<p class="say" aria-live="polite">${say}</p>
+  const half = ready && (num(ui.lo) === null || num(ui.hi) === null);
+  const say = half ? `Now tap ${num(ui.hi) === null ? "Highest" : "Lowest"}, or a name for exactly ${fmt(ready.lo)}` : ready ? `Who said ${ready.lo === ready.hi ? "exactly " + fmt(ready.lo) : rng(ready)}?` : !left.length ? "That's everyone. Tap a name to change it." : "Type a guess, then tap who said it";
+  return `<div class="fields">${field("lo", "Lowest", ui.lo)}<span>to</span>${field("hi", "Highest", ui.hi)}</div>${pad}${sayRow(say)}
     <div class="names${ready ? " ready" : ""}" style="--c:${S.players.length > 4 ? 3 : 2}">${S.players.map(p => { const a = r.ans[p.id]; return `<button class="${a ? "in" : ""}" data-a="assign" data-v="${p.id}"><span>${esc(p.name)}</span>${a ? `<small>${rng(a) + (a.d ? " x2" : "")}</small>` : ""}</button>`; }).join("")}</div>`;
 }
+// Hold delete to clear the whole number
+let hold = 0;
+addEventListener("pointerdown", e => { clearTimeout(hold); if (e.target.closest?.('.pad [data-k="del"]')) hold = setTimeout(() => { key("clr"); navigator.vibrate?.(15); }, 500); });
+["pointerup", "pointercancel"].forEach(t => addEventListener(t, () => clearTimeout(hold)));
 // Type a number first, then drag it up or down to spin, like a phone's alarm clock.
 const stepFor = v => { const n = Math.abs(Number(v)); return String(v).includes(".") ? .1 : n < 10000 ? 1 : 10 ** (Math.floor(Math.log10(n)) - 2); };
 const num = v => v === "" || v === "." ? null : Number(v);
