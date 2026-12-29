@@ -330,8 +330,8 @@
 <main id="app"></main>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="questions.js?v=7"></script>
-<script src="questions-more.js?v=7"></script>
+<script src="questions.js?v=8"></script>
+<script src="questions-more.js?v=8"></script>
 <script>
 "use strict";
 const KEY = "ballpark-v1", USED = "ballpark-used-v1", NAMES = "trumps-names-v1", HIDDEN = "trumps-names-hidden-v1";
@@ -473,7 +473,7 @@ function placings() {
 
 /* ---- questions ---- */
 // The big list is mostly years, so each group gets a set share. Otherwise they'd crowd out the hand-picked ones.
-const SHARE = { picked: 56, people: 7, history: 5, books: 3, music: 5, tv: 6, "games and tech": 2, sport: 4, films: 7, distances: 5 };
+const SHARE = { "how many": 20, picked: 56, people: 7, history: 5, books: 3, music: 5, tv: 6, "games and tech": 2, sport: 4, films: 7, distances: 5 };
 const GROUPS = { picked: QUESTIONS, ...(window.MORE || {}) };
 const isYear = t => /^What year/.test(t);
 function pickQuestion() {
