@@ -328,6 +328,7 @@
   .ib.plus { position: relative; } .ib.plus i { position: absolute; top: -3px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: var(--pop); color: var(--pop-ink); display: grid; place-items: center; font: 800 14px/1 var(--text); } .ib.plus i svg { width: 14px; height: 14px; stroke-width: 3.4; } .ib.plus.wait i { animation: wait .7s ease-in-out infinite alternate; } @keyframes wait { from { transform: scale(.55); } }
   .lab { display: block; font-size: 16px; font-weight: 700; margin: 14px 0 6px; } .sheet textarea, .sheet input#acode { width: 100%; border: 1.5px solid var(--edge); border-radius: 14px; padding: 12px 14px; font-size: 18px; font-weight: 600; resize: none; background: var(--field); display: block; } .sheet input#acode { min-height: 50px; margin-bottom: 6px; }
   .sheet .err { color: var(--bad); font-weight: 700; } .err:empty { display: none; } .err { margin-top: 10px; } .sheet ul.asked { list-style: none; padding: 0; margin: 6px 0 0; } .asked li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); } .asked li div { flex: 1; } .asked b { display: block; font-size: 16px; line-height: 1.3; font-weight: 700; } .asked span { font-size: 15px; color: var(--mut); } .asked .yes span { color: var(--good); font-weight: 700; } .asked .no span { color: var(--bad); font-weight: 600; }
+  .look { flex: none; align-self: center; display: flex; align-items: center; min-height: 48px; padding: 8px 22px; border-radius: 14px; background: var(--pop); color: var(--pop-ink); font-size: 17px; font-weight: 800; text-decoration: none; box-shadow: var(--b3); }
   .src { font-size: 14px; text-align: center; text-wrap: balance; } .src a, .src button { color: inherit; font-weight: 700; text-decoration: underline; } .src button { min-height: 44px; }
   /* Long questions on small phones: smaller text and a shorter pad, so the bottom row of numbers never slides under the buttons */
   .band .qbig.long { font-size: 18px; line-height: 1.25; }
@@ -347,7 +348,7 @@ const app = document.getElementById("app"), layer = document.getElementById("lay
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// The address of the little server that looks up answers to questions typed during a game. Empty means the feature is hidden.
+// The address of the little server that looks up answers to questions typed during a game. While it is empty, people search for the answer themselves after everyone has guessed.
 const LOOKUP = window.PINPOINT_LOOKUP || "";
 const CODE = "pinpoint-code-v1";
 const inApp = /PinpointApp/.test(navigator.userAgent); // the Android app keeps its own saved copy
@@ -500,8 +501,9 @@ function pickQuestion() {
   return { t: q[0], a: q[1], f: q[2] || "", g: pick[0] };
 }
 // Questions people have added go first, as soon as their answer has been found.
-function askedNext() { const i = asked().findIndex(x => x.st === "yes"); if (i < 0) return null; const x = asked().splice(i, 1)[0]; return { t: x.t, a: x.a, f: x.f, src: x.src, g: "asked" }; }
-const newQ = () => LOOKUP && askedNext() || (S.opt.src === "app" ? pickQuestion() : { t: "", a: null, own: true });
+function askedNext() { const i = asked().findIndex(x => x.st === "yes"); if (i < 0) return null; const x = asked().splice(i, 1)[0]; return x.own ? { t: x.t, a: null, own: true, g: "asked" } : { t: x.t, a: x.a, f: x.f, src: x.src, g: "asked" }; }
+const typed = q => q.own && q.g !== "asked"; // the "Your own" setting, where the question is typed on the game screen
+const newQ = () => askedNext() || (S.opt.src === "app" ? pickQuestion() : { t: "", a: null, own: true });
 const firstPhase = () => S.opt.hide || closest() && !R().q.own ? "answers" : "ask"; // the quick quiz shows the question and the guesses on one screen
 function addRound() { S.rounds.push({ q: newQ(), ans: {}, done: false }); S.cur = S.rounds.length - 1; clearDraft(); go(firstPhase()); }
 // Someone different goes first each question, so nobody always gets to hear the others.
@@ -536,7 +538,7 @@ const PINS = (() => {
 // The logo has the top bar to itself. The darker bar under it says where you are, and holds the question while people guess.
 // The plus button in the header. A dot shows the app is still looking, and a tick shows a question is waiting to be played.
 const asked = () => S.asked || (S.asked = []);
-const askBtn = () => { if (!LOOKUP) return ""; const q = asked(), st = q.some(x => x.st === "no") ? "no" : q.some(x => x.st === "wait") ? "wait" : q.length ? "yes" : ""; return `<button class="ib plus ${st}" data-a="askown" aria-label="Add your own question${{ no: ". One needs changing", wait: ". Looking one up", yes: ". Ready to play" }[st] || ""}">${I.plus}${st ? `<i>${st === "yes" ? I.tick : st === "no" ? "!" : ""}</i>` : ""}</button>`; };
+const askBtn = () => { const q = asked(), st = q.some(x => x.st === "no") ? "no" : q.some(x => x.st === "wait") ? "wait" : q.length ? "yes" : ""; return `<button class="ib plus ${st}" data-a="askown" aria-label="Add your own question${{ no: ". One needs changing", wait: ". Looking one up", yes: ". Ready to play" }[st] || ""}">${I.plus}${st ? `<i>${st === "yes" ? I.tick : st === "no" ? "!" : ""}</i>` : ""}</button>`; };
 const head = (inner, count) => `<header class="band"><div class="bar"><span class="word">${mark}</span>${count ? askBtn() + `<button class="ib" data-a="menu" aria-label="Menu">${I.menu}</button>` : ""}</div><div class="where">${count ? `<div class="qrow">${prevBtn()}<p class="count">${count}</p></div>` : ""}${inner}</div></header>`;
 const foot = (l, r) => `<div class="foot">${l || ""}${r || ""}</div>`;
 const B = (a, t, c = "pri", dis) => `<button class="btn ${c}" data-a="${a}"${dis ? " disabled" : ""}>${c === "sec" && t === "Back" ? I.back : ""}${t}${c === "pri" ? I.next : ""}</button>`;
@@ -567,8 +569,8 @@ const V = {
     <section class="panel"><h2>Play to</h2><div class="seg" style="--c:4">${segB("goal", "p10", "10", "points")}${segB("goal", "p15", "15", "points")}${segB("goal", "p20", "20", "points")}${segB("goal", "q10", "10", "questions")}</div></section>
     <section class="panel"><h2>Rules</h2>${sw("hide", "Pass the phone", "Take turns, guesses stay hidden")}${sw("dbl", "One double each", "Use it once to double your points")}${sw("exact", "Spot on scores 5", "For guessing the exact answer")}${closest() ? "" : sw("minus", "Wrong loses a point", "A guess that misses scores -1")}</section></div>` + foot(B("toplayers", "Back", "sec"), B("start", "Start")),
   ask: () => { const r = R(), t = totals();
-    return head(`<h1>${r.q.own ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p><p class="hint">${closest() ? "Everyone think of one number." : "Everyone write down a lowest and highest number."}</p>`}</section>
-    <div class="scores">${S.players.map(p => `<div><span>${esc(p.name)}</span><b>${t[p.id]}</b></div>`).join("")}</div></div>` + foot(r.q.own ? "" : B("skip", "Skip", "sec"), B("toans", "Add guesses")); },
+    return head(`<h1>${typed(r.q) ? "Your question" : "Read it out"}</h1>`, qn()) + `<div class="body"><section class="panel ask">${typed(r.q) ? `<textarea id="qt" rows="4" maxlength="160" aria-label="Your question" placeholder="Type it here, or leave it blank and read it out">${esc(r.q.t)}</textarea><p class="hint">The answer has to be a number. You'll type it in after everyone has guessed.</p>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p><p class="hint">${closest() ? "Everyone think of one number." : "Everyone write down a lowest and highest number."}</p>`}</section>
+    <div class="scores">${S.players.map(p => `<div><span>${esc(p.name)}</span><b>${t[p.id]}</b></div>`).join("")}</div></div>` + foot(typed(r.q) ? "" : B("skip", "Skip", "sec"), B("toans", "Add guesses")); },
   show: () => showView(),
   answers: () => passing() ? passView() : head(`<p class="${closest() ? "qbig" : "qsmall"}">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(R().done ? B("seeanswer", "Back", "sec") : closest() && !R().q.own ? B("skip", "Skip", "sec") : B("toask", "Back", "sec"), B("reveal", R().q.own ? "Add answer" : "Show answer")),
   truth: () => head(`<p class="qsmall">${esc(R().q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("toans", "Back", "sec"), B("settruth", "Show answer")),
@@ -608,9 +610,9 @@ const nameSize = n => n.length > 10 ? "l" : n.length > 6 ? "m" : "";
 function passView() {
   const r = R(), t = totals(), inn = S.players.filter(p => r.ans[p.id]).length, all = inn === S.players.length;
   if (ui.go) return head(`<p class="qbig${(r.q.t || "").length > 74 ? " long" : ""}">${esc(r.q.t || "Your question")}</p>`, qn()) + `<div class="entry" id="entry"></div>` + foot(B("unpick", "Back", "sec"), `<button class="btn pri" data-a="submit" id="sub"></button>`);
-  return head("", qn()) + `<div class="body hub"><section class="panel ask">${r.q.own ? `<textarea id="qt" rows="3" maxlength="160" aria-label="Your question" placeholder="Type your question, or leave it blank and read it out">${esc(r.q.t)}</textarea>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p>`}</section>
+  return head("", qn()) + `<div class="body hub"><section class="panel ask">${typed(r.q) ? `<textarea id="qt" rows="3" maxlength="160" aria-label="Your question" placeholder="Type your question, or leave it blank and read it out">${esc(r.q.t)}</textarea>` : `<p class="q" role="heading" aria-level="1">${esc(r.q.t)}</p>`}</section>
     <p class="who" aria-live="polite">${all ? "Everyone's in. Hold the phone up!" : inn ? "Who's next?" : "Who's guessing first?"}</p>
-    <div class="picks" style="--c:${S.players.length > 6 ? 3 : 2}">${S.players.map(p => { const d = !!r.ans[p.id]; return `<button class="${d ? "in" : ""}${p.name.length > 8 ? " long" : ""}" data-a="pick" data-v="${p.id}"><span>${esc(p.name)}</span><small>${d ? I.tick + "In" : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div></div>` + foot(inn || r.q.own ? "" : B("skip", "Skip", "sec"), B("reveal", r.q.own ? "Add answer" : "Show answer", "pri", !inn));
+    <div class="picks" style="--c:${S.players.length > 6 ? 3 : 2}">${S.players.map(p => { const d = !!r.ans[p.id]; return `<button class="${d ? "in" : ""}${p.name.length > 8 ? " long" : ""}" data-a="pick" data-v="${p.id}"><span>${esc(p.name)}</span><small>${d ? I.tick + "In" : t[p.id] + (t[p.id] === 1 ? " point" : " points")}</small></button>`; }).join("")}</div></div>` + foot(inn || typed(r.q) ? "" : B("skip", "Skip", "sec"), B("reveal", r.q.own ? "Add answer" : "Show answer", "pri", !inn));
 }
 // Bars of different ranges behind the answer. They slide in from both sides and close on it.
 const RANGES = `<div class="ranges" aria-hidden="true">${[[4, -12, 58], [15, 48, 70], [26, 6, 44], [37, 62, 50], [48, -20, 62], [59, 34, 78], [70, -6, 40], [81, 52, 60], [92, 10, 66]].map(([t, l, w], i) => `<i style="top:${t}%;left:${l}%;width:${w}%;--d:${i % 2 ? 1 : -1};--i:${i}"></i>`).join("")}</div>`;
@@ -650,7 +652,7 @@ function entryHTML() {
   // One person typing for everyone: the double and Next sit beside the prompt, so the pad stays plain
   const sayRow = (say, next = "") => `<div class="sayrow"><p class="say" aria-live="polite">${say}</p>${S.opt.dbl ? `<button class="dbtn" data-a="dbl" aria-pressed="${ui.dbl}">${ui.dbl ? I.tick : ""}Double</button>` : ""}${next}</div>`;
   const field = (f, l, v) => `<button class="field${ui.f === f || S.phase === "truth" ? " on" : ""}" data-a="field" data-v="${f}"><span>${{ Lowest: I.low, Highest: I.high }[l] || ""}${l}</span>${reel(v, f)}</button>`;
-  if (S.phase === "truth") return `<div class="fields one">${field("t", "The right answer", ui.truth)}</div>${pad}`;
+  if (S.phase === "truth") return `<div class="fields one">${field("t", "The right answer", ui.truth)}</div>${R().q.t ? `<a class="look" href="https://www.google.com/search?q=${encodeURIComponent(R().q.t)}" target="_blank" rel="noopener noreferrer">Search for the answer</a>` : ""}${pad}`;
   if (passing()) return passEntry(field, pad, current());
   if (closest()) {
     const r = R(), c = current(), t = totals(), d = draft(), edit = c && ui.who === c.id;
@@ -728,13 +730,13 @@ const paint = () => { const e = document.getElementById("entry"), b = document.g
 
 const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</button>`;
 const SH = {
-  menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div>${S.cur > 0 ? `<button class="menu" data-a="prev">Go back a question${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}${LOOKUP ? `<button class="menu" data-a="askown">Add your own question${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}<button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button>${counted().length ? `<button class="menu" data-a="finish">Finish the game now</button>` : ""}<button class="menu" data-a="home">Save and leave</button><button class="menu red" data-a="sheet" data-v="new">New game</button>`,
-  ask: () => { const q = asked(), need = !read(CODE, ""), d = ui.ask || "";
-    return `<div class="sheet-head"><h2>Add your own question</h2>${close}</div><p>The app finds the answer and keeps it hidden, so whoever asks can play too.</p>
+  menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div>${S.cur > 0 ? `<button class="menu" data-a="prev">Go back a question${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}<button class="menu" data-a="askown">Add your own question${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button>${counted().length ? `<button class="menu" data-a="finish">Finish the game now</button>` : ""}<button class="menu" data-a="home">Save and leave</button><button class="menu red" data-a="sheet" data-v="new">New game</button>`,
+  ask: () => { const q = asked(), need = LOOKUP && !read(CODE, ""), d = ui.ask || "";
+    return `<div class="sheet-head"><h2>Add your own question</h2>${close}</div><p>${LOOKUP ? "The app finds the answer and keeps it hidden, so whoever asks can play too." : "The answer has to be a number. Everyone guesses first, then you search for the answer."}</p>
     <label class="lab" for="aq">Your question</label><textarea id="aq" rows="3" maxlength="120" placeholder="How many steps are there up the Eiffel Tower?">${esc(d)}</textarea>
     ${need ? `<label class="lab" for="acode">Family passcode</label><input id="acode" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="60" value="${esc(ui.code || "")}" /><p class="hint">You only type this once on each phone.</p>` : ""}
-    <p class="err" role="alert">${esc(ui.askErr || "")}</p><div class="row">${B("asksend", "Find the answer")}</div>
-    ${q.length ? `<h3>Waiting to be played</h3><ul class="asked">${q.map((x, i) => `<li class="${x.st}"><div><b>${esc(x.t)}</b><span>${x.st === "wait" ? "Looking for the answer" : x.st === "yes" ? x === q.find(y => y.st === "yes") ? "Found. This plays next" : "Found. This plays later" : esc(x.why)}</span></div>${x.st === "no" ? `<button class="chip" data-a="askfix" data-v="${i}">Change</button>` : ""}<button class="ib" data-a="askrm" data-v="${i}" aria-label="Remove this question">${I.x}</button></li>`).join("")}</ul>` : ""}`; },
+    <p class="err" role="alert">${esc(ui.askErr || "")}</p><div class="row">${B("asksend", LOOKUP ? "Find the answer" : "Add question")}</div>
+    ${q.length ? `<h3>Waiting to be played</h3><ul class="asked">${q.map((x, i) => `<li class="${x.st}"><div><b>${esc(x.t)}</b><span>${x.st === "wait" ? "Looking for the answer" : x.st === "yes" ? x === q.find(y => y.st === "yes") ? (x.own ? "" : "Found. ") + "This plays next" : (x.own ? "" : "Found. ") + "This plays later" : esc(x.why)}</span></div>${x.st === "no" ? `<button class="chip" data-a="askfix" data-v="${i}">Change</button>` : ""}<button class="ib" data-a="askrm" data-v="${i}" aria-label="Remove this question">${I.x}</button></li>`).join("")}</ul>` : ""}`; },
   scrap: () => `<div class="sheet-head"><h2>Scrap this question?</h2>${close}</div><p>Its points will be taken off, and you'll go on to another question.</p><div class="row"><button class="btn sec" data-a="close">Keep it</button><button class="btn pri" data-a="scrap">Scrap it</button></div>`,
   history: () => `<div class="sheet-head"><h2>Past questions</h2>${close}</div>${counted().length ? `<p class="hint">Tap one to change a guess. The scores update too.</p>` + S.rounds.map((r, i) => r.done ? `<button class="menu" data-a="open" data-v="${i}"><span>${i + 1}. ${esc(r.q.t || "Your question")}</span><b>${fmt(r.q.a)}</b></button>` : "").join("") : `<p>None yet.</p>`}`,
   players: () => `<div class="sheet-head"><h2>Players</h2>${close}</div><p class="hint" style="margin-bottom:10px">New players start on 0.</p>${playersPanel().replace(/class="panel"/g, 'style="margin-bottom:16px"')}<div class="row">${B("saveplayers", "Done")}</div>`,
@@ -872,7 +874,8 @@ const A = {
     const q = layer.querySelector("#aq").value.replace(/\s+/g, " ").trim(), c = layer.querySelector("#acode"), bad = m => { ui.askErr = m; openSheet("ask"); };
     if (c) ui.code = c.value.trim(); ui.ask = q;
     if (q.length < 8) return bad("Type a full question first."); if (c && !ui.code) return bad("Type the family passcode."); if (asked().length >= 5) return bad("Five questions are waiting. Play one first.");
-    if (c) write(CODE, ui.code); ui.ask = ui.askErr = ""; const x = { id: Date.now(), t: q, st: "wait" }; asked().push(x); save(); closeSheet(); render(); toast("Looking it up. Carry on playing.", 1800); lookUp(x);
+    if (c) write(CODE, ui.code); ui.ask = ui.askErr = ""; if (!LOOKUP) { asked().push({ id: Date.now(), t: q, st: "yes", own: true }); save(); closeSheet(); render(); return toast("Added. Your question is next.", 1800); }
+    const x = { id: Date.now(), t: q, st: "wait" }; asked().push(x); save(); closeSheet(); render(); toast("Looking it up. Carry on playing.", 1800); lookUp(x);
   },
   askfix(v) { const x = asked().splice(+v, 1)[0]; ui.ask = x.said || x.t; ui.askErr = ""; save(); render(); openSheet("ask"); layer.querySelector("#aq").focus(); },
   askrm(v) { ui.ask = layer.querySelector("#aq").value; asked().splice(+v, 1); save(); badge(); openSheet("ask"); },
