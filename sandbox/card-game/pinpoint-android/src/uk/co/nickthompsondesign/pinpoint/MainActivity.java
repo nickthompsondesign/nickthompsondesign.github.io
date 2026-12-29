@@ -30,8 +30,9 @@ public class MainActivity extends Activity {
         setContentView(web); web.loadUrl(SITE);
     }
 
-    /** Everything comes from the saved copy. Anything else, such as analytics, is answered with nothing. */
+    /** Everything comes from the saved copy. The answer lookup goes to the internet. Anything else, such as analytics, is answered with nothing. */
     private WebResourceResponse answer(String url) {
+        if (url.matches("https://[a-z0-9.-]+\\.workers\\.dev(/.*)?")) return null; // the answer lookup is the one thing allowed out to the internet
         String p = url.startsWith(SITE) ? url.substring(SITE.length()).split("[?#]")[0] : null; if ("".equals(p)) p = "index.html";
         if (p != null) try { return new WebResourceResponse(type(p), p.matches(".*\\.(html|js|svg|webmanifest)") ? "utf-8" : null, copy.open(p)); } catch (IOException e) { }
         WebResourceResponse none = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0])); none.setStatusCodeAndReasonPhrase(404, "Not here"); return none;
