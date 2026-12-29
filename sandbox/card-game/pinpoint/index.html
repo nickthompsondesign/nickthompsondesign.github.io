@@ -325,8 +325,9 @@
   .sheet details { border-top: 1px solid var(--line); } .sheet summary { min-height: 50px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 700; cursor: pointer; list-style: none; } .sheet summary::-webkit-details-marker { display: none; } .sheet summary::after { content: ""; width: 9px; height: 9px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-3px, -3px); margin-right: 6px; } .sheet details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); } .sheet details li + li { margin-top: 6px; } .sheet details > p { margin-bottom: 14px; } .sheet details + .hint { border-top: 1px solid var(--line); padding-top: 12px; }
   /* adding your own question */
   .ib.plus { position: relative; } .ib.plus i { position: absolute; top: -3px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: var(--pop); color: var(--pop-ink); display: grid; place-items: center; font: 800 14px/1 var(--text); } .ib.plus i svg { width: 14px; height: 14px; stroke-width: 3.4; } .ib.plus.wait i { animation: wait .7s ease-in-out infinite alternate; } @keyframes wait { from { transform: scale(.55); } }
-  .lab { display: block; font-size: 16px; font-weight: 700; margin: 14px 0 6px; } .sheet textarea, .sheet input#acode { width: 100%; border: 1.5px solid var(--edge); border-radius: 14px; padding: 12px 14px; font-size: 18px; font-weight: 600; resize: none; background: var(--field); display: block; } .sheet input#acode { min-height: 50px; margin-bottom: 6px; }
+  .lab { display: block; font-size: 16px; font-weight: 700; margin: 14px 0 6px; } .sheet textarea, .sheet input#acode, .sheet input#akey { width: 100%; border: 1.5px solid var(--edge); border-radius: 14px; padding: 12px 14px; font-size: 18px; font-weight: 600; resize: none; background: var(--field); display: block; } .sheet input#acode, .sheet input#akey { min-height: 50px; margin-bottom: 6px; }
   .sheet .err { color: var(--bad); font-weight: 700; } .err:empty { display: none; } .err { margin-top: 10px; } .sheet ul.asked { list-style: none; padding: 0; margin: 6px 0 0; } .asked li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); } .asked li div { flex: 1; } .asked b { display: block; font-size: 16px; line-height: 1.3; font-weight: 700; } .asked span { font-size: 15px; color: var(--mut); } .asked .yes span { color: var(--good); font-weight: 700; } .asked .no span { color: var(--bad); font-weight: 600; }
+  .keybox { margin-top: 16px; } .keybox ol { margin: 0; padding-left: 20px; } .keybox .hint { margin: 14px 0 0; } .keyed { margin-top: 14px !important; } .keyed button { font-weight: 700; text-decoration: underline; min-height: 44px; }
   .look { flex: none; align-self: center; display: flex; align-items: center; min-height: 48px; padding: 8px 22px; border-radius: 14px; background: var(--pop); color: var(--pop-ink); font-size: 17px; font-weight: 800; text-decoration: none; box-shadow: var(--b3); }
   .src { font-size: 14px; text-align: center; text-wrap: balance; } .src a, .src button { color: inherit; font-weight: 700; text-decoration: underline; } .src button { min-height: 44px; }
   /* Long questions on small phones: smaller text and a shorter pad, so the bottom row of numbers never slides under the buttons */
@@ -338,6 +339,7 @@
 <main id="app"></main>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="lookup.js?v=1"></script>
 <script src="questions.js?v=8"></script>
 <script src="questions-more.js?v=8"></script>
 <script>
@@ -349,7 +351,8 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // The address of the little server that looks up answers to questions typed during a game. While it is empty, people search for the answer themselves after everyone has guessed.
 const LOOKUP = window.PINPOINT_LOOKUP || "";
-const ASK = window.PINPOINT_ASK, AUTO = !!(LOOKUP || ASK); // the copy of the game inside Claude brings its own way to look things up
+const ASK = window.PINPOINT_ASK, KEY2 = "pinpoint-key-v1", KEYED = window.PINPOINT_KEYED; // ASK: the copy of the game inside Claude. KEYED: the Android app, with a key pasted in once
+const auto = () => !!(LOOKUP || ASK || KEYED && read(KEY2, ""));
 const CODE = "pinpoint-code-v1";
 const inApp = /PinpointApp/.test(navigator.userAgent); // the Android app keeps its own saved copy
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -732,11 +735,11 @@ const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</butt
 const SH = {
   menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div>${S.cur > 0 ? `<button class="menu" data-a="prev">Go back a question${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}<button class="menu" data-a="askown">Add your own question${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button>${counted().length ? `<button class="menu" data-a="finish">Finish the game now</button>` : ""}<button class="menu" data-a="home">Save and leave</button><button class="menu red" data-a="sheet" data-v="new">New game</button>`,
   ask: () => { const q = asked(), need = LOOKUP && !read(CODE, ""), d = ui.ask || "";
-    return `<div class="sheet-head"><h2>Add your own question</h2>${close}</div><p>${AUTO ? "The app finds the answer and keeps it hidden, so whoever asks can play too." : "The answer has to be a number. Everyone guesses first, then you search for the answer."}</p>
+    return `<div class="sheet-head"><h2>Add your own question</h2>${close}</div><p>${auto() ? "The app finds the answer and keeps it hidden, so whoever asks can play too." : "The answer has to be a number. Everyone guesses first, then you search for the answer."}</p>
     <label class="lab" for="aq">Your question</label><textarea id="aq" rows="3" maxlength="120" placeholder="How many steps are there up the Eiffel Tower?">${esc(d)}</textarea>
     ${need ? `<label class="lab" for="acode">Family passcode</label><input id="acode" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="60" value="${esc(ui.code || "")}" /><p class="hint">You only type this once on each phone.</p>` : ""}
-    <p class="err" role="alert">${esc(ui.askErr || "")}</p><div class="row">${B("asksend", AUTO ? "Find the answer" : "Add question")}</div>
-    ${q.length ? `<h3>Waiting to be played</h3><ul class="asked">${q.map((x, i) => `<li class="${x.st}"><div><b>${esc(x.t)}</b><span>${x.st === "wait" ? "Looking for the answer" : x.st === "yes" ? x === q.find(y => y.st === "yes") ? (x.own ? "" : "Found. ") + "This plays next" : (x.own ? "" : "Found. ") + "This plays later" : esc(x.why)}</span></div>${x.st === "no" ? `<button class="chip" data-a="askfix" data-v="${i}">Change</button>` : ""}<button class="ib" data-a="askrm" data-v="${i}" aria-label="Remove this question">${I.x}</button></li>`).join("")}</ul>` : ""}`; },
+    <p class="err" role="alert">${esc(ui.askErr || "")}</p><div class="row">${B("asksend", auto() ? "Find the answer" : "Add question")}</div>
+    ${q.length ? `<h3>Waiting to be played</h3><ul class="asked">${q.map((x, i) => `<li class="${x.st}"><div><b>${esc(x.t)}</b><span>${x.st === "wait" ? "Looking for the answer" : x.st === "yes" ? x === q.find(y => y.st === "yes") ? (x.own ? "" : "Found. ") + "This plays next" : (x.own ? "" : "Found. ") + "This plays later" : esc(x.why)}</span></div>${x.st === "no" ? `<button class="chip" data-a="askfix" data-v="${i}">Change</button>` : ""}<button class="ib" data-a="askrm" data-v="${i}" aria-label="Remove this question">${I.x}</button></li>`).join("")}</ul>` : ""}${!KEYED || LOOKUP ? "" : read(KEY2, "") ? `<p class="hint keyed">Answers are found automatically with your Claude key. <button data-a="keyrm">Remove key</button></p>` : `<details class="keybox"${ui.keyErr ? " open" : ""}><summary>Find answers automatically</summary><p>Paste a Claude key here once and the app finds the answers itself. It costs about 1p to 3p a question.</p><ol><li>Sign up at platform.claude.com.</li><li>Add a little credit and leave auto top-up off.</li><li>Create an API key and copy it.</li></ol><label class="lab" for="akey">Your key</label><input id="akey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-ant-" /><p class="err" role="alert">${esc(ui.keyErr || "")}</p><div class="row">${B("keysave", "Save key", "sec")}</div><p class="hint">It's kept on this phone and only sent to Claude.</p></details>`}`; },
   scrap: () => `<div class="sheet-head"><h2>Scrap this question?</h2>${close}</div><p>Its points will be taken off, and you'll go on to another question.</p><div class="row"><button class="btn sec" data-a="close">Keep it</button><button class="btn pri" data-a="scrap">Scrap it</button></div>`,
   history: () => `<div class="sheet-head"><h2>Past questions</h2>${close}</div>${counted().length ? `<p class="hint">Tap one to change a guess. The scores update too.</p>` + S.rounds.map((r, i) => r.done ? `<button class="menu" data-a="open" data-v="${i}"><span>${i + 1}. ${esc(r.q.t || "Your question")}</span><b>${fmt(r.q.a)}</b></button>` : "").join("") : `<p>None yet.</p>`}`,
   players: () => `<div class="sheet-head"><h2>Players</h2>${close}</div><p class="hint" style="margin-bottom:10px">New players start on 0.</p>${playersPanel().replace(/class="panel"/g, 'style="margin-bottom:16px"')}<div class="row">${B("saveplayers", "Done")}</div>`,
@@ -869,14 +872,16 @@ const A = {
   finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; ui.party = true; go("done"); ui.party = false; navigator.vibrate?.([80, 60, 160]); },
   backreveal() { S.cur = S.rounds.length - 1; go("reveal"); },
   again() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
-  askown() { toastEl.innerHTML = ""; ui.askErr = ""; openSheet("ask"); if (!asked().some(x => x.st === "no")) layer.querySelector("#aq").focus({ preventScroll: true }); },
+  askown() { toastEl.innerHTML = ""; ui.askErr = ui.keyErr = ""; openSheet("ask"); if (!asked().some(x => x.st === "no")) layer.querySelector("#aq").focus({ preventScroll: true }); },
   asksend() {
     const q = layer.querySelector("#aq").value.replace(/\s+/g, " ").trim(), c = layer.querySelector("#acode"), bad = m => { ui.askErr = m; openSheet("ask"); };
     if (c) ui.code = c.value.trim(); ui.ask = q;
     if (q.length < 8) return bad("Type a full question first."); if (c && !ui.code) return bad("Type the family passcode."); if (asked().length >= 5) return bad("Five questions are waiting. Play one first.");
-    if (c) write(CODE, ui.code); ui.ask = ui.askErr = ""; if (!AUTO) { asked().push({ id: Date.now(), t: q, st: "yes", own: true }); save(); closeSheet(); render(); return toast("Added. Your question is next.", 1800); }
+    if (c) write(CODE, ui.code); ui.ask = ui.askErr = ""; if (!auto()) { asked().push({ id: Date.now(), t: q, st: "yes", own: true }); save(); closeSheet(); render(); return toast("Added. Your question is next.", 1800); }
     const x = { id: Date.now(), t: q, st: "wait" }; asked().push(x); save(); closeSheet(); render(); toast("Looking it up. Carry on playing.", 1800); lookUp(x);
   },
+  keysave() { const k = layer.querySelector("#akey").value.trim(); ui.ask = layer.querySelector("#aq").value; ui.keyErr = /^sk-ant-\S{20,}$/.test(k) ? "" : "That doesn't look like a Claude key. It should start with sk-ant-"; if (!ui.keyErr) { write(KEY2, k); ui.askErr = ""; } openSheet("ask"); if (ui.keyErr) layer.querySelector("#akey").focus(); else toast("Key saved. Add a question to try it.", 2500); },
+  keyrm() { ui.ask = layer.querySelector("#aq").value; write(KEY2, ""); openSheet("ask"); },
   askfix(v) { const x = asked().splice(+v, 1)[0]; ui.ask = x.said || x.t; ui.askErr = ""; save(); render(); openSheet("ask"); layer.querySelector("#aq").focus(); },
   askrm(v) { ui.ask = layer.querySelector("#aq").value; asked().splice(+v, 1); save(); badge(); openSheet("ask"); },
   scrap() { closeSheet(); S.rounds.splice(S.cur, 1); clearDraft(); if (S.rounds.length) { S.cur = S.rounds.length - 1; if (!R().done) return go(firstPhase()); } addRound(); },
@@ -888,12 +893,12 @@ const badge = () => { const b = app.querySelector(".plus"); if (b) b.outerHTML =
 let leaving = false; addEventListener("pagehide", () => { leaving = true; }); addEventListener("pageshow", () => { leaving = false; }); // closing the app stops the lookup, and it starts again next time
 async function lookUp(x) {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 90000); let r;
-  try { if (ASK) r = await ASK(x.t, stop.signal); else { const res = await fetch(LOOKUP, { method: "POST", body: JSON.stringify({ q: x.t, code: read(CODE, "") }), signal: stop.signal }); r = await res.json(); } }
+  try { if (ASK) r = await ASK(x.t, stop.signal); else if (KEYED && !LOOKUP) r = await KEYED(x.t, read(KEY2, ""), stop.signal); else { const res = await fetch(LOOKUP, { method: "POST", body: JSON.stringify({ q: x.t, code: read(CODE, "") }), signal: stop.signal }); r = await res.json(); } }
   catch (e) { r = { why: navigator.onLine === false ? "No signal. Try again when you're back online." : "Couldn't reach the lookup. Try again." }; }
   clearTimeout(timer); if (leaving) return; const y = asked().find(q => q.id === x.id); if (!y || y.st !== "wait") return; // removed while it was looking
   if (r.ok && Number.isFinite(r.a) && r.a >= 0) { y.said = y.t; Object.assign(y, { st: "yes", t: r.t, a: r.a, f: r.f || "", src: r.src && /^https?:\/\//.test(r.src.u) ? r.src : null }); }
   else if (r.manual) Object.assign(y, { st: "yes", own: true }); // nothing to look it up with, so people search after guessing
-  else { y.st = "no"; y.why = r.why || "Couldn't find that one. Try again."; if (r.code) { ui.code = read(CODE, ""); write(CODE, ""); } }
+  else { y.st = "no"; y.why = r.why || "Couldn't find that one. Try again."; if (r.key) { write(KEY2, ""); ui.askErr = y.why; } if (r.code) { ui.code = read(CODE, ""); write(CODE, ""); } }
   save(); badge(); if (ui.sheet === "ask") { ui.ask = layer.querySelector("#aq").value; const at = document.activeElement?.id; openSheet("ask"); if (at) { const f = layer.querySelector("#" + at); f?.focus({ preventScroll: true }); f?.setSelectionRange?.(f.value.length, f.value.length); } }
   else if (S.phase !== "show" && S.phase !== "intro") toast(y.own ? "This one needs looking up after you've guessed. It's next." : y.st === "yes" ? "Found the answer. Your question is next." : `${esc(y.why)} <button data-a="askown">Change it</button>`, y.st === "yes" ? 3200 : 6000);
 }
@@ -932,7 +937,7 @@ if (S.phase === "show" && S.stage === "win") S.phase = "reveal"; if (S.at === "s
 if (S.opt.hide && R()) { if (S.phase === "ask") S.phase = "answers"; if (S.at === "ask") S.at = "answers"; if (S.was === "ask") S.was = "answers"; }
 if (S.phase === "show") runReveal();
 render();
-if (AUTO) asked().filter(x => x.st === "wait").forEach(lookUp); // the app was closed while it was looking
+if (auto()) asked().filter(x => x.st === "wait").forEach(lookUp); // the app was closed while it was looking
 </script>
 </body>
 </html>
