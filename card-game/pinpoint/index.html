@@ -248,7 +248,7 @@
   /* The logo's solid block shadow, used across the game. Pressing a button pushes it into its shadow. */
   .btn, .picks button, .names button, .pad button, .chip, .add, .field, .menu { transition: transform .08s, box-shadow .08s; }
   .btn.pri { background: var(--pop); color: var(--pop-ink); border: 0; font-weight: 800; box-shadow: var(--b5); }
-  .btn.sec { font-weight: 750; box-shadow: var(--b5); } .btn.dark { border: 0; box-shadow: var(--d5); } .intro .stack .btn:first-child { background: var(--pop); color: var(--pop-ink); font-weight: 800; }
+  .btn.sec { font-weight: 750; box-shadow: var(--b5); } .btn.dark { border: 0; box-shadow: var(--d5); } .intro .stack > .btn:first-child { background: var(--pop); color: var(--pop-ink); font-weight: 800; }
   .btn:disabled { background: var(--dis); color: var(--dis-ink); box-shadow: none; }
   .foot { gap: 14px; padding-right: 20px; } .turn .row { gap: 14px; padding-right: 4px; } .stack { gap: 16px; padding-right: 4px; }
   .panel, .scores, .res .r { box-shadow: var(--b5); } .res { gap: 11px; } .res .r.first { box-shadow: var(--d5); }
@@ -329,6 +329,13 @@
   .lab { display: block; font-size: 16px; font-weight: 700; margin: 14px 0 6px; } .sheet textarea, .sheet input#acode, .sheet input#akey { width: 100%; border: 1.5px solid var(--edge); border-radius: 14px; padding: 12px 14px; font-size: 18px; font-weight: 600; resize: none; background: var(--field); display: block; } .sheet input#acode, .sheet input#akey { min-height: 50px; margin-bottom: 6px; }
   .sheet .err { color: var(--bad); font-weight: 700; } .err:empty { display: none; } .err { margin-top: 10px; } .sheet ul.asked { list-style: none; padding: 0; margin: 6px 0 0; } .asked li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); } .asked li div { flex: 1; } .asked b { display: block; font-size: 16px; line-height: 1.3; font-weight: 700; } .asked span { font-size: 15px; color: var(--mut); } .asked .yes span { color: var(--good); font-weight: 700; } .asked .no span { color: var(--bad); font-weight: 600; }
   .keybox { margin-top: 16px; } .keybox ol { margin: 0; padding-left: 20px; } .keybox .hint { margin: 14px 0 0; } .keyed { margin-top: 14px !important; } .keyed button { font-weight: 700; text-decoration: underline; min-height: 44px; }
+  .games { list-style: none; padding: 0 !important; margin: 0; } .games li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); margin: 0; } .games li > button:first-child { flex: 1; min-width: 0; min-height: 64px; padding: 10px 0; text-align: left; } .games b { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; } .games span { font-size: 15px; color: var(--mut); }
+  .stack .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .stack .two .btn { width: 100%; min-width: 0; padding-inline: 8px; }
+  .sheet .tabs { grid-template-columns: 1fr 1.18fr 1fr; } @media (max-width: 370px) { .sheet .tabs { gap: 6px; } .sheet .tabs button { font-size: 14px !important; padding: 6px 2px; } }
+  .tours h2 { margin-bottom: 10px; } .chip[aria-pressed=true] { background: var(--accent); color: var(--on); } .link { font-weight: 700; text-decoration: underline; min-height: 44px; }
+  .sheet .tabs { margin-bottom: 14px; } .sheet .tabs button { min-height: 48px; font-size: 15px; } .sheet .chips { margin-bottom: 10px; } .sheet input#tn { width: 100%; min-height: 50px; border: 1.5px solid var(--edge); border-radius: 14px; padding: 12px 14px; font-size: 18px; font-weight: 600; background: var(--field); display: block; margin-bottom: 8px; }
+  .tab { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; } .tab th, .tab td { padding: 9px 4px; text-align: right; border-top: 1px solid var(--line); } .tab thead th { font-size: 14px; font-weight: 600; color: var(--mut); border: 0; } .tab td:first-child { width: 40px; text-align: left; } .tab th:nth-child(2) { text-align: left; overflow-wrap: anywhere; } .tab tbody th { font-weight: 700; font-size: 17px; } .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .games li > div { flex: 1; min-width: 0; padding: 10px 0; } .games .go { width: 20px; } .games .go svg { width: 20px; display: block; } .final .tbl { flex: none; margin-bottom: 10px; }
   .look { flex: none; align-self: center; display: flex; align-items: center; min-height: 48px; padding: 8px 22px; border-radius: 14px; background: var(--pop); color: var(--pop-ink); font-size: 17px; font-weight: 800; text-decoration: none; box-shadow: var(--b3); }
   .src { font-size: 14px; text-align: center; text-wrap: balance; } .src a, .src button { color: inherit; font-weight: 700; text-decoration: underline; } .src button { min-height: 44px; }
   /* Long questions on small phones: smaller text and a shorter pad, so the bottom row of numbers never slides under the buttons */
@@ -553,6 +560,7 @@ function standings(t) {
   const l = [...S.players].sort((a, b) => t[b.id] - t[a.id]), top = t[l[0].id];
   return `<section class="stand" aria-label="Total scores"><p>${S.opt.goal[0] === "q" ? `Scores after ${counted().length} of ${goalN()}` : `Total scores, first to ${goalN()}`}</p><ol tabindex="0">${l.map(p => `<li${top > 0 && t[p.id] === top ? ' class="lead"' : ""}><span>${esc(p.name)}</span><b>${t[p.id]}</b></li>`).join("")}</ol></section>`;
 }
+const tourPanel = () => { const l = tours(); return `<section class="panel tours"><h2>Tournament</h2><div class="chips"><button class="chip" data-a="picktour" data-v="" aria-pressed="${!S.tour}">No</button>${l.map(x => `<button class="chip" data-a="picktour" data-v="${x.id}" aria-pressed="${S.tour === x.id}">${esc(x.name)}</button>`).join("")}<button class="chip" data-a="newtour">New tournament</button></div></section>`; };
 function playersPanel() {
   const k = S.opt.teams ? [] : known();
   return `${S.phase === "players" && !ui.sheet ? `<div class="seg pt"><button data-a="teams" data-v="" aria-pressed="${!S.opt.teams}">Players</button><button data-a="teams" data-v="1" aria-pressed="${S.opt.teams}">Teams</button></div>` : ""}<section class="panel">${ui.sheet ? "" : `<h2>Who's playing?</h2>`}${S.players.map((p, i) => `<div class="prow"><input data-p="${p.id}" value="${esc(p.name)}" maxlength="14" aria-label="${Word()} ${i + 1} name" autocomplete="off" autocapitalize="words" enterkeyhint="done">${S.players.length > 2 ? `<button class="ib" data-a="rm" data-v="${p.id}" aria-label="Remove ${esc(p.name)}">${I.x}</button>` : ""}</div>`).join("")}
@@ -565,8 +573,8 @@ const segB = (k, v, t, d) => `<button data-a="opt" data-k="${k}" data-v="${v}" a
 const V = {
   intro: () => `<div class="intro"><h1>${mark}</h1><p class="tag">How close can you get?</p><p class="by">by <a href="https://nickthompsondesign.co.uk">Nick Thompson</a></p>
     <div class="art" aria-hidden="true">${PINS}</div>
-    <div class="stack">${S.rounds.length ? `<button class="btn sec" data-a="resume">Carry on game</button><button class="btn dark" data-a="sheet" data-v="new">New game</button>` : `<button class="btn sec" data-a="setup">Start game</button>`}<button class="btn dark" data-a="sheet" data-v="how">How to play</button></div></div>`,
-  players: () => head(`<h1>${S.opt.teams ? "Teams" : "Players"}</h1><p class="sub step">Step 1 of 2</p>`) + `<div class="body">${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
+    <div class="stack">${S.rounds.length ? `<button class="btn sec" data-a="resume">Carry on game</button><button class="btn dark" data-a="sheet" data-v="new">New game</button>` : `<button class="btn sec" data-a="setup">Start game</button>`}<div class="two"><button class="btn dark" data-a="tab" data-v="${saved().length && !results().length ? "saved" : "table"}">Scores</button><button class="btn dark" data-a="sheet" data-v="how">How to play</button></div></div></div>`,
+  players: () => head(`<h1>${S.opt.teams ? "Teams" : "Players"}</h1><p class="sub step">Step 1 of 2</p>`) + `<div class="body">${tourPanel()}${playersPanel()}</div>` + foot(B("home", "Back", "sec"), B("toopts", "Next")),
   options: () => head(`<h1>Game options</h1><p class="sub step">Step 2 of 2</p>`) + `<div class="body opts">
     <section class="panel"><h2>How to guess</h2><div class="seg">${segB("style", "range", "A range", "Lowest and highest")}${segB("style", "close", "One number", "Closest wins")}</div></section>
     <section class="panel"><h2>Questions</h2><div class="seg">${segB("src", "app", "From the app", Object.values(GROUPS).flat().length.toLocaleString("en-GB") + " ready to go")}${segB("src", "own", "Your own", "Or a box of cards")}</div></section>
@@ -605,7 +613,7 @@ const V = {
       ${rest.length ? `<ol class="rest">${rest.map(x => `<li><em class="rank ${["", "s", "b"][x.pos - 1] || ""}">${x.pos}</em><span><b>${esc(x.p.name)}</b><small>${stat(x.p)}</small></span><strong>${x.t}</strong></li>`).join("")}</ol>` : ""}
       ${star ? `<div class="star"><h2>Guess of the game</h2><p><b>${esc(star.p.name)}</b> said ${rng(star.x.a).replace("Exactly", "exactly")}. The answer was ${fmt(star.q.a)}.</p>${star.q.t ? `<small>${esc(star.q.t)}</small>` : ""}</div>` : ""}${awards(rs).map(o => `<div class="star"><h2>${o.title}</h2><p>${o.text}</p></div>`).join("")}</div>
       ${ui.party ? `<div class="bits" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => { const t = i / 40 * 6.283, d = 40 + (i * 37) % 40; return `<i style="--x:${Math.round(Math.cos(t) * d)}vmin;--y:${Math.round(Math.sin(t) * d * 1.4)}vmin;--r:${i * 67}deg;background:${["#7C2D12", "#fff", "#FF7A1A"][i % 3]}"></i>`; }).join("")}</div>` : ""}
-      <div class="row">${B("backreveal", "Back", "sec")}<button class="btn pri dark" data-a="sheet" data-v="again">Play again${I.next}</button></div></section>`;
+      <button class="btn dark tbl" ${tourOf(S.tour) ? `data-a="opentour" data-v="${S.tour}"` : 'data-a="tab" data-v="table"'}>${tourOf(S.tour) ? esc(tourOf(S.tour).name) + " table" : "Master table"}</button><div class="row">${B("backreveal", "Back", "sec")}<button class="btn pri dark" data-a="again">Play again${I.next}</button></div></section>`;
   }
 };
 // Pass the phone: tap a name, add a guess, and it comes back here with that guess hidden.
@@ -734,7 +742,7 @@ const paint = () => { const e = document.getElementById("entry"), b = document.g
 
 const close = `<button class="ib" data-a="close" aria-label="Close">${I.x}</button>`;
 const SH = {
-  menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div>${S.cur > 0 ? `<button class="menu" data-a="prev">Go back a question${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}<button class="menu" data-a="askown">Add your own question${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button>${counted().length ? `<button class="menu" data-a="finish">Finish the game now</button>` : ""}<button class="menu" data-a="home">Save and leave</button><button class="menu red" data-a="sheet" data-v="new">New game</button>`,
+  menu: () => `<div class="sheet-head"><h2>Menu</h2>${close}</div>${S.cur > 0 ? `<button class="menu" data-a="prev">Go back a question${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}<button class="menu" data-a="askown">Add your own question${I.next.replace("<svg", '<svg width="20"')}</button>${S.tour && tourOf(S.tour) ? `<button class="menu" data-a="opentour" data-v="${S.tour}">${esc(tourOf(S.tour).name)} table${I.next.replace("<svg", '<svg width="20"')}</button>` : ""}<button class="menu" data-a="tab" data-v="table">Scores and saved games${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="history">Past questions${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="players">Add or change players${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="sheet" data-v="how">How to play${I.next.replace("<svg", '<svg width="20"')}</button><button class="menu" data-a="home">Save and leave</button>${counted().length && S.phase !== "done" ? `<button class="menu" data-a="finish">End game and see who won</button>` : ""}<button class="menu red" data-a="sheet" data-v="new">New game</button>`,
   ask: () => { const q = asked(), need = LOOKUP && !read(CODE, ""), d = ui.ask || "";
     return `<div class="sheet-head"><h2>Add your own question</h2>${close}</div><p>${auto() ? "The app finds the answer and keeps it hidden, so whoever asks can play too." : "The answer has to be a number. Everyone guesses first, then you search for the answer."}</p>
     <label class="lab" for="aq">Your question</label><textarea id="aq" rows="3" maxlength="120" placeholder="How many steps are there up the Eiffel Tower?">${esc(d)}</textarea>
@@ -751,8 +759,13 @@ const SH = {
     <details><summary>Other ways to play</summary><ul><li>One number: everyone gives a single number. Closest gets 3 points, then 2, then 1. With two or three players, last place gets 0. Spot on gets 5.</li><li>One person types: turn off Pass the phone, and guesses are called out instead.</li><li>Your own questions: type them in, or read them from a box of cards.</li></ul></details>
     ${inApp ? "" : `<details><summary>Add it to your home screen</summary><p>On iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the browser menu and tap Install app. After that it works without a signal.</p></details>`}
     <p class="hint">Inspired by the board game Confident? This is a home-made version and isn't connected to it.</p>`,
-  again: () => `<div class="sheet-head"><h2>Play again?</h2>${close}</div><p>These scores will be cleared. The ${word()}s stay the same.</p><div class="row"><button class="btn sec" data-a="close">Keep scores</button><button class="btn pri" data-a="again">Play again</button></div>`,
-  new: () => `<div class="sheet-head"><h2>Start a new game?</h2>${close}</div><p>This game's scores will be cleared. The players stay.</p><div class="row"><button class="btn sec" data-a="close">Keep playing</button><button class="btn pri" data-a="setup">New game</button></div>`
+  scores: () => { ui.tid = null; const T = ui.tab, tm = results().some(g => g.teams), pl = results().some(g => !g.teams), tv = tm && (!pl || ui.teams), l = results().filter(g => !!g.teams === !!tv);
+    return `<div class="sheet-head"><h2>Scores</h2>${close}</div><div class="seg tabs" style="--c:3">${[["table", "Master table"], ["tours", "Tournaments"], ["saved", "Saved games"]].map(([v, x]) => `<button data-a="tab" data-v="${v}" aria-pressed="${T === v}">${x}</button>`).join("")}</div>${T === "table" ? `${tm && pl ? `<div class="chips"><button class="chip" data-a="tteams" data-v="" aria-pressed="${!tv}">Players</button><button class="chip" data-a="tteams" data-v="1" aria-pressed="${!!tv}">Teams</button></div>` : ""}${l.length ? table(l) + gameList(l) : `<p>No finished games yet. When a game ends, everyone's score is added here.</p>`}`
+    : T === "tours" ? `${tours().length ? `<ul class="games">${tours().map(x => { const g = results().filter(r => r.tour === x.id); return `<li><button data-a="opentour" data-v="${x.id}"><b>${esc(x.name)}</b><span>${g.length} game${g.length === 1 ? "" : "s"} played</span></button><span class="go">${I.next}</span></li>`; }).join("")}</ul>` : `<p>Play a set of games with one table. Whoever wins the most games wins the tournament.</p>`}<div class="row">${B("newtour", "New tournament")}</div>` : `${saved().length ? `<ul class="games">${saved().map(g => `<li><button data-a="loadgame" data-v="${g.id}"><b>${g.sc.map(([n, p]) => `${esc(n)} ${fmt(p)}`).join(", ")}</b><span>${day(g.id)}. ${g.n} question${g.n === 1 ? "" : "s"} played${tourOf(g.S.tour) ? ". " + esc(tourOf(g.S.tour).name) : ""}</span></button><button class="ib" data-a="rmgame" data-v="${g.id}" aria-label="Delete this game">${I.x}</button></li>`).join("")}</ul>` : `<p>None yet. When you start a new game, the one you were playing is saved here.</p>`}`}`; },
+  tour: () => { const x = tourOf(ui.tid); if (!x) { ui.tab = "tours"; return SH.scores(); } const l = results().filter(g => g.tour === x.id);
+    return `<div class="sheet-head"><h2>${esc(x.name)}</h2>${close}</div>${l.length ? table(l) : `<p>No finished games yet.</p>`}<div class="row"><button class="btn sec" data-a="tab" data-v="tours">Back</button>${S.tour === x.id && S.rounds.length && S.phase !== "done" && S.at !== "done" ? B("carryon", "Carry on") : B("playtour", l.length ? "Next game" : "Play a game")}</div>${l.length ? gameList(l) : ""}<button class="menu red" data-a="rmtour">Delete tournament</button>`; },
+  newtour: () => `<div class="sheet-head"><h2>New tournament</h2>${close}</div><label class="lab" for="tn">Name</label><input id="tn" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(ui.tn || "")}" placeholder="Thailand 2027" /><p class="err" role="alert">${esc(ui.tnErr || "")}</p><p class="hint">You choose who's playing each time.</p><div class="row">${B("savetour", "Create")}</div>`,
+  new: () => `<div class="sheet-head"><h2>Start a new game?</h2>${close}</div><p>${finished() ? "This one's result is kept in your scores. " : begun() ? "This one will be in your saved games, so you can carry on with it later. " : ""}The ${word()}s stay the same.</p>${counted().length && S.phase !== "intro" && !finished() ? `<p>Finished with it? <button class="link" data-a="finish">End it and see who won</button></p>` : ""}<div class="row"><button class="btn sec" data-a="close">Keep playing</button><button class="btn pri" data-a="setup">New game</button></div>`
 };
 let lastFocus = null;
 function openSheet(k) { if (!ui.sheet) lastFocus = document.activeElement; ui.sheet = k; layer.innerHTML = `<div class="overlay" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${k}">${SH[k]()}</div></div>`; app.inert = true; layer.querySelector("button")?.focus({ preventScroll: true }); }
@@ -794,6 +807,35 @@ async function awake() {
   try { if (want && !lock && navigator.wakeLock) { lock = "wait"; lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } else if (!want && lock?.release) { const l = lock; lock = null; await l.release(); } } catch (e) { lock = null; }
 }
 document.addEventListener("visibilitychange", () => awake());
+/* ---- saved games ---- */
+// Starting a new game puts the old one in this list, so it can be picked up again. It keeps the latest 30.
+const GAMES = "pinpoint-games-v1";
+const saved = () => { const l = read(GAMES, []); return Array.isArray(l) ? l : []; };
+const begun = () => S.rounds.some(r => r.done || Object.keys(r.ans).length); // nothing to keep if nobody has guessed
+/* ---- results: the master table and tournaments ---- */
+// Every finished game is one line in RESULTS. Tournaments are just a name, and their games point back to them.
+const RESULTS = "pinpoint-results-v1", TOURS = "pinpoint-tours-v1";
+const list = k => { const l = read(k, []); return Array.isArray(l) ? l : []; }, results = () => list(RESULTS), tours = () => list(TOURS), tourOf = id => id ? tours().find(x => x.id === id) : null;
+// Saves how this game ended. Going back and changing a guess, then ending it again, updates the same line.
+function record() {
+  if (!counted().length) return; S.gid ||= Date.now(); const l = results(), old = l.findIndex(x => x.id === S.gid);
+  const g = { id: S.gid, at: old < 0 ? Date.now() : l[old].at, n: counted().length, teams: S.opt.teams, tour: tourOf(S.tour) ? S.tour : null, sc: placings().list.map(x => [x.p.name.trim(), x.t, x.pos === 1 ? 1 : 0]) };
+  if (old < 0) l.unshift(g); else l[old] = g; write(RESULTS, l); save();
+}
+// Most wins first, then most points. People are matched by name, and a draw counts as a win for each.
+function table(l) {
+  const m = {}; [...l].reverse().forEach(g => g.sc.forEach(([n, p, w]) => { const x = m[n.toLowerCase()] ||= { p: 0, w: 0, t: 0 }; x.n = n; x.p++; x.w += w; x.t += p; }));
+  const o = Object.values(m).sort((a, b) => b.w - a.w || b.t - a.t || a.p - b.p), pos = x => 1 + o.filter(y => y.w > x.w || y.w === x.w && y.t > x.t).length;
+  return `<table class="tab"><thead><tr><th scope="col"><span class="vh">Place</span></th><th scope="col">Name</th><th scope="col">Played</th><th scope="col">Won</th><th scope="col">Points</th></tr></thead><tbody>${o.map(x => `<tr><td><em class="rank ${["g", "s", "b"][pos(x) - 1] || ""}">${pos(x)}</em></td><th scope="row">${esc(x.n)}</th><td>${x.p}</td><td>${x.w}</td><td>${fmt(x.t)}</td></tr>`).join("")}</tbody></table>`;
+}
+const gameList = l => `<h3>Games</h3><ul class="games">${l.map(g => `<li><div><b>${g.sc.map(([n, p]) => `${esc(n)} ${fmt(p)}`).join(", ")}</b><span>${day(g.at)}. ${g.n} question${g.n === 1 ? "" : "s"}${!ui.tid && tourOf(g.tour) ? ". " + esc(tourOf(g.tour).name) : ""}</span></div><button class="ib" data-a="rmresult" data-v="${g.id}" aria-label="Delete this result">${I.x}</button></li>`).join("")}</ul>`;
+const again = k => { if (ui.sheet) openSheet(k); else render(); };
+const finished = () => counted().length > 0 && (S.phase === "done" || S.phase === "intro" && S.at === "done" || isOver() && S.rounds.at(-1).done);
+function keepGame() {
+  if (!begun()) return false; if (finished()) { record(); return false; } S.gid ||= Date.now(); const t = totals(), { asked: _, ...game } = S;
+  write(GAMES, [{ id: Date.now(), n: counted().length, sc: S.players.map(p => [p.name, t[p.id]]).sort((a, b) => b[1] - a[1]), S: { ...game, at: S.phase === "intro" ? S.at : S.phase } }, ...saved()].slice(0, 30)); return true;
+}
+const day = n => { const d = new Date(n), x = new Date(); x.setHours(0, 0, 0, 0); return (d >= x ? "Today" : d >= x - 864e5 ? "Yesterday" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
 function go(phase) { S.phase = phase; ui.warned = false; toastEl.innerHTML = ""; save(); render(); }
 function newPlayer(name) { S.players.push({ id: S.nid++, name }); }
 function rePlayers(end) { save(); const box = () => ui.sheet ? layer.querySelector(".sheet") : app.querySelector(".body"), y = box()?.scrollTop || 0; if (ui.sheet) openSheet("players"); else render(); if (end) (ui.sheet ? layer : app).querySelector(".add")?.scrollIntoView({ block: "nearest" }); else box().scrollTop = y; }
@@ -803,7 +845,20 @@ let undo = null;
 const A = {
   home() { closeSheet(); if (S.phase !== "intro" && S.rounds.length) S.at = S.phase; go("intro"); },
   resume() { if (S.at === "show") runReveal(); go(S.at && S.at !== "intro" ? S.at : firstPhase()); },
-  setup() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
+  loadgame(v) { const l = saved(), g = l.find(x => x.id === +v); if (!g) return; closeSheet(); write(GAMES, l.filter(x => x !== g)); keepGame(); const q = S.asked; S = Object.assign(defaults(), g.S); if (q) S.asked = q; clearDraft(); A.resume(); },
+  rmgame(v) { const l = saved(), i = l.findIndex(x => x.id === +v); if (i < 0) return; const g = l.splice(i, 1)[0]; write(GAMES, l); again("scores"); undo = () => { write(GAMES, [...saved(), g].sort((a, b) => b.id - a.id)); again("scores"); }; toast('Game deleted. <button data-a="undo">Undo</button>', 6000); },
+  tab(v) { toastEl.innerHTML = ""; ui.tab = v; ui.tid = null; openSheet("scores"); },
+  tteams(v) { ui.teams = !!v; openSheet("scores"); },
+  opentour(v) { ui.tid = +v; openSheet("tour"); },
+  newtour() { ui.tn = ui.tnErr = ""; ui.tfrom = S.phase === "players" && !ui.sheet; openSheet("newtour"); layer.querySelector("#tn").focus(); },
+  savetour() { ui.tn = layer.querySelector("#tn").value.replace(/\s+/g, " ").trim(); const l = tours(); ui.tnErr = !ui.tn ? "Give it a name first." : l.some(x => x.name.toLowerCase() === ui.tn.toLowerCase()) ? "There's already one called that. Try another name." : ""; if (ui.tnErr) { openSheet("newtour"); return layer.querySelector("#tn").focus(); }
+    const x = { id: Date.now(), name: ui.tn }; write(TOURS, [x, ...l]); if (ui.tfrom) { S.tour = x.id; save(); closeSheet(); return render(); } ui.tid = x.id; openSheet("tour"); },
+  picktour(v) { S.tour = +v || null; const g = S.tour && results().find(r => r.tour === S.tour); if (g) { S.opt.teams = !!g.teams; S.players = []; g.sc.forEach(([n]) => newPlayer(n)); } save(); keep(render); },
+  playtour() { const id = ui.tid; A.setup(); A.picktour(id); },
+  carryon() { closeSheet(); if (S.phase === "intro") A.resume(); },
+  rmtour() { const id = ui.tid, l = tours(), i = l.findIndex(x => x.id === id), x = l.splice(i, 1)[0]; write(TOURS, l); ui.tab = "tours"; openSheet("scores"); undo = () => { const n = tours(); n.splice(i, 0, x); write(TOURS, n); again("scores"); }; toast('Tournament deleted. Its games stay in the master table. <button data-a="undo">Undo</button>', 6000); },
+  rmresult(v) { const l = results(), i = l.findIndex(x => x.id === +v); if (i < 0) return; const g = l.splice(i, 1)[0], k = ui.sheet; write(RESULTS, l); openSheet(k); undo = () => { const n = results(); n.splice(i, 0, g); write(RESULTS, n); again(k); }; toast('Result deleted. <button data-a="undo">Undo</button>', 6000); },
+  setup() { closeSheet(); keepGame(); S.gid = S.tour = null; S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
   toplayers() { go("players"); },
   toopts() { const d = dupName(); if (d) return toast(`Two ${word()}s have the same name. Change one so you can tell them apart.`); tidyNames(); go("options"); },
   teams(v) { S.opt.teams = !!v; S.players.forEach(p => { const m = p.name.trim().match(/^(player|team) (\d+)$/i); if (m) p.name = Word() + " " + m[2]; }); save(); render(); },
@@ -870,9 +925,9 @@ const A = {
   latest() { S.cur = S.rounds.length - 1; go(R().done ? "reveal" : S.was && S.was !== "reveal" ? S.was : firstPhase()); },
   prev() { A.open(S.cur - 1); },
   open(v) { if (!(S.cur < S.rounds.length - 1)) S.was = S.phase === "truth" ? "answers" : S.phase; S.cur = +v; clearDraft(); closeSheet(); go("reveal"); },
-  finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; ui.party = true; go("done"); ui.party = false; navigator.vibrate?.([80, 60, 160]); },
+  finish() { closeSheet(); if (!R().done) { S.rounds.pop(); } S.cur = S.rounds.length - 1; record(); ui.party = true; go("done"); ui.party = false; navigator.vibrate?.([80, 60, 160]); },
   backreveal() { S.cur = S.rounds.length - 1; go("reveal"); },
-  again() { closeSheet(); S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
+  again() { closeSheet(); keepGame(); S.gid = null; S.rounds = []; S.cur = 0; S.at = null; clearDraft(); go("players"); },
   askown() { toastEl.innerHTML = ""; ui.askErr = ui.keyErr = ""; openSheet("ask"); if (!asked().some(x => x.st === "no")) layer.querySelector("#aq").focus({ preventScroll: true }); },
   asksend() {
     const q = layer.querySelector("#aq").value.replace(/\s+/g, " ").trim(), c = layer.querySelector("#acode"), bad = m => { ui.askErr = m; openSheet("ask"); };
