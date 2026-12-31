@@ -347,8 +347,8 @@
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="lookup.js?v=1"></script>
-<script src="questions.js?v=8"></script>
-<script src="questions-more.js?v=8"></script>
+<script src="questions.js?v=9"></script>
+<script src="questions-more.js?v=9"></script>
 <script>
 "use strict";
 const KEY = "ballpark-v1", USED = "ballpark-used-v1", NAMES = "trumps-names-v1", HIDDEN = "trumps-names-hidden-v1";
@@ -494,15 +494,15 @@ function placings() {
 }
 
 /* ---- questions ---- */
-// The big list is mostly years, so each group gets a set share. Otherwise they'd crowd out the hand-picked ones.
-const SHARE = { "how many": 20, picked: 56, people: 7, history: 5, books: 3, music: 5, tv: 6, "games and tech": 2, sport: 4, films: 7, distances: 5 };
+// How often each group comes up. The odd, fun ones come up most.
+const SHARE = { fun: 50, picked: 30, "how many": 9, years: 8, distances: 3 };
 const GROUPS = { picked: QUESTIONS, ...(window.MORE || {}) };
 const isYear = t => /^What year/.test(t);
 function pickQuestion() {
   let used = new Set(read(USED, [])); const last = S.rounds.at(-1);
   const left = ok => Object.entries(GROUPS).map(([g, qs]) => [g, qs.filter(q => !used.has(q[0]) && ok(q[0]))]).filter(([, qs]) => qs.length);
   // Never two "What year" questions in a row, and never the same group twice running, unless that's all that's left.
-  const lastG = last && last.q.g; let from = left(t => !(last && isYear(last.q.t) && isYear(t))).filter(([g]) => g === "picked" || g !== lastG);
+  const lastG = last && last.q.g; let from = left(t => !(last && isYear(last.q.t) && isYear(t))).filter(([g]) => g === "picked" || g === "fun" || g !== lastG);
   if (!from.length) from = left(() => true);
   if (!from.length) { used = new Set(); from = left(() => true); }
   let n = Math.random() * from.reduce((t, [g]) => t + (SHARE[g] || 1), 0), pick = from[0];
